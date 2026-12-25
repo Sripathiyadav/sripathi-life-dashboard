@@ -64,7 +64,7 @@ class MoneyView extends ConsumerWidget {
 
     return AppPage(
       title: 'Money',
-      subtitle: 'Income · spending · loan. Only kept in this browser.',
+      subtitle: 'Income · spending · loan',
       fillsWidth: true,
       firstColumn: [
         MonthSwitch(

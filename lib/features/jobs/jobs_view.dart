@@ -44,7 +44,7 @@ class JobsView extends ConsumerWidget {
           Spot.medium(
             AddWidget(
               title: '💼 New company',
-              text: 'What you add stays in this browser.',
+              text: 'Type the name, then fill in the details.',
               hint: 'Add a company...',
               onAdd: (name) {
                 final id = viewModel.add(name);

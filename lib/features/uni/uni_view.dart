@@ -28,7 +28,7 @@ class UniView extends ConsumerWidget {
           Spot.medium(
             AddWidget(
               title: '🎓 New university',
-              text: 'What you add stays in this browser.',
+              text: 'Type the name, then fill in the details.',
               hint: 'Add a university...',
               onAdd: (name) {
                 final id = viewModel.add(name);

@@ -41,7 +41,7 @@ class LoanDetails extends StatelessWidget {
           ),
         ] else
           const Text(
-            'Type the amount once. It stays in this browser and in your '
+            'Type the amount once. It is saved with your data and in your '
             'backups.',
             style: AppText.small,
           ),
