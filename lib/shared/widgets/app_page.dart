@@ -12,12 +12,16 @@ class AppPage extends StatelessWidget {
     this.subtitle,
     required this.firstColumn,
     this.secondColumn = const [],
+    this.fillsWidth = false,
   });
 
   final String? title;
   final String? subtitle;
   final List<Widget> firstColumn;
   final List<Widget> secondColumn;
+
+  /// For a page that uses the whole width by itself, such as the calendar.
+  final bool fillsWidth;
 
   static const maxWidth = 512.0;
   static const _wideMaxWidth = 1560.0;
@@ -43,7 +47,7 @@ class AppPage extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: twoColumns
+              maxWidth: twoColumns || fillsWidth
                   ? _wideMaxWidth
                   : wide
                   ? _wideSingleWidth

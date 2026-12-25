@@ -7,9 +7,11 @@ import '../../domain/rules/dates.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import 'calendar_view_model.dart';
+import 'day_tile.dart';
 import 'plan_form.dart';
 
-/// One week with your plans, the exams and the project deadlines.
+/// One week as a calendar: a tile for each day, with your plans, the exams and
+/// the deadlines.
 class CalendarView extends ConsumerWidget {
   const CalendarView({super.key});
 
@@ -21,6 +23,7 @@ class CalendarView extends ConsumerWidget {
     return AppPage(
       title: 'Week',
       subtitle: 'Your plans, exams and deadlines',
+      fillsWidth: true,
       firstColumn: [
         Row(
           children: [
@@ -57,19 +60,108 @@ class CalendarView extends ConsumerWidget {
             ),
           ],
         ),
-        for (final day in state.days.take(4))
-          _DayCard(state: state, viewModel: viewModel, day: day),
-      ],
-      secondColumn: [
-        for (final day in state.days.skip(4))
-          _DayCard(state: state, viewModel: viewModel, day: day),
+        _DayGrid(state: state, viewModel: viewModel),
       ],
     );
   }
 }
 
-class _DayCard extends StatelessWidget {
-  const _DayCard({
+/// The seven tiles. They grow with the screen, and wrap when they would get too
+/// small. The details of the open day sit right below its row.
+class _DayGrid extends StatelessWidget {
+  const _DayGrid({required this.state, required this.viewModel});
+
+  final CalendarState state;
+  final CalendarViewModel viewModel;
+
+  static const _gap = 12.0;
+
+  /// With 7, 4 or 3 tiles in a row, none gets smaller than this. Below that,
+  /// there are always 2.
+  static const _minSide = 150.0;
+
+  static double _side(double width, int columns) =>
+      (width - _gap * (columns - 1)) / columns;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final width = box.maxWidth;
+      final columns = [7, 4, 3].firstWhere(
+        (columns) => _side(width, columns) >= _minSide,
+        orElse: () => 2,
+      );
+      final days = state.days;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: _gap,
+        children: [
+          for (var i = 0; i < days.length; i += columns) ...[
+            Row(
+              spacing: _gap,
+              children: [
+                for (final day in days.skip(i).take(columns))
+                  DayTile(
+                    day: day,
+                    today: state.today,
+                    side: _side(width, columns),
+                    isOpen: state.openDay == day,
+                    dates: state.fixedDatesOn(day),
+                    plans: state.plansOn(day),
+                    onTap: () => viewModel.toggleDay(day),
+                    onAdd: () => viewModel.openForm(day),
+                  ),
+              ],
+            ),
+            for (final day in days.skip(i).take(columns))
+              if (state.openDay == day)
+                _ScrollHere(
+                  key: ValueKey(day),
+                  child: _DayDetails(
+                    state: state,
+                    viewModel: viewModel,
+                    day: day,
+                  ),
+                ),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// Scrolls to [child] when it appears. On a phone the bar at the bottom would
+/// cover it otherwise.
+class _ScrollHere extends StatefulWidget {
+  const _ScrollHere({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ScrollHere> createState() => _ScrollHereState();
+}
+
+class _ScrollHereState extends State<_ScrollHere> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || AppPage.isWide(context)) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.4,
+        duration: const Duration(milliseconds: 250),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Everything on one day, to tick off, change and add to.
+class _DayDetails extends StatelessWidget {
+  const _DayDetails({
     required this.state,
     required this.viewModel,
     required this.day,
@@ -81,39 +173,30 @@ class _DayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isToday = day == state.today;
-    final name = '${weekdayNames[weekdayOf(day)]} ${dayOfMonth(day)}';
+    final dates = state.fixedDatesOn(day);
+    final plans = state.plansOn(day);
     final editing = state.editing;
     return AppCard(
-      lineColor: isToday ? AppColors.accent : AppColors.cardLine,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  isToday ? '$name · today' : name,
-                  style: AppText.small.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: isToday
-                        ? AppColors.accentLight
-                        : AppColors.textMuted,
-                  ),
-                ),
-              ),
+              Expanded(child: Text(longDate(day), style: AppText.strong)),
               IconButton(
-                onPressed: () => viewModel.openForm(day),
-                tooltip: 'Add a plan on $name',
+                onPressed: () => viewModel.toggleDay(day),
+                tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.close),
               ),
             ],
           ),
-          for (final date in state.fixedDatesOn(day)) _FixedDateRow(date),
-          for (final plan in state.plansOn(day))
+          if (dates.isEmpty && plans.isEmpty && state.formDay != day)
+            const Text('Nothing planned.', style: AppText.small),
+          for (final date in dates) _FixedDateRow(date),
+          for (final plan in plans)
             _PlanRow(
               plan: plan,
               onTap: () => viewModel.openForm(day, plan),
@@ -128,6 +211,14 @@ class _DayCard extends StatelessWidget {
               onSave: viewModel.savePlan,
               onCancel: viewModel.closeForm,
               onDelete: editing == null ? null : viewModel.deletePlan,
+            )
+          else
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => viewModel.openForm(day),
+                child: const Text('+ Add a plan'),
+              ),
             ),
         ],
       ),

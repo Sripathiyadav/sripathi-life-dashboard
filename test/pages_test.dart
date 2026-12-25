@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/app/app_router.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
+import 'package:sri_os/features/calendar/day_tile.dart';
 import 'package:sri_os/features/weekly/weekly_view_model.dart';
 
 import 'saved_data_test.dart' show reactStorage, withNewSections;
@@ -21,7 +22,9 @@ void main() {
     (Size(320, 640), 1.0),
     (Size(390, 844), 1.0),
     (Size(390, 844), 1.6),
+    (Size(768, 1024), 1.0),
     (Size(1280, 800), 1.0),
+    (Size(1440, 900), 1.0),
   ]) {
     testWidgets('every page fits ${size.width.round()} px at ${textScale}x', (
       tester,
@@ -92,8 +95,49 @@ void main() {
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('Call home'), findsOneWidget);
+    expect(find.text('Call home'), findsNWidgets(2)); // tile and details
     expect(find.text('Save'), findsNothing);
+  });
+
+  testWidgets('the days are square tiles that wrap with the screen', (
+    tester,
+  ) async {
+    final plans = [
+      for (var i = 0; i < 9; i++)
+        '{"title":"A rather long plan number $i","date":"2026-12-25",'
+            '"time":"1$i:00","repeat":[],"id":$i}',
+    ];
+    for (final (size, textScale, columns) in const [
+      (Size(320, 640), 1.0, 2),
+      (Size(390, 844), 1.6, 2),
+      (Size(768, 1024), 1.0, 4),
+      (Size(1440, 900), 1.0, 7),
+      (Size(1920, 1080), 1.0, 7),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(
+        tester,
+        store: MemoryStore({'sri_events': '[${plans.join(',')}]'}),
+        size: size,
+        textScale: textScale,
+      );
+      await openPage(tester, 'Week');
+      final tiles = [
+        for (var i = 0; i < 7; i++) tester.getRect(find.byType(DayTile).at(i)),
+      ];
+      expect(tiles.where((t) => t.top == tiles.first.top), hasLength(columns));
+      expect(tiles.first.width, moreOrLessEquals(tiles.first.height));
+      expect(tiles[columns - 1].right, lessThanOrEqualTo(size.width));
+      expect(find.textContaining(RegExp(r'more|entries')), findsOneWidget);
+    }
+
+    // The details show what the tile has no room for.
+    await tester.tapAt(tester.getCenter(find.byType(DayTile).at(4)));
+    await tester.pumpAndSettle();
+    expect(find.text('A rather long plan number 8'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('A rather long plan number 8'), findsNothing);
   });
 
   testWidgets('open an exam and log hours', (tester) async {

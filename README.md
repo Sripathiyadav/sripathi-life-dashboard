@@ -7,7 +7,7 @@ projects, exams, goals, plans, jobs, money and content in one place.
 | Page | What it does |
 |---|---|
 | ⚡ Today | One main task on top, the countdown to the next exam, and the habits of a work, free or exam day. The "Late" card gathers what is overdue, and "What if" parks your questions as a tree. |
-| 🗓️ Week | Plans, repeating plans, exams, interviews and deadlines |
+| 🗓️ Week | A tile for each day with its plans, exams, interviews and deadlines. Tap a day for the details. |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |
 | 📚 Exams | Study hours, and how many a day are still needed |

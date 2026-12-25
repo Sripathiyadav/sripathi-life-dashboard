@@ -12,6 +12,7 @@ class CalendarState {
   const CalendarState({
     required this.data,
     required this.shownDay,
+    this.openDay,
     this.formDay,
     this.editing,
   });
@@ -20,6 +21,9 @@ class CalendarState {
 
   /// The page shows the week around this day.
   final String shownDay;
+
+  /// The day whose details are shown below its tile, or null.
+  final String? openDay;
 
   /// The day whose form is open, or null.
   final String? formDay;
@@ -47,6 +51,7 @@ final calendarViewModelProvider =
 
 class CalendarViewModel extends PageViewModel<CalendarState> {
   String? _shownDay;
+  String? _openDay;
   String? _formDay;
   PlanEvent? _editing;
 
@@ -54,6 +59,7 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
   CalendarState stateFor(AppData data) => CalendarState(
     data: data,
     shownDay: _shownDay ?? data.today,
+    openDay: _openDay,
     formDay: _formDay,
     editing: _editing,
   );
@@ -64,11 +70,19 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
 
   void _show(String? day) {
     _shownDay = day;
-    refresh();
+    _openDay = null;
+    closeForm();
   }
 
-  /// Opens the form below [day], for a new plan or for [event].
+  /// Shows the details of [day] below its tile, or hides them again.
+  void toggleDay(String day) {
+    _openDay = _openDay == day ? null : day;
+    closeForm();
+  }
+
+  /// Opens the form in the details of [day], for a new plan or for [event].
   void openForm(String day, [PlanEvent? event]) {
+    _openDay = day;
     _formDay = day;
     _editing = event;
     refresh();
@@ -80,7 +94,7 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
     refresh();
   }
 
-  /// Saves the form and shows the week of the plan.
+  /// Saves the form and shows the day of the plan.
   void savePlan({
     required String title,
     required String date,
@@ -104,6 +118,7 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
           : [for (final e in events) e.id == old.id ? plan : e],
     );
     _shownDay = date;
+    _openDay = date;
     closeForm();
   }
 
