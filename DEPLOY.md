@@ -1,66 +1,25 @@
-# Sri OS — Deploy Guide
+# Putting Sri OS online
 
-## Option A: Firebase Hosting (recommended — works on phone + laptop)
+The live site, https://sripathi-os.netlify.app, still shows the old React
+version. Netlify builds it with `npm run build`, which no longer exists here.
+Change the hosting before this project is pushed to `main`.
 
-```bash
-# 1. Install Firebase CLI
-npm install -g firebase-tools
+## Switch the live site to Flutter
 
-# 2. Login
-firebase login
+1. Open the live site and export a backup under Settings, to be safe.
+2. In Netlify, stop the automatic builds of the site.
+3. Build the app. The finished site is then in `build/web`.
 
-# 3. Init (from project root)
-firebase init hosting
-# select: use existing project OR create new
-# public directory: dist
-# single-page app: YES
-# overwrite dist/index.html: NO
+   ```bash
+   flutter build web --release
+   ```
 
-# 4. Build + deploy
-npm run build
-firebase deploy
+4. In Netlify, open the same site, go to Deploys and drop the `build/web` folder
+   there. Keep the same address: the browser then still has your progress.
 
-# Your URL: https://your-project.web.app
-# Works on phone, laptop, anywhere
-```
+Repeat steps 3 and 4 after each change.
 
-## Option B: Netlify (drag and drop, 2 minutes)
+## On the phone
 
-```bash
-npm run build
-# Go to netlify.com/drop
-# Drag the /dist folder into the browser
-# Get instant live URL
-```
-
-## Option C: Local network only
-
-```bash
-npm run build
-npm install -g serve
-serve -s dist -l 5000
-# Access from phone on same WiFi: http://YOUR_PC_IP:5000
-# Find your IP: ip addr show (Linux) or ipconfig (Windows)
-```
-
-## Home screen (Android)
-Open URL in Chrome → three dots → Add to Home Screen → name it "Sri OS"
-
-## Home screen (iPhone)
-Open URL in Safari → Share → Add to Home Screen
-
-## Making changes
-- Edit files in /src/pages/ or /src/data/constants.js
-- npm run build → redeploy
-- All your data lives in localStorage — never lost on redeploy
-
-## The Flutter version
-
-Netlify still builds the React version. To switch the live site to Flutter:
-
-1. In the old app on the live site, export a backup under Settings.
-2. Run `flutter build web --release`. The site is then in `build/web`.
-3. Put that folder on the existing Netlify site (Deploys, drag and drop). Keep
-   the same address, so your progress is still there.
-4. Stop Netlify's automatic builds, or the next push puts the React version
-   back. Netlify has no Flutter installed.
+- **Android:** open the site in Chrome, then menu, Add to Home screen.
+- **iPhone:** open the site in Safari, then Share, Add to Home Screen.
