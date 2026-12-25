@@ -42,7 +42,12 @@ class TodayView extends ConsumerWidget {
             ),
           ),
           Spot.medium(
-            ModeWidget(selected: state.mode, onSelect: viewModel.chooseMode),
+            ModeWidget(
+              selected: state.mode,
+              workYear: state.workYear,
+              isWorkDay: state.isWorkDay,
+              onSelect: viewModel.chooseMode,
+            ),
           ),
           Spot.large(
             HabitsWidget(state: state, onToggle: viewModel.toggleHabit),

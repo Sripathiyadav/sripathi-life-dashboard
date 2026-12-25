@@ -16,6 +16,7 @@ import '../domain/models/skip_passes.dart';
 import '../domain/models/uni_application.dart';
 import '../domain/models/weekly_review.dart';
 import '../domain/models/what_if.dart';
+import '../domain/models/work_day.dart';
 import '../domain/rules/streak_rules.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -45,6 +46,7 @@ abstract final class AppDataCodec {
     'weeklyReviews': [for (final r in data.weeklyReviews) _review(r)],
     'weekXPLog': data.weekXp,
     'events': [for (final event in data.events) _event(event)],
+    'workDays': [for (final day in data.workDays) _workDay(day)],
     'goals': [for (final goal in data.goals) _goal(goal)],
     'whatIfs': [for (final question in data.whatIfs) _whatIf(question)],
     'loan': _loan(data.money.loan),
@@ -122,6 +124,15 @@ abstract final class AppDataCodec {
         'events',
         (v) => [for (final event in _maps(v)) _readEvent(event)],
         fallback.events,
+      ),
+      workDays: section(
+        'workDays',
+        // By date, so that no date counts twice.
+        (v) =>
+            {for (final day in _maps(v).map(_readWorkDay)) day.date: day}.values
+                .toList()
+              ..sort((a, b) => a.date.compareTo(b.date)),
+        fallback.workDays,
       ),
       goals: section(
         'goals',
@@ -303,6 +314,14 @@ abstract final class AppDataCodec {
     time: _text(json['time']),
     repeat: {for (final day in (json['repeat'] ?? const []) as List) _int(day)},
     done: json['done'] == true,
+  );
+
+  // "half" is always there, so that after two devices the newer choice wins.
+  static Json _workDay(WorkDay day) => {'id': day.date, 'half': day.isHalf};
+
+  static WorkDay _readWorkDay(Json json) => WorkDay(
+    date: _filledDayOrNull(json['id'])!,
+    isHalf: json['half'] == true,
   );
 
   static Json _goal(Goal goal) => {

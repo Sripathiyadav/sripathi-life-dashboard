@@ -13,6 +13,7 @@ import 'package:sri_os/domain/models/plan_event.dart';
 import 'package:sri_os/domain/models/project.dart';
 import 'package:sri_os/domain/models/sync_state.dart';
 import 'package:sri_os/domain/rules/day_rules.dart';
+import 'package:sri_os/domain/rules/work_day_rules.dart';
 import 'package:sri_os/features/money/money_view_model.dart';
 
 import 'saved_data_test.dart' show reactStorage, withNewSections;
@@ -89,6 +90,23 @@ int xpOf(String id) => habits.firstWhere((h) => h.id == id).xp;
 
 void main() {
   final (first, second) = ('itsm', 'protein');
+
+  test('the same work day on two devices counts once', () async {
+    final account = FakeAccount();
+    final mac = await _Device.open(account, saved: reactStorage());
+    final phone = await _Device.open(account);
+    mac.cloud.isOnline = phone.cloud.isOnline = false;
+    mac.change((data) => markWorkDay(data, '2026-12-25'));
+    phone.clock.now = phone.clock.now.add(const Duration(minutes: 1));
+    phone.change((data) => markWorkDay(data, '2026-12-25', isHalf: true));
+    await settle();
+    await mac.goOnline();
+    await phone.goOnline();
+    await settle();
+    for (final device in [mac, phone]) {
+      expect(WorkYear(2026, device.data.workDays).used, 0.5); // the newer one
+    }
+  });
 
   group('joining', () {
     test(

@@ -7,7 +7,7 @@ projects, exams, goals, plans, jobs, money and content in one place.
 | Page | What it does |
 |---|---|
 | ⚡ Today | One main task, the to-dos of a work, free or exam day, and a globe that shows how everything is connected. Late things, what comes up next and "What if" questions are below. |
-| 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan. |
+| 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan, or to mark it as a work day. Counts your work days of the year against the 140 a student visa allows. |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |
 | 📚 Exams | Study hours, and how many a day are still needed |
@@ -86,6 +86,7 @@ All paths are inside `lib/`.
 | Kinds of income and spending | `domain/catalogue/money_categories.dart` |
 | What the globe connects | `domain/rules/connection_rules.dart` and `domain/catalogue/connections.dart` |
 | Order and sizes of the widgets on Today | `features/today/today_view.dart` |
+| Work days: the limit, and the month the year starts | `domain/rules/work_day_rules.dart` |
 | Interview prep | `domain/catalogue/interview_prep.dart` |
 | When the daily reminder comes | `domain/rules/reminder_rules.dart` |
 | When a project is stale or urgent | `domain/rules/project_rules.dart` |

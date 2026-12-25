@@ -7,6 +7,7 @@ import '../models/habit.dart';
 import 'dates.dart';
 import 'goal_rules.dart';
 import 'streak_rules.dart';
+import 'work_day_rules.dart';
 
 /// Run when the app opens and at midnight. Covers the days that were missed,
 /// and starts the day in the mode you picked last.
@@ -19,13 +20,24 @@ AppData openDay(AppData data) {
 /// Picking a mode counts for the streak. Ticks stay when the new mode has the
 /// same habit. The others are taken back with their XP and goal days, so that
 /// nothing counts twice.
+///
+/// Work also marks today as a work day, and changing it takes the mark away. A
+/// day that only starts in Work, because it was the last mode, is not marked.
 AppData chooseMode(AppData data, DayMode mode) {
   final next = habits
       .where((h) => data.day.done.contains(h.id) && !h.modes.contains(mode))
       .fold(data, toggleHabit);
-  return countToday(
+  final chosen = countToday(
     next.copyWith(day: next.day.withMode(mode), lastMode: mode),
   );
+  if (mode == DayMode.work) {
+    return workDayOn(data, data.today) == null
+        ? markWorkDay(chosen, data.today)
+        : chosen; // it may be a half day
+  }
+  return data.day.mode == DayMode.work
+      ? removeWorkDay(chosen, data.today)
+      : chosen;
 }
 
 /// Ticks [habit] on or off, moves its XP in or out of the totals and counts

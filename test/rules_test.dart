@@ -25,6 +25,7 @@ import 'package:sri_os/domain/rules/project_rules.dart';
 import 'package:sri_os/domain/rules/reminder_rules.dart';
 import 'package:sri_os/domain/rules/streak_rules.dart';
 import 'package:sri_os/domain/rules/what_if_rules.dart';
+import 'package:sri_os/domain/rules/work_day_rules.dart';
 import 'package:sri_os/domain/rules/xp_rules.dart';
 import 'package:sri_os/shared/widgets/home_widget.dart';
 
@@ -264,6 +265,54 @@ void main() {
       ],
       [('rent', 40), ('food', 25)],
     );
+  });
+
+  test('Work marks today, and changing it takes only today away', () {
+    var data = markWorkDay(_on('2026-12-25'), '2026-12-24');
+    List<String> dates() => [for (final day in data.workDays) day.date];
+
+    data = chooseMode(chooseMode(data, DayMode.work), DayMode.work);
+    expect(dates(), ['2026-12-24', '2026-12-25']);
+    data = markWorkDay(data, '2026-12-25', isHalf: true);
+    expect(chooseMode(data, DayMode.work).workDays.last.isHalf, isTrue);
+    data = chooseMode(data, DayMode.free);
+    expect(dates(), ['2026-12-24']);
+
+    // Added by hand on a free day: another mode leaves it.
+    data = markWorkDay(data, '2026-12-25');
+    expect(chooseMode(data, DayMode.exam).workDays, hasLength(2));
+  });
+
+  test('a day that starts in Work by itself is not counted', () {
+    final data = openDay(
+      chooseMode(
+        _on('2026-12-25'),
+        DayMode.work,
+      ).copyWith(day: const DayLog(date: '2026-12-26')),
+    );
+    expect(data.day.mode, DayMode.work);
+    expect(data.workDays.single.date, '2026-12-25');
+    expect(chooseMode(data, DayMode.work).workDays, hasLength(2));
+  });
+
+  test('140 work days per calendar year, halves count half', () {
+    var data = _on('2026-12-25');
+    for (final date in ['2025-12-31', '2026-01-01', '2026-12-31']) {
+      data = markWorkDay(data, date);
+    }
+    data = markWorkDay(data, '2026-01-02', isHalf: true);
+    data = markWorkDay(data, '2026-01-01'); // again
+    final year = WorkYear(2026, data.workDays);
+    expect((year.used, year.left, year.over), (2.5, 137.5, 0));
+    expect(year.byMonth, {'2026-01': 1.5, '2026-12': 1.0});
+    expect(workDaysText(year.used), '2.5');
+    expect(WorkYear(2025, data.workDays).used, 1);
+
+    for (var i = 0; i < 141; i++) {
+      data = markWorkDay(data, addDays('2027-01-01', i));
+    }
+    final full = WorkYear(2027, data.workDays);
+    expect((full.left, full.over), (0, 1));
   });
 
   test('a group bill: only your part is spending, the rest is owed', () {

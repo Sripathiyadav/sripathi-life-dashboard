@@ -4,8 +4,11 @@ import '../../app/app_controller.dart';
 import '../../app/page_view_model.dart';
 import '../../domain/models/app_data.dart';
 import '../../domain/models/plan_event.dart';
+import '../../domain/models/work_day.dart';
 import '../../domain/rules/calendar_rules.dart';
 import '../../domain/rules/dates.dart';
+import '../../domain/rules/work_day_rules.dart';
+import '../../domain/rules/work_day_rules.dart' as rules;
 
 /// Everything the Calendar page shows.
 class CalendarState {
@@ -38,6 +41,14 @@ class CalendarState {
 
   /// Everything from today on, whatever month is on screen.
   List<UpcomingItem> get upcoming => upcomingOf(data);
+
+  WorkDay? workDay(String day) => workDayOn(data, day);
+
+  /// Days to come can't be work days yet.
+  bool canWork(String day) => day.compareTo(today) <= 0;
+
+  /// The year of the month on screen.
+  WorkYear get workYear => WorkYear(workYearOf(month), data.workDays);
 
   List<PlanEvent> plansOn(String day) => eventsOn(data.events, day);
   List<FixedDate> fixedDatesOn(String day) => [
@@ -126,6 +137,12 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
     _openDay = date;
     closeForm();
   }
+
+  void markWorkDay(String day, {required bool isHalf}) =>
+      update((data) => rules.markWorkDay(data, day, isHalf: isHalf));
+
+  void removeWorkDay(String day) =>
+      update((data) => rules.removeWorkDay(data, day));
 
   /// Ticks a plan off, or opens it again.
   void toggleDone(PlanEvent plan) => _update(

@@ -2,14 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/day_mode.dart';
+import '../../domain/rules/work_day_rules.dart';
 import '../../domain/rules/xp_rules.dart';
 import '../../shared/widgets/home_widget.dart';
 
-/// The three kinds of day.
+/// The three kinds of day, and the work days of this year.
 class ModeWidget extends StatelessWidget {
-  const ModeWidget({super.key, required this.selected, required this.onSelect});
+  const ModeWidget({
+    super.key,
+    required this.selected,
+    required this.workYear,
+    required this.isWorkDay,
+    required this.onSelect,
+  });
 
   final DayMode? selected;
+  final WorkYear workYear;
+
+  /// Whether today is marked as a work day.
+  final bool isWorkDay;
   final ValueChanged<DayMode> onSelect;
 
   @override
@@ -18,7 +29,17 @@ class ModeWidget extends StatelessWidget {
     return HomeWidget(
       title: selected == null
           ? "What's today?"
+          // The day started in Work by itself.
+          : selected == DayMode.work && !isWorkDay
+          ? 'Working today? Tap Work Day'
           : "What's today? · max ${maxXpFor(selected)} XP",
+      trailing: Text(
+        '💼 ${workDaysText(workYear.used)} / $workDaysPerYear',
+        semanticsLabel:
+            '${workDaysText(workYear.used)} of $workDaysPerYear work days used '
+            'in ${workYear.name}',
+        style: AppText.small,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,

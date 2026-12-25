@@ -15,6 +15,7 @@ import 'package:sri_os/domain/models/reminder.dart';
 import 'package:sri_os/domain/models/skip_passes.dart';
 import 'package:sri_os/domain/models/uni_application.dart';
 import 'package:sri_os/domain/models/what_if.dart';
+import 'package:sri_os/domain/models/work_day.dart';
 import 'package:sri_os/domain/rules/exam_rules.dart';
 import 'package:sri_os/domain/rules/project_rules.dart';
 
@@ -81,6 +82,10 @@ void _expectReactData(AppData data) {
 AppData withNewSections(AppData data) => data.copyWith(
   day: data.day.copyWith(mainTask: 'Past paper', mainTaskDone: true),
   lastMode: DayMode.exam,
+  workDays: const [
+    WorkDay(date: '2026-12-01'),
+    WorkDay(date: '2026-12-02', isHalf: true),
+  ],
   skipPasses: const SkipPasses(left: 2, days: 3),
   whatIfs: const [
     WhatIf(id: 1, text: 'What if A?', settled: true),
@@ -152,6 +157,20 @@ void main() {
     final imported = await FileBackupRepository(pick: () async => file)
         .import(const AppData(day: DayLog(date: _today)));
     expect(AppDataCodec.encode(imported!), AppDataCodec.encode(data));
+  });
+
+  test('a date saved twice is one work day', () {
+    final data = AppDataCodec.decode(
+      jsonDecode(
+        '{"workDays":[{"id":"2026-12-02","half":false},'
+        '{"id":"2026-12-01"},{"id":"2026-12-02","half":true}]}',
+      ) as Map<String, dynamic>,
+      fallback: const AppData(day: DayLog(date: _today)),
+    );
+    expect(
+      [for (final day in data.workDays) (day.date, day.isHalf)],
+      [('2026-12-01', false), ('2026-12-02', true)],
+    );
   });
 
   test('a file with only some sections leaves the rest alone', () async {

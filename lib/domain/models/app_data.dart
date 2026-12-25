@@ -12,6 +12,7 @@ import 'skip_passes.dart';
 import 'uni_application.dart';
 import 'weekly_review.dart';
 import 'what_if.dart';
+import 'work_day.dart';
 
 /// Everything the app saves. It never changes in place: every action makes a
 /// new copy with [copyWith].
@@ -30,6 +31,7 @@ class AppData {
     this.contentItems = const [],
     this.weeklyReviews = const [],
     this.events = const [],
+    this.workDays = const [],
     this.goals = const [],
     this.whatIfs = const [],
     this.money = const Money(),
@@ -64,6 +66,9 @@ class AppData {
   final List<ContentItem> contentItems;
   final List<WeeklyReview> weeklyReviews;
   final List<PlanEvent> events;
+
+  /// The days you worked, the oldest first.
+  final List<WorkDay> workDays;
   final List<Goal> goals;
 
   /// The parked questions, in the order they were added.
@@ -90,6 +95,7 @@ class AppData {
     List<ContentItem>? contentItems,
     List<WeeklyReview>? weeklyReviews,
     List<PlanEvent>? events,
+    List<WorkDay>? workDays,
     List<Goal>? goals,
     List<WhatIf>? whatIfs,
     Money? money,
@@ -110,6 +116,7 @@ class AppData {
     contentItems: contentItems ?? this.contentItems,
     weeklyReviews: weeklyReviews ?? this.weeklyReviews,
     events: events ?? this.events,
+    workDays: workDays ?? this.workDays,
     goals: goals ?? this.goals,
     whatIfs: whatIfs ?? this.whatIfs,
     money: money ?? this.money,

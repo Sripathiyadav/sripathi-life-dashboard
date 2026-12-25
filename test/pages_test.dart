@@ -139,6 +139,32 @@ void main() {
     }
   });
 
+  testWidgets('a work day shows in the calendar and is counted', (
+    tester,
+  ) async {
+    await pumpApp(tester, size: const Size(320, 640), textScale: 1.3);
+    await tester.ensureVisible(find.text('Work Day'));
+    await tester.tap(find.text('Work Day'));
+    await tester.pumpAndSettle();
+    expect(find.text('💼 1 / 140'), findsOneWidget);
+
+    await openPage(tester, 'Calendar');
+    expect(find.bySemanticsLabel(RegExp('25 December.*, work day')), findsOne);
+    await tester.tap(find.bySemanticsLabel(RegExp('Tuesday, 1 December')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Half, up to 4 h')); // a day in the past
+    await tester.pumpAndSettle();
+    await closeSheet(tester);
+    expect(find.textContaining('1.5 of 140'), findsOneWidget);
+    expect(find.text('138.5 left'), findsOneWidget);
+
+    await openPage(tester, 'Today');
+    await tester.ensureVisible(find.text('Free Day'));
+    await tester.tap(find.text('Free Day'));
+    await tester.pumpAndSettle();
+    expect(find.text('💼 0.5 / 140'), findsOneWidget);
+  });
+
   testWidgets('going to another page closes the sheet', (tester) async {
     await pumpApp(tester);
     await openPage(tester, 'Exams');

@@ -22,6 +22,7 @@ import '../../domain/rules/late_rules.dart';
 import '../../domain/rules/money_rules.dart';
 import '../../domain/rules/moon_rules.dart';
 import '../../domain/rules/streak_rules.dart';
+import '../../domain/rules/work_day_rules.dart';
 import '../../domain/rules/xp_rules.dart';
 
 const streakHelp =
@@ -68,6 +69,9 @@ class TodayState {
   int get xpToday =>
       habits.where(isDone).fold(0, (sum, habit) => sum + habit.xp);
   int get maxXp => mode == null ? 0 : maxXpFor(mode!);
+
+  WorkYear get workYear => WorkYear(workYearOf(data.today), data.workDays);
+  bool get isWorkDay => workDayOn(data, data.today) != null;
 
   List<Project> get lateProjects => lateProjectsOf(data);
   List<PlanEvent> get missedPlans => missedPlansOf(data);

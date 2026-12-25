@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/plan_event.dart';
+import '../../shared/widgets/form_widgets.dart';
 import 'calendar_view_model.dart';
 import 'plan_form.dart';
 
@@ -27,6 +28,8 @@ class DayDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
+        if (state.canWork(day))
+          _WorkChoice(state: state, viewModel: viewModel, day: day),
         if (dates.isEmpty && plans.isEmpty && state.formDay != day)
           const Text('Nothing planned.', style: AppText.small),
         for (final date in dates) _FixedDateRow(date),
@@ -55,6 +58,51 @@ class DayDetails extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Whether you worked on that day. Changes only that day.
+class _WorkChoice extends StatelessWidget {
+  const _WorkChoice({
+    required this.state,
+    required this.viewModel,
+    required this.day,
+  });
+
+  final CalendarState state;
+  final CalendarViewModel viewModel;
+  final String day;
+
+  @override
+  Widget build(BuildContext context) {
+    final work = state.workDay(day);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Labelled(
+        label: day == state.today ? 'Work today' : 'Work on this day',
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ChoicePill(
+              text: 'None',
+              selected: work == null,
+              onTap: () => viewModel.removeWorkDay(day),
+            ),
+            ChoicePill(
+              text: 'Half, up to 4 h',
+              selected: work != null && work.isHalf,
+              onTap: () => viewModel.markWorkDay(day, isHalf: true),
+            ),
+            ChoicePill(
+              text: 'Full day',
+              selected: work != null && !work.isHalf,
+              onTap: () => viewModel.markWorkDay(day, isHalf: false),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

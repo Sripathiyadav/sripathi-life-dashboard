@@ -13,6 +13,7 @@ import 'calendar_view_model.dart';
 import 'day_details.dart';
 import 'day_tile.dart';
 import 'upcoming_list.dart';
+import 'work_days_widget.dart';
 
 /// A whole month, and next to it one list of everything that comes up. On a
 /// phone the list is below the month.
@@ -52,7 +53,7 @@ class CalendarView extends ConsumerWidget {
       items: state.upcoming,
       // A list next to the month scrolls by itself, so the month stays put.
       maxHeight: wide
-          ? math.max(320, MediaQuery.sizeOf(context).height - 150)
+          ? math.max(320, MediaQuery.sizeOf(context).height - 248)
           : null,
       onPlan: (item) {
         viewModel.openForm(item.date, item.plan);
@@ -61,6 +62,8 @@ class CalendarView extends ConsumerWidget {
       onToggleDone: viewModel.toggleDone,
       onFixed: (date) => context.go(date.page),
     );
+
+    final workDays = WorkDaysWidget(state.workYear);
 
     return AppPage(
       title: 'Calendar',
@@ -95,11 +98,19 @@ class CalendarView extends ConsumerWidget {
             spacing: 16,
             children: [
               Expanded(flex: 9, child: month),
-              Expanded(flex: 5, child: upcoming),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [workDays, upcoming],
+                ),
+              ),
             ],
           )
         else ...[
           month,
+          workDays,
           upcoming,
         ],
       ],
@@ -163,6 +174,7 @@ class _Month extends StatelessWidget {
                       day: day,
                       isToday: day == state.today,
                       isInMonth: state.isInMonth(day),
+                      work: state.workDay(day),
                       dates: state.fixedDatesOn(day),
                       plans: state.plansOn(day),
                       onTap: () => onDay(day),
