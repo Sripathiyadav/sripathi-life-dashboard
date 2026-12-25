@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/app/app_router.dart';
+import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/features/weekly/weekly_view_model.dart';
 
-import 'saved_data_test.dart' show reactStorage;
+import 'saved_data_test.dart' show reactStorage, withNewSections;
 import 'support/fakes.dart';
+
+/// The React data plus one of everything new, so no page is empty.
+Future<MemoryStore> _fullStorage() async {
+  final store = MemoryStore(reactStorage());
+  final repository = LocalAppDataRepository(store);
+  await repository.save(withNewSections(await repository.load('2026-12-25')));
+  return store;
+}
 
 void main() {
   // A layout that does not fit fails the test by itself.
@@ -19,7 +28,7 @@ void main() {
     ) async {
       await pumpApp(
         tester,
-        store: MemoryStore(reactStorage()),
+        store: await _fullStorage(),
         size: size,
         textScale: textScale,
       );
@@ -34,13 +43,42 @@ void main() {
     final store = MemoryStore();
     await pumpApp(tester, store: store);
     expect(find.textContaining('Pick your mode'), findsOneWidget);
+    await tester.ensureVisible(find.text('Work Day'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Work Day'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('2L water'));
-    await tester.tap(find.text('2L water'));
+    await tester.ensureVisible(find.text('Water'));
+    await tester.tap(find.text('Water'));
     await tester.pumpAndSettle();
-    expect(find.text('5 / 45 XP'), findsOneWidget);
+    expect(find.text('5 / 85 XP'), findsOneWidget);
     expect(store.values['sri_total_xp'], '5');
+  });
+
+  testWidgets('add a company, a university, money and a what-if', (
+    tester,
+  ) async {
+    final store = MemoryStore();
+    await pumpApp(
+      tester,
+      store: store,
+      size: const Size(320, 640),
+      textScale: 1.3,
+    );
+    Future<void> type(Finder field, String text) async {
+      await tester.ensureVisible(field);
+      await tester.enterText(field, text);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+    }
+
+    await type(find.byType(TextField).last, 'What if it snows?');
+    expect(store.values['sri_what_ifs'], contains('snows'));
+    await openPage(tester, 'Jobs');
+    await type(find.byType(TextField).first, 'Example GmbH');
+    expect(store.values['sri_jobs'], contains('Example GmbH'));
+    await openPage(tester, 'Uni');
+    await type(find.byType(TextField).first, 'Example Uni');
+    expect(store.values['sri_unis'], contains('Example Uni'));
   });
 
   testWidgets('add a plan', (tester) async {
@@ -75,7 +113,7 @@ void main() {
   ) async {
     await pumpApp(tester, size: const Size(320, 640), textScale: 1.3);
     await openPage(tester, 'Projects');
-    await tester.tap(find.textContaining('Werkstudent Job'));
+    await tester.tap(find.textContaining('Sprichst'));
     await tester.pumpAndSettle();
     expect(find.text('Next action'), findsOneWidget);
     await openPage(tester, 'Content');

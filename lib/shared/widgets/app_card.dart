@@ -35,7 +35,7 @@ class AppCard extends StatelessWidget {
     final barColor = this.barColor;
     final tint = this.tint ?? Colors.transparent;
     return Opacity(
-      opacity: faded ? 0.55 : 1,
+      opacity: faded ? 0.72 : 1,
       child: Material(
         color: Colors.transparent,
         clipBehavior: Clip.antiAlias,

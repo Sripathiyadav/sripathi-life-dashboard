@@ -20,11 +20,11 @@ double? hoursPerDayNeeded(Exam exam, String today) {
   return double.parse((hoursLeft / daysLeft).toStringAsFixed(1));
 }
 
-/// Days until the next open exam, or null when none has a date ahead.
-int? daysToNextExam(List<Exam> exams, String today) {
+/// The next open exam, or null when none has a date ahead.
+Exam? nextExam(List<Exam> exams, String today) {
   final ahead = [
     for (final exam in exams)
-      if (!exam.done && exam.date.isNotEmpty) daysBetween(today, exam.date),
-  ].where((days) => days >= 0);
-  return ahead.isEmpty ? null : ahead.reduce(math.min);
+      if (!exam.done && exam.date.compareTo(today) >= 0) exam,
+  ]..sort((a, b) => a.date.compareTo(b.date));
+  return ahead.firstOrNull;
 }

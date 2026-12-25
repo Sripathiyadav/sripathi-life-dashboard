@@ -7,12 +7,14 @@ import '../../app/page_view_model.dart';
 import '../../domain/catalogue/habits.dart' as catalogue;
 import '../../domain/models/app_data.dart';
 import '../../domain/models/day_mode.dart';
+import '../../domain/models/exam.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/level.dart';
 import '../../domain/models/plan_event.dart';
 import '../../domain/models/project.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/day_rules.dart' as rules;
+import '../../domain/rules/exam_rules.dart';
 import '../../domain/rules/late_rules.dart';
 import '../../domain/rules/moon_rules.dart';
 import '../../domain/rules/streak_rules.dart';
@@ -31,7 +33,12 @@ class TodayState {
   String get dateText => longDate(data.today);
   String get greetingText => '${greeting(now.hour)}, Sri 👋';
   int get streak => data.streak;
-  int get jokers => jokersLeft(data.jokerDays, data.today);
+  int get freezeDays => freezeDaysLeft(data.frozenDays, data.today);
+  int get skipPasses => data.skipPasses.left;
+  int get daysToNextPass => daysPerSkipPass - data.skipPasses.days;
+  String get mainTask => data.day.mainTask;
+  bool get mainTaskDone => data.day.mainTaskDone;
+  Exam? get exam => nextExam(examsOf(data), data.today);
   int get totalXp => data.totalXp;
   Level get level => levelFor(totalXp);
 
@@ -71,10 +78,16 @@ final todayViewModelProvider =
 class TodayViewModel extends PageViewModel<TodayState> {
   Level? _newLevel;
   Timer? _hideLevel;
+  Timer? _clock;
 
   @override
   TodayState build() {
-    ref.onDispose(() => _hideLevel?.cancel());
+    // The greeting has to change while the page stays open.
+    _clock = Timer.periodic(const Duration(minutes: 1), (_) => refresh());
+    ref.onDispose(() {
+      _hideLevel?.cancel();
+      _clock?.cancel();
+    });
     return super.build();
   }
 
@@ -106,7 +119,10 @@ class TodayViewModel extends PageViewModel<TodayState> {
     ),
   );
 
-  void resetDay() => update(rules.resetDay);
+  void setMainTask(String text) =>
+      update((data) => rules.setMainTask(data, text));
+
+  void toggleMainTask() => update(rules.toggleMainTask);
 
   void _celebrate(Level level) {
     _showLevel(level);

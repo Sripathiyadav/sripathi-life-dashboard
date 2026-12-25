@@ -32,12 +32,21 @@ class ContentIdea {
     required this.pillar,
     required this.title,
     required this.format,
+    this.slides = const [],
   });
 
   /// Id of a [ContentPillar].
   final String pillar;
   final String title;
   final String format;
+
+  /// The finished text of a carousel, slide by slide, or empty.
+  final List<String> slides;
+
+  /// The slides as one text, numbered.
+  String get script =>
+      [for (final (i, slide) in slides.indexed) '${i + 1}. $slide']
+          .join('\n\n');
 }
 
 /// One piece of content in the pipeline.
@@ -50,6 +59,7 @@ class ContentItem {
     required this.platform,
     required this.status,
     required this.createdAt,
+    this.script = '',
   });
 
   final int id;
@@ -64,13 +74,17 @@ class ContentItem {
   /// `YYYY-MM-DD`.
   final String createdAt;
 
-  ContentItem withStatus(ContentStatus status) => ContentItem(
+  /// The text of the slides, or what to say.
+  final String script;
+
+  ContentItem copyWith({ContentStatus? status, String? script}) => ContentItem(
     id: id,
     title: title,
     pillar: pillar,
     format: format,
     platform: platform,
-    status: status,
+    status: status ?? this.status,
     createdAt: createdAt,
+    script: script ?? this.script,
   );
 }

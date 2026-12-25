@@ -31,8 +31,9 @@ class _AppShellState extends ConsumerState<AppShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Starts the new day at midnight, also when the app stays open.
-    _clock = Timer.periodic(const Duration(seconds: 30), (_) => _refreshDay());
+    // Starts the new day at midnight, also when the app stays open, and shows
+    // the daily reminder.
+    _clock = Timer.periodic(const Duration(seconds: 30), (_) => _checkClock());
   }
 
   @override
@@ -44,10 +45,14 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refreshDay();
+    if (state == AppLifecycleState.resumed) _checkClock();
   }
 
-  void _refreshDay() => ref.read(appControllerProvider.notifier).refreshDay();
+  Future<void> _checkClock() async {
+    final controller = ref.read(appControllerProvider.notifier);
+    await controller.refreshDay();
+    controller.remind();
+  }
 
   void _open(AppDestination page) {
     setState(() => _moreOpen = false);

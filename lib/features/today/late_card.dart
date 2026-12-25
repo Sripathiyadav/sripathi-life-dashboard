@@ -36,7 +36,7 @@ class LateCard extends StatelessWidget {
       children: [
         for (final project in projects)
           _LateRow(
-            title: '${project.info.icon} ${project.info.label}',
+            title: '${project.info.icon} ${project.name}',
             late: deadlineLabel(daysBetween(today, project.deadline)),
             actions: [
               TextButton(

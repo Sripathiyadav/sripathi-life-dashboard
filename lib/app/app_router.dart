@@ -6,9 +6,12 @@ import '../features/content/content_view.dart';
 import '../features/exams/exams_view.dart';
 import '../features/goals/goals_view.dart';
 import '../features/habits/habits_view.dart';
+import '../features/jobs/jobs_view.dart';
+import '../features/money/money_view.dart';
 import '../features/projects/projects_view.dart';
 import '../features/settings/settings_view.dart';
 import '../features/today/today_view.dart';
+import '../features/uni/uni_view.dart';
 import '../features/weekly/weekly_view.dart';
 import 'app_shell.dart';
 
@@ -43,6 +46,14 @@ const mainDestinations = [
 
 /// The pages behind "More".
 const moreDestinations = [
+  AppDestination('/jobs', Icons.work_outline, 'Jobs', JobsView()),
+  AppDestination('/uni', Icons.account_balance_outlined, 'Uni', UniView()),
+  AppDestination(
+    '/money',
+    Icons.account_balance_wallet_outlined,
+    'Money',
+    MoneyView(),
+  ),
   AppDestination(
     '/habits',
     Icons.emoji_events_outlined,

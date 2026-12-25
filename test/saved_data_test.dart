@@ -1,14 +1,22 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sri_os/data/app_data_codec.dart';
 import 'package:sri_os/data/backup/file_backup_repository.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/models/content_item.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
+import 'package:sri_os/domain/models/job_application.dart';
+import 'package:sri_os/domain/models/money.dart';
 import 'package:sri_os/domain/models/project.dart';
+import 'package:sri_os/domain/models/reminder.dart';
+import 'package:sri_os/domain/models/skip_passes.dart';
+import 'package:sri_os/domain/models/uni_application.dart';
+import 'package:sri_os/domain/models/what_if.dart';
 import 'package:sri_os/domain/rules/exam_rules.dart';
+import 'package:sri_os/domain/rules/project_rules.dart';
 
 import 'support/fakes.dart';
 
@@ -51,7 +59,7 @@ void _expectReactData(AppData data) {
   expect(data.totalXp, 340);
   expect(data.streak, 12);
   expect(data.lastActive, '2026-12-24');
-  expect(data.jokerDays, ['2026-12-10']);
+  expect(data.frozenDays, ['2026-12-10']);
   expect(data.projects['german']!.percent, 40);
   expect(data.projects['german']!.status, ProjectStatus.onTrack);
   expect(data.projects['german']!.nextAction, 'Book B1');
@@ -69,7 +77,119 @@ void _expectReactData(AppData data) {
   expect(exams[2].date, isEmpty); // last season's date is dropped
 }
 
+/// One of everything that is new since the React version. Invented values.
+AppData withNewSections(AppData data) => data.copyWith(
+  day: data.day.copyWith(mainTask: 'Past paper', mainTaskDone: true),
+  lastMode: DayMode.exam,
+  skipPasses: const SkipPasses(left: 2, days: 3),
+  whatIfs: const [
+    WhatIf(id: 1, text: 'What if A?', settled: true),
+    WhatIf(id: 2, parentId: 1, text: 'And then?'),
+  ],
+  money: const Money(
+    loan: Loan(total: 1000, paid: 50, repaymentStart: '2030-01-01'),
+    rent: 10.5,
+    entries: [
+      MoneyEntry(
+        id: 1,
+        date: '2026-12-01',
+        category: 'food',
+        amount: 3.2,
+        note: 'Bread',
+      ),
+    ],
+  ),
+  jobs: const [
+    JobApplication(
+      id: 1,
+      company: 'Example GmbH',
+      role: 'Developer',
+      kind: JobKind.fullTime,
+      status: JobStatus.interview,
+      appliedOn: '2026-12-01',
+      interviewDate: '2027-01-08',
+      link: 'https://example.com',
+      notes: 'Friendly',
+      prepDone: {'intro'},
+    ),
+  ],
+  unis: const [
+    UniApplication(
+      id: 1,
+      university: 'Example Uni',
+      program: 'Informatics',
+      deadline: '2027-01-15',
+      status: UniStatus.submitted,
+      uniAssist: UniAssistStatus.inReview,
+      notes: 'Portal',
+    ),
+  ],
+  reminder: const Reminder(isOn: true, time: '21:15', lastShown: '2026-12-24'),
+);
+
 void main() {
+  test('the new sections survive storage and a backup', () async {
+    final store = MemoryStore();
+    final repository = LocalAppDataRepository(store);
+    final data = withNewSections(await repository.load(_today));
+    await repository.save(data);
+    final stored = await LocalAppDataRepository(store).load(_today);
+    expect(AppDataCodec.encode(stored), AppDataCodec.encode(data));
+
+    late String file;
+    await FileBackupRepository(download: (_, text) => file = text)
+        .export(data, testNow);
+    final imported = await FileBackupRepository(pick: () async => file)
+        .import(const AppData(day: DayLog(date: _today)));
+    expect(AppDataCodec.encode(imported!), AppDataCodec.encode(data));
+  });
+
+  test('a file with only some sections leaves the rest alone', () async {
+    final data = withNewSections(const AppData(day: DayLog(date: _today)));
+    final imported = await FileBackupRepository(
+      pick: () async => '{"rent": 20}',
+    ).import(data);
+    expect(imported!.money.rent, 20);
+    expect(
+      AppDataCodec.encode(imported.copyWith(money: data.money)),
+      AppDataCodec.encode(data),
+    );
+  });
+
+  test('an old streak is on its way to a skip pass', () async {
+    final data = await LocalAppDataRepository(MemoryStore(reactStorage()))
+        .load(_today);
+    expect(data.skipPasses.left, 0);
+    expect(data.skipPasses.days, 5); // 12 days are one week and 5 days
+  });
+
+  test('an unnamed Exam 1 becomes ITSM with its date', () async {
+    final data = await LocalAppDataRepository(
+      MemoryStore({
+        'sri_exams':
+            '{"s1":{"name":"Exam 1","date":"","studyHours":4},'
+            '"s2":{"name":"My exam","date":""}}',
+      }),
+    ).load(_today);
+    final exams = examsOf(data);
+    expect(exams[0].name, 'ITSM');
+    expect(exams[0].date, '2027-02-16');
+    expect(exams[0].studyHours, 4);
+    expect(exams[1].name, 'My exam');
+    expect(exams[1].date, isEmpty);
+  });
+
+  test('a project that left the board keeps its notes', () async {
+    final data = await LocalAppDataRepository(
+      MemoryStore({'sri_projects': '{"automator":{"notes":"Keep this"}}'}),
+    ).load(_today);
+    expect(
+      [for (final p in projectsOf(data)) p.info.id],
+      ['sprichst', 'werkstudent', 'content', 'german'],
+    );
+    expect(earlierProjectsOf(data).single.progress.notes, 'Keep this');
+  });
+
   test('progress saved by the React version opens here', () async {
     final data = await LocalAppDataRepository(MemoryStore(reactStorage()))
         .load(_today);

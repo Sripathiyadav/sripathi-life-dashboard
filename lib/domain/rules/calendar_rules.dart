@@ -1,5 +1,5 @@
-import '../catalogue/projects.dart';
 import '../models/app_data.dart';
+import '../models/job_application.dart';
 import '../models/plan_event.dart';
 import 'dates.dart';
 import 'exam_rules.dart';
@@ -15,7 +15,7 @@ List<PlanEvent> eventsOn(List<PlanEvent> events, String day) => [
       event,
 ]..sort((a, b) => a.time.compareTo(b.time));
 
-/// Open exams and project deadlines, which are edited on their own pages.
+/// Open exams, deadlines and interviews, which are edited on their own pages.
 List<FixedDate> fixedDatesOf(AppData data) => [
   for (final exam in examsOf(data))
     if (exam.date.isNotEmpty && !exam.done)
@@ -25,12 +25,24 @@ List<FixedDate> fixedDatesOf(AppData data) => [
         color: 0xFFE5838C,
       ),
   for (final project in projectsOf(data))
-    if (project.info.id != examsProjectId &&
-        project.deadline.isNotEmpty &&
-        !project.status.isParked)
+    if (project.deadline.isNotEmpty && !project.status.isParked)
       FixedDate(
         date: project.deadline,
-        title: '${project.info.icon} ${project.info.label} deadline',
+        title: '${project.info.icon} ${project.name} deadline',
         color: project.info.color,
+      ),
+  for (final job in data.jobs)
+    if (job.interviewDate.isNotEmpty && !job.status.isClosed)
+      FixedDate(
+        date: job.interviewDate,
+        title: '🎤 ${job.company} interview',
+        color: JobStatus.interview.color,
+      ),
+  for (final uni in data.unis)
+    if (uni.deadline.isNotEmpty && !uni.status.isDecided)
+      FixedDate(
+        date: uni.deadline,
+        title: '🎓 ${uni.university} deadline',
+        color: 0xFF9BB4F5,
       ),
 ];

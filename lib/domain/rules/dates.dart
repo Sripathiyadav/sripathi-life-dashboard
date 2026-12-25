@@ -65,14 +65,32 @@ String longDate(String key) =>
 String shortDate(String key) =>
     '${dayOfMonth(key)} ${_monthNames[_utc(key).month - 1].substring(0, 3)}';
 
+/// "16 Feb 2027"
+String fullDate(String key) => '${shortDate(key)} ${yearOf(key)}';
+
+/// The month of [key] as `YYYY-MM`.
+String monthOf(String key) => key.substring(0, 7);
+
+/// The month [count] months after [month], both as `YYYY-MM`.
+String addMonths(String month, int count) {
+  final date = _utc('$month-01');
+  return monthOf(dateKey(DateTime.utc(date.year, date.month + count)));
+}
+
+/// "December 2026" for `2026-12`.
+String monthName(String month) =>
+    '${_monthNames[int.parse(month.substring(5)) - 1]} '
+    '${month.substring(0, 4)}';
+
 int dayOfMonth(String key) => _utc(key).day;
 
 int yearOf(String key) => _utc(key).year;
 
 String greeting(int hour) {
   if (hour >= 5 && hour < 12) return 'Good morning';
-  if (hour >= 12 && hour < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  if (hour >= 17 && hour < 22) return 'Good evening';
+  return 'Good night';
 }
 
 /// 5 -> "5d left", 0 -> "due today", -116 -> "116d overdue".

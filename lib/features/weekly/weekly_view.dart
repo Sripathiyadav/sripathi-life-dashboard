@@ -49,6 +49,8 @@ class WeeklyView extends ConsumerWidget {
           url: NotionLinks.weekly,
           label: 'Open Weekly Review in Notion',
         ),
+      ],
+      secondColumn: [
         if (state.pastReviews.isNotEmpty) const SmallLabel('Past reviews'),
         for (final past in state.pastReviews) _PastReviewCard(past),
       ],

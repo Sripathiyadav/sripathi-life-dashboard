@@ -6,14 +6,18 @@ import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/levels.dart';
 import '../../domain/models/day_mode.dart';
 import '../../domain/models/level.dart';
+import '../../domain/rules/streak_rules.dart';
 import '../../domain/rules/xp_rules.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/info_widgets.dart';
 import '../../shared/widgets/progress_widgets.dart';
+import 'countdown_card.dart';
 import 'habit_tile.dart';
 import 'late_card.dart';
+import 'main_task_card.dart';
 import 'today_view_model.dart';
+import 'what_if_card.dart';
 
 /// Home: pick the kind of day and tick off its habits.
 class TodayView extends ConsumerWidget {
@@ -25,11 +29,26 @@ class TodayView extends ConsumerWidget {
     final viewModel = ref.read(todayViewModelProvider.notifier);
     final mode = state.mode;
     final newLevel = state.newLevel;
+    final exam = state.exam;
+    final wide = AppPage.isWide(context);
 
     return AppPage(
       firstColumn: [
         if (newLevel != null) _LevelUpCard(newLevel),
+        MainTaskCard(
+          key: ValueKey(state.data.today), // a fresh field every day
+          task: state.mainTask,
+          done: state.mainTaskDone,
+          onChanged: viewModel.setMainTask,
+          onToggle: viewModel.toggleMainTask,
+        ),
         _HeaderCard(state),
+        if (exam != null)
+          CountdownCard(
+            exam: exam,
+            today: state.data.today,
+            onTap: () => context.go('/exams'),
+          ),
         AstroNote(state.moonText),
         _ModeCard(selected: mode, onSelect: viewModel.chooseMode),
         if (state.hasLateTasks)
@@ -41,6 +60,7 @@ class TodayView extends ConsumerWidget {
             onPlanDone: viewModel.finishPlan,
             onPlanToToday: viewModel.movePlanToToday,
           ),
+        if (wide) const WhatIfCard(),
       ],
       secondColumn: [
         if (mode == null)
@@ -72,12 +92,9 @@ class TodayView extends ConsumerWidget {
             ],
           ),
           AstroNote(mode.note),
-          OutlinedButton.icon(
-            onPressed: viewModel.resetDay,
-            icon: const Icon(Icons.refresh, size: 16),
-            label: const Text('Switch day mode'),
-          ),
         ],
+        // On a phone the habits come first.
+        if (!wide) const WhatIfCard(),
       ],
     );
   }
@@ -115,7 +132,7 @@ class _LevelUpCard extends StatelessWidget {
   );
 }
 
-/// Date, greeting, streak, jokers and the way to the top level.
+/// Date, greeting, streak, freeze days, skip passes and the way to the top level.
 class _HeaderCard extends StatelessWidget {
   const _HeaderCard(this.state);
 
@@ -124,7 +141,9 @@ class _HeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final level = state.level;
-    final jokers = state.jokers;
+    final freezeDays = state.freezeDays;
+    final passes = state.skipPasses;
+    final toPass = state.daysToNextPass;
     // The last step of the old bar was 1500, one XP before the top level.
     final goalXp = levels.last.minXp - 1;
     return AppCard(
@@ -162,11 +181,26 @@ class _HeaderCard extends StatelessWidget {
                     ),
                     Tooltip(
                       message:
-                          'A joker covers a missed day, so your streak '
-                          'survives. 2 per month.',
+                          'A freeze day covers a missed day by itself. You '
+                          'get $freezeDaysPerMonth every month.',
                       child: Text(
-                        '🃏 $jokers ${jokers == 1 ? 'joker' : 'jokers'} left',
+                        '🧊 $freezeDays freeze '
+                        '${freezeDays == 1 ? 'day' : 'days'}',
                         style: AppText.small,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                    Tooltip(
+                      message:
+                          'Every $daysPerSkipPass active days earn a skip '
+                          'pass. It covers a missed day when the freeze days '
+                          'are used up. Without either, a missed day only '
+                          'takes $lostPerMissedDay off your streak.',
+                      child: Text(
+                        '🎟️ $passes skip ${passes == 1 ? 'pass' : 'passes'}\n'
+                        'next pass in ${toPass}d',
+                        style: AppText.small,
+                        textAlign: TextAlign.end,
                       ),
                     ),
                     Pill(

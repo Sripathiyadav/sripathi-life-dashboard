@@ -6,10 +6,10 @@ export 'app_colors.dart';
 
 /// Text sizes. Change the colour with `.copyWith(color: ...)`.
 abstract final class AppText {
-  static const small = TextStyle(fontSize: 12, color: AppColors.textFaint);
-  static const body = TextStyle(fontSize: 14, color: AppColors.text);
+  static const small = TextStyle(fontSize: 13, color: AppColors.textFaint);
+  static const body = TextStyle(fontSize: 15, color: AppColors.text);
   static const strong = TextStyle(
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.white,
     fontWeight: FontWeight.w600,
   );
@@ -26,9 +26,9 @@ abstract final class AppText {
     letterSpacing: -0.5,
   );
   static const label = TextStyle(
-    fontSize: 13,
+    fontSize: 14,
     color: AppColors.label,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w600,
   );
 }
 
@@ -94,7 +94,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          textStyle: buttonText.copyWith(fontSize: 12),
+          textStyle: buttonText,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           minimumSize: const Size(40, 36),
         ),

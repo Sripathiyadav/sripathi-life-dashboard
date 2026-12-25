@@ -27,7 +27,7 @@ class ContentStrategy extends StatelessWidget {
           ),
         ),
         AppCard(
-          label: '3 content pillars — rotate weekly',
+          label: '${contentPillars.length} content pillars — rotate weekly',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,

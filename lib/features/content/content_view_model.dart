@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app_controller.dart';
 import '../../app/page_view_model.dart';
+import '../../domain/catalogue/content_plan.dart';
 import '../../domain/models/app_data.dart';
 import '../../domain/models/content_item.dart';
 import '../../domain/rules/dates.dart';
@@ -14,11 +15,29 @@ class ContentState {
     required this.data,
     this.tab = ContentTab.pipeline,
     this.formOpen = false,
+    this.openId,
   });
 
   final AppData data;
   final ContentTab tab;
   final bool formOpen;
+
+  /// The piece whose text is open, or null.
+  final int? openId;
+
+  bool isOpen(ContentItem item) => item.id == openId;
+
+  int get techCount => _countIn(techSide);
+  int get photoCount => _countIn(photoSide);
+  int _countIn(Set<String> pillars) =>
+      items.where((item) => pillars.contains(item.pillar)).length;
+
+  /// Which side needs the next piece.
+  String get balanceText => switch (techCount - photoCount) {
+    0 => 'In balance. Pick what you like.',
+    > 0 => 'Next up: 📸 photography',
+    _ => 'Next up: 💻 tech / IT',
+  };
 
   List<ContentItem> get items => data.contentItems;
   List<ContentItem> withStatus(ContentStatus status) => [
@@ -47,10 +66,17 @@ final contentViewModelProvider =
 class ContentViewModel extends PageViewModel<ContentState> {
   var _tab = ContentTab.pipeline;
   var _formOpen = false;
+  int? _openId;
 
   @override
   ContentState stateFor(AppData data) =>
-      ContentState(data: data, tab: _tab, formOpen: _formOpen);
+      ContentState(data: data, tab: _tab, formOpen: _formOpen, openId: _openId);
+
+  /// Opens the text of a piece, or closes it again.
+  void toggleOpen(ContentItem item) {
+    _openId = _openId == item.id ? null : item.id;
+    refresh();
+  }
 
   void showTab(ContentTab tab) {
     _tab = tab;
@@ -69,6 +95,7 @@ class ContentViewModel extends PageViewModel<ContentState> {
     required String format,
     required String platform,
     required ContentStatus status,
+    String script = '',
   }) {
     if (title.trim().isEmpty) return;
     _update(
@@ -81,6 +108,7 @@ class ContentViewModel extends PageViewModel<ContentState> {
           platform: platform,
           status: status,
           createdAt: data.today,
+          script: script,
         ),
         ...items,
       ],
@@ -89,23 +117,30 @@ class ContentViewModel extends PageViewModel<ContentState> {
     refresh();
   }
 
-  /// Adds a ready-made idea and shows it in the pipeline.
+  /// Adds a ready-made idea and shows it in the pipeline. A carousel with
+  /// finished slides counts as scripted.
   void addIdea(ContentIdea idea) {
     addItem(
       title: idea.title,
       pillar: idea.pillar,
       format: idea.format,
       platform: idea.format.contains('YT') ? 'YT' : 'IG',
-      status: ContentStatus.idea,
+      status: idea.slides.isEmpty ? ContentStatus.idea : ContentStatus.scripted,
+      script: idea.script,
     );
     showTab(ContentTab.pipeline);
   }
 
-  void setStatus(ContentItem item, ContentStatus status) => _update(
-    (items) => [
-      for (final i in items) i.id == item.id ? i.withStatus(status) : i,
-    ],
-  );
+  void setStatus(ContentItem item, ContentStatus status) =>
+      _edit(item, (item) => item.copyWith(status: status));
+
+  void setScript(ContentItem item, String script) =>
+      _edit(item, (item) => item.copyWith(script: script));
+
+  void _edit(ContentItem item, ContentItem Function(ContentItem item) change) =>
+      _update(
+        (items) => [for (final i in items) i.id == item.id ? change(i) : i],
+      );
 
   void delete(ContentItem item) => _update(
     (items) => [

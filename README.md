@@ -2,19 +2,22 @@
 
 A personal life dashboard, built with Flutter for the web and made for the
 phone. It turns the day into habits with XP, streaks and levels, and keeps
-projects, exams, goals, plans and content in one place.
+projects, exams, goals, plans, jobs, money and content in one place.
 
 | Page | What it does |
 |---|---|
-| ⚡ Today | Pick a work, free or exam day and tick off its habits. The "Late" card gathers overdue projects and missed plans. |
-| 🗓️ Week | Plans, repeating plans, exams and project deadlines |
+| ⚡ Today | One main task on top, the countdown to the next exam, and the habits of a work, free or exam day. The "Late" card gathers what is overdue, and "What if" parks your questions as a tree. |
+| 🗓️ Week | Plans, repeating plans, exams, interviews and deadlines |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |
 | 📚 Exams | Study hours, and how many a day are still needed |
+| 💼 Jobs | Companies, status of each application, and interview prep |
+| 🏛️ Uni | Universities, deadlines and the uni-assist status |
+| 💶 Money | Loan, rent, income, and where the money went |
 | 🏆 Habits | All habits and the level map |
-| 📱 Content | From idea to posted |
+| 📱 Content | From idea to posted. Some ideas come with finished carousel slides. |
 | 🌙 Weekly review | One question at a time, with the week's numbers filled in |
-| ⚙️ Settings | Backup, restore and reset |
+| ⚙️ Settings | Backup, restore, daily reminder and reset |
 
 ## Run it
 
@@ -40,11 +43,11 @@ MVVM.
 lib/
 ├── app/        start, routes, theme, and AppController (holds and saves the data)
 ├── domain/     what the app is about, without any screen
-│   ├── catalogue/     your lists: habits, levels, projects, exams, goal ideas
+│   ├── catalogue/     your lists: habits, projects, exams, content ideas...
 │   ├── models/        what a habit, a goal, a plan... is
-│   ├── rules/         your rules: XP, streak, late, goals, review
+│   ├── rules/         your rules: XP, streak, late, goals, money...
 │   └── repositories/  what the storage must be able to do
-├── data/       how it is stored: the browser, and the backup file
+├── data/       the browser: storage, backup file, notifications
 ├── features/   one folder per page: *_view.dart and *_view_model.dart
 └── shared/     widgets that several pages use
 ```
@@ -70,7 +73,11 @@ All paths are inside `lib/`.
 | Goal ideas, and the habit that counts them | `domain/catalogue/goal_ideas.dart` |
 | Weekly targets, and the habits that fill them in | `domain/catalogue/weekly_review_options.dart` |
 | What ticking a habit or picking a mode does | `domain/rules/day_rules.dart` |
-| Jokers and streak | `domain/rules/streak_rules.dart` |
+| Streak, freeze days and skip passes | `domain/rules/streak_rules.dart` |
+| Content ideas and their slides | `domain/catalogue/content_plan.dart` |
+| Kinds of income and spending | `domain/catalogue/money_categories.dart` |
+| Interview prep | `domain/catalogue/interview_prep.dart` |
+| When the daily reminder comes | `domain/rules/reminder_rules.dart` |
 | When a project is stale or urgent | `domain/rules/project_rules.dart` |
 | What counts as late | `domain/rules/late_rules.dart` |
 | When a goal counts itself | `domain/rules/goal_rules.dart` |
@@ -80,15 +87,27 @@ All paths are inside `lib/`.
 | The forest behind the pages | `assets/images/forest.jpg` (drawn by `tool/forest.py`) |
 
 Never change the `id` of a habit, project or exam: your progress is saved under
-it. After adding a new emoji, run `tool/emoji_font.sh`.
+it. To take a project off the board, set `isRetired: true` instead of deleting
+it; its notes stay readable below the board. After adding a new emoji, run `tool/emoji_font.sh`.
 
 A new page needs a view and a view model in `features/`, and one line in
 `app/app_router.dart`.
+
+## The streak
+
+- Ticking a habit or the main task, or picking a mode, counts the day.
+- A missed day uses one of the 2 freeze days of the month, then a skip pass.
+  Seven active days earn a pass.
+- Without either, a missed day takes 1 off the streak. It never goes back to 0.
 
 ## Your progress
 
 Everything is kept in the browser, on this device only. Export a backup every
 Sunday under Settings.
+
+This repository is public. Amounts, universities and companies are typed in the
+app and never belong in the code. A backup file has them all, so keep it out of
+this folder.
 
 The app reads the storage and the backup files of the old React version. On an
 address where that version ran, it finds your progress by itself. On a new

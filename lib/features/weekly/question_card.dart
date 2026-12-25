@@ -78,7 +78,8 @@ class QuestionCard extends StatelessWidget {
         spacing: 12,
         children: [
           const Text(
-            'Counted from the habits you ticked. Correct what is not right.',
+            'Counted from your habits and the Jobs page. Correct what is not '
+            'right.',
             style: AppText.small,
           ),
           for (final target in weeklyTargets)
@@ -168,7 +169,7 @@ class _TargetRow extends StatelessWidget {
                 style: AppText.small.copyWith(color: AppColors.textSoft),
               ),
               if (typed != counted)
-                Text('ticked: $counted', style: AppText.small),
+                Text('counted: $counted', style: AppText.small),
             ],
           ),
         ),

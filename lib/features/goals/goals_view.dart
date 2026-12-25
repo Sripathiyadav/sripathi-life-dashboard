@@ -43,6 +43,8 @@ class GoalsView extends ConsumerWidget {
             onLower: () => viewModel.lower(goal),
             onDelete: () => viewModel.delete(goal),
           ),
+      ],
+      secondColumn: [
         if (state.formOpen)
           GoalForm(onAdd: viewModel.addGoal, onCancel: viewModel.closeForm)
         else

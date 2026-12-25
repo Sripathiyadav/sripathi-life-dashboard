@@ -247,7 +247,7 @@ class _HabitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: countsToday ? 1 : 0.4,
+    opacity: countsToday ? 1 : 0.65,
     child: Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(

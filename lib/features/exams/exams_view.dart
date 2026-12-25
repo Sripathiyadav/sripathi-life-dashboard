@@ -34,7 +34,9 @@ class ExamsView extends ConsumerWidget {
           children: [
             NumberCard(
               value: daysToNext?.toString() ?? (state.allDone ? '–' : '?'),
-              caption: 'days to next',
+              caption: state.next == null
+                  ? 'days to next'
+                  : 'days to ${state.next!.name}',
               color: _urgencyColor(daysToNext),
               warning: state.noDates ? '⚠️ set dates' : null,
             ),

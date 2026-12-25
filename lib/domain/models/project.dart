@@ -26,6 +26,7 @@ class ProjectInfo {
     required this.note,
     this.deadline = '',
     this.percent = 0,
+    this.isRetired = false,
   });
 
   final String id;
@@ -38,11 +39,15 @@ class ProjectInfo {
   /// `YYYY-MM-DD`, or empty for no deadline.
   final String deadline;
   final int percent;
+
+  /// No longer on the board. What you wrote about it stays readable.
+  final bool isRetired;
 }
 
 /// The part of a project you edit in the app. Null means "not changed yet".
 class ProjectProgress {
   const ProjectProgress({
+    this.name,
     this.percent,
     this.status,
     this.deadline,
@@ -51,6 +56,7 @@ class ProjectProgress {
     this.lastUpdated,
   });
 
+  final String? name;
   final int? percent;
   final ProjectStatus? status;
   final String? deadline;
@@ -61,6 +67,7 @@ class ProjectProgress {
   final String? lastUpdated;
 
   ProjectProgress copyWith({
+    String? name,
     int? percent,
     ProjectStatus? status,
     String? deadline,
@@ -68,6 +75,7 @@ class ProjectProgress {
     String? notes,
     String? lastUpdated,
   }) => ProjectProgress(
+    name: name ?? this.name,
     percent: percent ?? this.percent,
     status: status ?? this.status,
     deadline: deadline ?? this.deadline,
@@ -84,6 +92,9 @@ class Project {
   final ProjectInfo info;
   final ProjectProgress progress;
 
+  /// Your own name for it. An empty name falls back to the listed one.
+  String get name =>
+      (progress.name ?? '').trim().isEmpty ? info.label : progress.name!;
   int get percent => progress.percent ?? info.percent;
   ProjectStatus get status => progress.status ?? ProjectStatus.notStarted;
   String get deadline => progress.deadline ?? info.deadline;

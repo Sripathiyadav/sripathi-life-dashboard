@@ -29,7 +29,8 @@ class ExamsState {
   num get hoursTarget => openExams.fold(0, (sum, e) => sum + e.targetHours);
   num get hoursLeft => math.max(0, hoursTarget - hoursStudied);
 
-  int? get daysToNext => rules.daysToNextExam(exams, today);
+  Exam? get next => rules.nextExam(exams, today);
+  int? get daysToNext => next == null ? null : daysLeft(next!);
   bool get allDone => openExams.isEmpty;
 
   /// True when exams are open but none of them has a date.

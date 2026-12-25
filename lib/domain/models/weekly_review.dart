@@ -4,7 +4,8 @@ class WeeklyTarget {
     required this.id,
     required this.label,
     required this.target,
-    required this.countedBy,
+    this.countedBy = const {},
+    this.countsApplications = false,
   });
 
   final String id;
@@ -14,6 +15,9 @@ class WeeklyTarget {
   /// The habits that count towards the target, by id, and how much one tick
   /// adds: 1 for a session, 1.5 for a study block of 90 minutes.
   final Map<String, num> countedBy;
+
+  /// Also counts the applications sent on the Jobs page.
+  final bool countsApplications;
 }
 
 /// The Sunday review of one week.

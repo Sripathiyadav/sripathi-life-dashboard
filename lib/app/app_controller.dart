@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/backup/file_backup_repository.dart';
+import '../data/notifications/browser_notifier.dart';
 import '../domain/models/app_data.dart';
 import '../domain/repositories/app_data_repository.dart';
 import '../domain/repositories/backup_repository.dart';
+import '../domain/repositories/notifier.dart' as domain;
 import '../domain/rules/dates.dart';
 import '../domain/rules/day_rules.dart';
+import '../domain/rules/reminder_rules.dart';
 
 /// The device's clock. Tests replace it with a fixed time.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -22,6 +25,10 @@ final savedDataProvider = Provider<AppData>(
 
 final backupRepositoryProvider = Provider<BackupRepository>(
   (ref) => const FileBackupRepository(),
+);
+
+final notifierProvider = Provider<domain.Notifier>(
+  (ref) => const BrowserNotifier(),
 );
 
 final appControllerProvider = NotifierProvider<AppController, AppData>(
@@ -49,6 +56,18 @@ class AppController extends Notifier<AppData> {
     final today = dateKey(ref.read(clockProvider)());
     if (today == state.today) return;
     state = openDay(await _repository.load(today));
+  }
+
+  /// Shows the daily reminder once its time has come.
+  void remind() {
+    final text = dueReminder(state, ref.read(clockProvider)());
+    if (text == null) return;
+    if (!ref.read(notifierProvider).show('⚡ Sri OS', text)) return;
+    update(
+      (data) => data.copyWith(
+        reminder: data.reminder.copyWith(lastShown: data.today),
+      ),
+    );
   }
 
   /// Deletes everything and starts again.

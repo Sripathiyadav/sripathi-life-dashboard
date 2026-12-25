@@ -32,6 +32,15 @@ class LocalAppDataRepository implements AppDataRepository {
     'weekXPLog': 'sri_week_xp',
     'events': 'sri_events',
     'goals': 'sri_goals',
+    'skipPasses': 'sri_skip_passes',
+    'lastMode': 'sri_last_mode',
+    'whatIfs': 'sri_what_ifs',
+    'loan': 'sri_loan',
+    'rent': 'sri_rent',
+    'moneyEntries': 'sri_money',
+    'jobs': 'sri_jobs',
+    'unis': 'sri_unis',
+    'reminder': 'sri_reminder',
   };
 
   @override

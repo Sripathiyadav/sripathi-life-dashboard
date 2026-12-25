@@ -8,17 +8,27 @@ import 'package:sri_os/domain/catalogue/habits.dart';
 import 'package:sri_os/domain/catalogue/weekly_review_options.dart';
 import 'package:sri_os/domain/models/content_item.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
+import 'package:sri_os/domain/models/habit.dart';
+import 'package:sri_os/domain/models/job_application.dart';
 import 'package:sri_os/domain/models/project.dart';
+import 'package:sri_os/domain/models/uni_application.dart';
+import 'package:sri_os/domain/rules/calendar_rules.dart';
 import 'package:sri_os/features/calendar/calendar_view_model.dart';
 import 'package:sri_os/features/content/content_view_model.dart';
 import 'package:sri_os/features/exams/exams_view_model.dart';
 import 'package:sri_os/features/goals/goals_view_model.dart';
+import 'package:sri_os/features/jobs/jobs_view_model.dart';
+import 'package:sri_os/features/money/money_view_model.dart';
 import 'package:sri_os/features/projects/projects_view_model.dart';
 import 'package:sri_os/features/settings/settings_view_model.dart';
 import 'package:sri_os/features/today/today_view_model.dart';
+import 'package:sri_os/features/today/what_if_view_model.dart';
+import 'package:sri_os/features/uni/uni_view_model.dart';
 import 'package:sri_os/features/weekly/weekly_view_model.dart';
 
 import 'support/fakes.dart';
+
+Habit habit(String id) => habits.firstWhere((h) => h.id == id);
 
 /// Keeps a view model alive, like an open page does.
 void _open(ProviderContainer container, ProviderListenable<Object?> page) =>
@@ -36,31 +46,28 @@ void main() {
     expect(state().habits, isEmpty);
 
     viewModel.chooseMode(DayMode.work);
-    expect(state().habits, hasLength(5));
+    expect(state().habits, hasLength(7));
     expect(state().streak, 1);
 
-    viewModel.toggleHabit(state().habits.first);
+    viewModel.toggleHabit(habit('german'));
     expect(state().xpToday, 15);
     expect(state().newLevel!.badge, 'Spark');
     expect(store.values['sri_total_xp'], '110');
 
-    for (final habit in state().habits.skip(1)) {
-      viewModel.toggleHabit(habit);
+    for (final habit in state().habits) {
+      if (!state().isDone(habit)) viewModel.toggleHabit(habit);
     }
     expect(state().allDone, isTrue);
     expect(state().xpToday, state().maxXp);
 
-    viewModel.resetDay();
-    expect(state().mode, isNull);
-    expect(state().totalXp, 95); // the XP goes back with the ticks
-    expect(store.values['sri_week_xp'], '{"2026-12-21":0}');
-
-    // Ticking again in another mode earns the XP once.
-    viewModel.chooseMode(DayMode.free);
-    viewModel.toggleHabit(state().habits.first);
+    // Another mode keeps the ticks it shares. The code question is not part of
+    // an exam day, so its XP goes back.
     viewModel.chooseMode(DayMode.exam);
-    viewModel.toggleHabit(state().habits.first);
-    expect(state().totalXp, 110);
+    expect(state().xpToday, 70);
+    expect(state().totalXp, 95 + 70);
+    expect(store.values['sri_week_xp'], '{"2026-12-21":70}');
+    viewModel.chooseMode(DayMode.work);
+    expect(state().isDone(habit('code')), isFalse);
   });
 
   test('a new day starts while the app is open', () async {
@@ -70,12 +77,13 @@ void main() {
     _open(container, todayViewModelProvider);
     final viewModel = container.read(todayViewModelProvider.notifier);
     viewModel.chooseMode(DayMode.free);
-    viewModel.toggleHabit(container.read(todayViewModelProvider).habits.first);
+    viewModel.toggleHabit(habit('german'));
 
     clock.now = DateTime(2026, 12, 26, 0, 1);
     await container.read(appControllerProvider.notifier).refreshDay();
     final state = container.read(todayViewModelProvider);
-    expect(state.mode, isNull);
+    expect(state.mode, DayMode.free); // remembered
+    expect(state.doneCount, 0);
     expect(state.streak, 1);
     expect(state.totalXp, 15);
     // Yesterday stays as it was.
@@ -146,7 +154,8 @@ void main() {
     Project first() => container.read(projectsViewModelProvider).projects.first;
     final viewModel = container.read(projectsViewModelProvider.notifier);
 
-    expect(first().percent, 15);
+    expect(first().name, 'Sprichst');
+    expect(first().percent, 0);
     viewModel.setPercent(first(), 60);
     viewModel.setStatus(first(), ProjectStatus.paused);
     viewModel.setDeadline(first(), '');
@@ -181,10 +190,13 @@ void main() {
     final viewModel = container.read(contentViewModelProvider.notifier);
 
     viewModel.showTab(ContentTab.ideas);
-    viewModel.addIdea(contentIdeas[1]);
+    viewModel.addIdea(
+      contentIdeas.firstWhere((idea) => idea.format == 'YT Short'),
+    );
     expect(state().tab, ContentTab.pipeline);
     expect(state().items.single.platform, 'YT');
     expect(state().ideas, 1);
+    expect(state().balanceText, contains('tech'));
     viewModel.setStatus(state().items.single, ContentStatus.filmed);
     expect(state().inProgress, 1);
     viewModel.setStatus(state().items.single, ContentStatus.posted);
@@ -192,6 +204,14 @@ void main() {
     expect(state().inProgress, 0);
     viewModel.delete(state().items.single);
     expect(state().items, isEmpty);
+
+    // A carousel arrives with its slides, ready to edit.
+    final carousel = contentIdeas.first;
+    viewModel.addIdea(carousel);
+    expect(state().items.single.status, ContentStatus.scripted);
+    expect(state().items.single.script, contains(carousel.slides.last));
+    viewModel.setScript(state().items.single, 'Mine');
+    expect(state().items.single.script, 'Mine');
   });
 
   test('Weekly review: counts the week and asks one question at a time', () async {
@@ -216,10 +236,10 @@ void main() {
     expect(state().question, ReviewQuestion.numbers);
     expect(actual('german'), '2'); // last Sunday is another week
     expect(actual('gym'), '1');
-    expect(actual('study'), '3');
+    expect(actual('study'), '3'); // two old blocks of 1.5 hours
     expect(actual('apps'), '0');
 
-    viewModel.setActual(weeklyTargets[1], '4');
+    viewModel.setActual(weeklyTargets.firstWhere((t) => t.id == 'apps'), '4');
     viewModel.next();
     expect(state().question, ReviewQuestion.whatWorked);
     viewModel.setWhatWorked('Mornings');
@@ -263,7 +283,7 @@ void main() {
     _open(container, goalsViewModelProvider);
     final today = container.read(todayViewModelProvider.notifier);
     num count() => container.read(goalsViewModelProvider).goals.first.current;
-    final german = habits.firstWhere((h) => h.id == 'german');
+    final german = habit('german');
 
     today.chooseMode(DayMode.work);
     today.toggleHabit(german);
@@ -271,10 +291,7 @@ void main() {
     today.toggleHabit(german);
     expect(count(), 12);
     today.toggleHabit(german);
-    today.resetDay();
-    expect(count(), 12);
-    today.chooseMode(DayMode.free);
-    today.toggleHabit(german); // ticked again after switching the mode
+    today.chooseMode(DayMode.free); // keeps the tick
     expect(count(), 13);
 
     // A goal added after the tick still counts today.
@@ -323,6 +340,132 @@ void main() {
     expect(state().missedPlans, isEmpty);
     expect(state().data.events[1].date, '2026-12-25');
     expect(state().data.events[2].done, isTrue);
+  });
+
+  test('What-if grows like a tree', () async {
+    final container = await testContainer();
+    _open(container, whatIfViewModelProvider);
+    WhatIfState state() => container.read(whatIfViewModelProvider);
+    List<(String, int)> rows() => [
+      for (final row in state().rows) (row.question.text, row.depth),
+    ];
+    final viewModel = container.read(whatIfViewModelProvider.notifier);
+
+    viewModel.add('A?');
+    viewModel.add('B?');
+    final a = state().questions.first;
+    viewModel.toggleAdding(a);
+    expect(state().addingBelow, a.id);
+    viewModel.add('A1?', parentId: a.id);
+    viewModel.add('A11?', parentId: state().questions.last.id);
+    expect(rows(), [('A?', 0), ('A1?', 1), ('A11?', 2), ('B?', 0)]);
+
+    viewModel.toggleBranch(a);
+    expect(rows(), [('A?', 0), ('B?', 0)]);
+    viewModel.toggleSettled(a);
+    expect(state().openCount, 3);
+    viewModel.delete(state().questions.first);
+    expect(rows(), [('B?', 0)]);
+  });
+
+  test('Money', () async {
+    final container = await testContainer();
+    _open(container, moneyViewModelProvider);
+    MoneyState state() => container.read(moneyViewModelProvider);
+    final viewModel = container.read(moneyViewModelProvider.notifier);
+    bool add(String category, String amount, String date) => viewModel.addEntry(
+      category: category,
+      amount: amount,
+      date: date,
+      note: '',
+    );
+
+    expect(state().loan.total, 0); // nothing is filled in by the code
+    expect(state().daysToRepayment, isNull);
+    expect(add('food', 'x', '2026-12-25'), isFalse);
+    expect(add('warehouse', '1.000', '2026-12-25'), isTrue);
+    expect(state().summary.income, 1000);
+
+    viewModel.setRent('100');
+    expect(state().canAddRent, isTrue);
+    viewModel.addRent();
+    expect(state().canAddRent, isFalse);
+    expect(state().summary.left, 900);
+
+    viewModel.setLoanTotal('5,000');
+    viewModel.setLoanPaid('1000');
+    viewModel.setRepaymentStart('2026-12-31');
+    expect(state().loan.left, 4000);
+    expect(state().daysToRepayment, 6);
+
+    expect(add('food', '12,5', '2026-11-30'), isTrue);
+    expect(state().month, '2026-11'); // shows the month of the entry
+    expect(state().history, hasLength(1));
+    viewModel.showNextMonth();
+    expect(state().history, hasLength(2));
+  });
+
+  test('Jobs and Uni', () async {
+    final container = await testContainer();
+    _open(container, jobsViewModelProvider);
+    _open(container, uniViewModelProvider);
+    _open(container, calendarViewModelProvider);
+    JobsState jobs() => container.read(jobsViewModelProvider);
+    final jobsModel = container.read(jobsViewModelProvider.notifier);
+
+    jobsModel.add('  ');
+    expect(jobs().isEmpty, isTrue);
+    jobsModel.showKind(JobKind.fullTime);
+    jobsModel.add('Example GmbH');
+    final job = jobs().withStatus(JobStatus.saved).single;
+    expect(job.kind, JobKind.fullTime);
+    jobsModel.setStatus(job, JobStatus.applied);
+    expect(jobs().sentThisWeek, 1);
+    jobsModel.edit(job, (job) => job.copyWith(interviewDate: '2026-12-26'));
+
+    final uniModel = container.read(uniViewModelProvider.notifier);
+    uniModel.add('Example Uni');
+    final uni = container.read(uniViewModelProvider).unis.single;
+    uniModel.edit(
+      uni,
+      (uni) =>
+          uni.copyWith(deadline: '2026-12-27', uniAssist: UniAssistStatus.sent),
+    );
+    final state = container.read(uniViewModelProvider);
+    expect(state.unis.single.uniAssist, UniAssistStatus.sent);
+    expect(state.daysLeft(state.unis.single), 2);
+
+    // Both dates show up on the Week page.
+    final titles = [
+      for (final date in fixedDatesOf(
+        container.read(calendarViewModelProvider).data,
+      ))
+        date.title,
+    ];
+    expect(titles, contains(contains('Example GmbH')));
+    expect(titles, contains(contains('Example Uni')));
+  });
+
+  test('Reminder: asks first, comes once, stays off when blocked', () async {
+    final clock = FakeClock(testNow);
+    final notifier = FakeNotifier()..isAllowed = false;
+    final container = await testContainer(clock: clock, notifier: notifier);
+    _open(container, settingsViewModelProvider);
+    final viewModel = container.read(settingsViewModelProvider.notifier);
+    final app = container.read(appControllerProvider.notifier);
+
+    expect(await viewModel.toggleReminder(), contains('❌'));
+    expect(container.read(settingsViewModelProvider).reminder.isOn, isFalse);
+    notifier.isAllowed = true;
+    await viewModel.toggleReminder();
+    viewModel.setReminderTime('10:30');
+
+    app.remind();
+    expect(notifier.shown, isEmpty);
+    clock.now = DateTime(2026, 12, 25, 10, 30);
+    app.remind();
+    app.remind();
+    expect(notifier.shown, hasLength(1));
   });
 
   test('Settings: import, wrong file, reset', () async {

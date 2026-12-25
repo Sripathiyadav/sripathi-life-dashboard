@@ -4,7 +4,7 @@ import '../models/goal.dart';
 /// habit on Today.
 const goalIdeas = [
   GoalIdea(title: 'Pass ITSM', target: 1, unit: 'exam'),
-  GoalIdea(title: 'Reach German B1', target: 1, unit: 'certificate'),
+  GoalIdea(title: 'Reach German B2', target: 1, unit: 'certificate'),
   GoalIdea(
     title: 'Study German on 300 days',
     target: 300,

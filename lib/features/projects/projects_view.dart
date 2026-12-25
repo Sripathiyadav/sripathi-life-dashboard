@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/notion_links.dart';
-import '../../domain/catalogue/projects.dart';
 import '../../domain/models/project.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/project_rules.dart';
@@ -24,31 +23,71 @@ class ProjectsView extends ConsumerWidget {
     final state = ref.watch(projectsViewModelProvider);
     final viewModel = ref.read(projectsViewModelProvider.notifier);
 
+    final projects = state.projects;
+    final half = (projects.length / 2).ceil();
+    Widget card(Project project) => _ProjectCard(
+      project: project,
+      stale: state.isStale(project),
+      urgent: state.isUrgent(project),
+      daysLeft: state.daysLeft(project),
+      isOpen: state.isOpen(project),
+      onToggle: () => viewModel.toggleOpen(project),
+      details: ProjectDetails(
+        project: project,
+        today: state.today,
+        viewModel: viewModel,
+      ),
+    );
+
     return AppPage(
       title: 'Project Board',
-      subtitle: 'All ${projectInfos.length} streams — no hiding from reality',
-      firstColumn: [
+      subtitle: 'All ${projects.length} streams — no hiding from reality',
+      firstColumn: [for (final project in projects.take(half)) card(project)],
+      secondColumn: [
+        for (final project in projects.skip(half)) card(project),
+        if (state.earlier.isNotEmpty) _EarlierCard(state.earlier),
         const NotionLink(
           url: NotionLinks.projects,
           label: 'Open Project Board in Notion',
         ),
-        for (final project in state.projects)
-          _ProjectCard(
-            project: project,
-            stale: state.isStale(project),
-            urgent: state.isUrgent(project),
-            daysLeft: state.daysLeft(project),
-            isOpen: state.isOpen(project),
-            onToggle: () => viewModel.toggleOpen(project),
-            details: ProjectDetails(
-              project: project,
-              today: state.today,
-              viewModel: viewModel,
-            ),
-          ),
       ],
     );
   }
+}
+
+/// What you wrote about projects that left the board. Only to read.
+class _EarlierCard extends StatelessWidget {
+  const _EarlierCard(this.projects);
+
+  final List<Project> projects;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    label: 'Earlier projects',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        for (final project in projects)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${project.info.icon} ${project.name} · ${project.percent}%',
+                style: AppText.body,
+              ),
+              if (project.progress.nextAction.isNotEmpty)
+                Text(
+                  'Next: ${project.progress.nextAction}',
+                  style: AppText.small,
+                ),
+              if (project.progress.notes.isNotEmpty)
+                Text(project.progress.notes, style: AppText.small),
+            ],
+          ),
+      ],
+    ),
+  );
 }
 
 class _ProjectCard extends StatelessWidget {
@@ -103,7 +142,7 @@ class _ProjectCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 4,
               children: [
-                Text('${info.icon} ${info.label}', style: AppText.strong),
+                Text('${info.icon} ${project.name}', style: AppText.strong),
                 Wrap(
                   spacing: 8,
                   runSpacing: 4,

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_theme.dart';
 
 /// The frame of every page: a scrolling column, as wide as a phone. On a wide
-/// screen [secondColumn] moves next to [firstColumn] instead of below it.
+/// screen the page fills the window, and [secondColumn] moves next to
+/// [firstColumn] instead of below it.
 class AppPage extends StatelessWidget {
   const AppPage({
     super.key,
@@ -19,7 +20,10 @@ class AppPage extends StatelessWidget {
   final List<Widget> secondColumn;
 
   static const maxWidth = 512.0;
-  static const _wideMaxWidth = 1080.0;
+  static const _wideMaxWidth = 1560.0;
+
+  /// A single column gets no wider than this, so lines stay easy to read.
+  static const _wideSingleWidth = 860.0;
 
   /// From this width on, pages have two columns and the menu is on the left.
   static const wideFrom = 1000.0;
@@ -31,20 +35,25 @@ class AppPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = this.title;
     final subtitle = this.subtitle;
-    final twoColumns = secondColumn.isNotEmpty && isWide(context);
+    final wide = isWide(context);
+    final twoColumns = secondColumn.isNotEmpty && wide;
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: twoColumns ? _wideMaxWidth : maxWidth,
+              maxWidth: twoColumns
+                  ? _wideMaxWidth
+                  : wide
+                  ? _wideSingleWidth
+                  : maxWidth,
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 12,
                 20,
-                12,
+                wide ? 20 : 12,
                 // The bar at the bottom floats over the page.
                 24 + MediaQuery.paddingOf(context).bottom,
               ),
@@ -72,7 +81,7 @@ class AppPage extends StatelessWidget {
                   if (twoColumns)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 12,
+                      spacing: 16,
                       children: [
                         Expanded(child: _Column(firstColumn)),
                         Expanded(child: _Column(secondColumn)),

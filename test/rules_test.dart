@@ -4,15 +4,23 @@ import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
 import 'package:sri_os/domain/models/exam.dart';
+import 'package:sri_os/domain/models/money.dart';
 import 'package:sri_os/domain/models/plan_event.dart';
 import 'package:sri_os/domain/models/project.dart';
+import 'package:sri_os/domain/models/reminder.dart';
+import 'package:sri_os/domain/models/skip_passes.dart';
+import 'package:sri_os/domain/models/what_if.dart';
 import 'package:sri_os/domain/rules/calendar_rules.dart';
 import 'package:sri_os/domain/rules/dates.dart';
 import 'package:sri_os/domain/rules/day_rules.dart';
 import 'package:sri_os/domain/rules/exam_rules.dart';
+import 'package:sri_os/domain/rules/money_rules.dart';
 import 'package:sri_os/domain/rules/moon_rules.dart';
+import 'package:sri_os/domain/rules/numbers.dart';
 import 'package:sri_os/domain/rules/project_rules.dart';
+import 'package:sri_os/domain/rules/reminder_rules.dart';
 import 'package:sri_os/domain/rules/streak_rules.dart';
+import 'package:sri_os/domain/rules/what_if_rules.dart';
 import 'package:sri_os/domain/rules/xp_rules.dart';
 
 AppData _on(String today) => AppData(day: DayLog(date: today));
@@ -26,12 +34,15 @@ void main() {
     expect(weekDays('2027-01-03').first, '2026-12-28');
     expect(weekDays('2027-01-03').last, '2027-01-03');
     expect(longDate('2026-12-25'), 'Friday, 25 December');
-    expect([4, 5, 12, 18].map(greeting), [
-      'Good evening',
+    expect([4, 5, 12, 17, 22].map(greeting), [
+      'Good night',
       'Good morning',
       'Good afternoon',
       'Good evening',
+      'Good night',
     ]);
+    expect(addMonths('2026-12', 1), '2027-01');
+    expect(addMonths('2027-01', -13), '2025-12');
     expect([3, 0, -116].map(deadlineLabel), [
       '3d left',
       'due today',
@@ -39,43 +50,96 @@ void main() {
     ]);
   });
 
-  test('jokers cover up to two missed days a month', () {
-    expect(coverMissedDays('2027-01-10', '2027-01-11', []), isEmpty);
-    expect(coverMissedDays('2027-01-10', '2027-01-12', []), ['2027-01-11']);
-    expect(coverMissedDays('2027-01-10', '2027-01-14', []), isNull);
-    expect(
-      coverMissedDays('2027-01-10', '2027-01-12', ['2027-01-03', '2027-01-05']),
-      isNull,
-    );
-    // Each missed day uses the jokers of its own month.
-    expect(coverMissedDays('2027-01-29', '2027-02-03', []), hasLength(4));
-    expect(jokersLeft(['2027-01-03'], '2027-01-20'), 1);
-    expect(jokersLeft(['2027-01-03'], '2027-02-01'), 2);
+  /// The data after the days between [lastActive] and [today] were missed.
+  AppData afterMissing(
+    String lastActive,
+    String today, {
+    int streak = 20,
+    List<String> frozen = const [],
+    SkipPasses passes = const SkipPasses(),
+  }) => coverMissedDays(
+    _on(today).copyWith(
+      streak: streak,
+      lastActive: lastActive,
+      frozenDays: frozen,
+      skipPasses: passes,
+    ),
+  );
+
+  test('two freeze days a month cover missed days', () {
+    expect(afterMissing('2027-01-10', '2027-01-11').frozenDays, isEmpty);
+    final one = afterMissing('2027-01-10', '2027-01-12');
+    expect(one.frozenDays, ['2027-01-11']);
+    expect(one.streak, 20);
+    // Each missed day uses the freeze days of its own month.
+    final twoMonths = afterMissing('2027-01-29', '2027-02-03');
+    expect(twoMonths.frozenDays, hasLength(4));
+    expect(twoMonths.streak, 20);
+    expect(freezeDaysLeft(['2027-01-03'], '2027-01-20'), 1);
+    expect(freezeDaysLeft(['2027-01-03'], '2027-02-01'), 2);
   });
 
-  test('the streak grows, survives with a joker, and ends without one', () {
-    final data = _on('2027-01-11')
-        .copyWith(streak: 5, lastActive: '2027-01-10');
-    expect(chooseMode(data, DayMode.work).streak, 6);
-    // Switching the mode on the same day does not count twice.
-    expect(chooseMode(chooseMode(data, DayMode.work), DayMode.free).streak, 6);
-
-    final missedOne = openDay(
-      data.copyWith(day: const DayLog(date: '2027-01-12')),
+  test('then a skip pass, and then a miss costs one day, never all', () {
+    const used = ['2027-01-03', '2027-01-05'];
+    final pass = afterMissing(
+      '2027-01-10',
+      '2027-01-12',
+      frozen: used,
+      passes: const SkipPasses(left: 1, days: 3),
     );
-    expect(missedOne.jokerDays, ['2027-01-11']);
-    expect(chooseMode(missedOne, DayMode.work).streak, 6);
+    expect(pass.streak, 20);
+    expect(pass.skipPasses.left, 0);
+    expect(pass.skipPasses.days, 3);
 
-    final missedThree = openDay(
-      data.copyWith(day: const DayLog(date: '2027-01-14')),
+    final lost = afterMissing(
+      '2027-01-10',
+      '2027-01-13',
+      frozen: used,
+      passes: const SkipPasses(days: 3),
     );
-    expect(missedThree.streak, 0);
-    expect(missedThree.jokerDays, isEmpty);
-    expect(chooseMode(missedThree, DayMode.work).streak, 1);
+    expect(lost.streak, 18);
+    expect(lost.skipPasses.days, 0);
+    expect(coverMissedDays(lost).streak, 18); // a miss is only counted once
+    expect(countToday(lost).streak, 19);
+    expect(afterMissing('2026-12-01', '2027-01-30', streak: 5).streak, 1);
+  });
+
+  test('the streak counts a day once, and a week earns a skip pass', () {
+    var data = _on('2027-01-11').copyWith(
+      streak: 5,
+      lastActive: '2027-01-10',
+      skipPasses: const SkipPasses(days: 5),
+    );
+    data = chooseMode(chooseMode(data, DayMode.work), DayMode.free);
+    expect(data.streak, 6);
+    expect(data.skipPasses.left, 0);
+    data = countToday(data.copyWith(day: const DayLog(date: '2027-01-12')));
+    expect(data.streak, 7);
+    expect(data.skipPasses.left, 1);
+    expect(data.skipPasses.days, 0);
+  });
+
+  test('the next day starts in the mode picked last', () {
+    final friday = chooseMode(_on('2026-12-25'), DayMode.exam);
+    final saturday = openDay(
+      friday.copyWith(day: const DayLog(date: '2026-12-26')),
+    );
+    expect(saturday.day.mode, DayMode.exam);
+    expect(saturday.streak, 1); // opening the app is not enough
+    expect(toggleHabit(saturday, habits.first).streak, 2);
+  });
+
+  test('the main task', () {
+    var data = setMainTask(_on('2026-12-25'), ' Past paper ');
+    expect(data.day.mainTask, 'Past paper');
+    data = toggleMainTask(data);
+    expect(data.day.mainTaskDone, isTrue);
+    expect(data.streak, 1);
+    expect(setMainTask(data, '').day.mainTaskDone, isFalse);
   });
 
   test('ticking a habit moves XP in and out', () {
-    final german = habits.first;
+    final german = habits.firstWhere((h) => h.id == 'german');
     var data = chooseMode(_on('2026-12-25'), DayMode.work);
     data = toggleHabit(data, german);
     expect(data.totalXp, 15);
@@ -97,7 +161,7 @@ void main() {
       6,
     ]);
     expect(levelAfter(levelFor(20000)), isNull);
-    expect(DayMode.values.map(maxXpFor), [45, 165, 130]);
+    expect(DayMode.values.map(maxXpFor), [85, 125, 90]);
     expect([0, 200, 400, 600, 800].map(weekGrade), ['D', 'C', 'B', 'A', 'S']);
   });
 
@@ -108,7 +172,8 @@ void main() {
   test('exams', () {
     const today = '2026-12-25';
     final exams = examsOf(_on(today));
-    expect(daysToNextExam(exams, today), 53);
+    expect(nextExam(exams, today)!.date, '2027-02-16');
+    expect(nextExam(exams, '2027-02-17'), isNull);
     expect(hoursPerDayNeeded(exams.first, today), 0.5); // 25 h in 53 days
     expect(hoursPerDayNeeded(exams[1], today), isNull); // DS is done
     const last = Exam(id: 'x', name: 'X', date: today);
@@ -156,11 +221,82 @@ void main() {
     expect(nakshatraOf(date).$1, 'Ashlesha');
   });
 
+  test('amounts', () {
+    expect(amountText(1234.5), '1,234.50');
+    expect(amountText(999), '999');
+    expect(amountText(1234567), '1,234,567');
+    expect(amountText(1234567, indian: true), '12,34,567');
+    expect(euros(-20), '-€20');
+    expect(
+      ['1.000', '1,000', '10,00,000', '12,5', '1.234,56', 'x'].map(parseAmount),
+      [1000, 1000, 1000000, 12.5, 1234.56, null],
+    );
+  });
+
+  test('a month of money', () {
+    MoneyEntry entry(String date, String category, num amount) =>
+        MoneyEntry(id: 1, date: date, category: category, amount: amount);
+    final month = MonthSummary('2026-12', [
+      entry('2026-12-01', 'warehouse', 100),
+      entry('2026-12-02', 'food', 10),
+      entry('2026-12-03', 'rent', 40),
+      entry('2026-12-04', 'food', 15),
+      entry('2026-11-30', 'food', 99),
+    ]);
+    expect(month.income, 100);
+    expect(month.spending, 65);
+    expect(month.left, 35);
+    expect(month.hasRent, isTrue);
+    expect(
+      [
+        for (final (category, total) in month.spendingByCategory)
+          (category.id, total),
+      ],
+      [('rent', 40), ('food', 25)],
+    );
+  });
+
+  test('deleting a what-if takes its branch along', () {
+    const root = WhatIf(id: 1, text: 'a');
+    const all = [
+      root,
+      WhatIf(id: 2, text: 'b'),
+      WhatIf(id: 3, parentId: 1, text: 'c'),
+      WhatIf(id: 4, parentId: 3, text: 'd'),
+    ];
+    expect([for (final q in withoutBranch(all, root)) q.id], [2]);
+  });
+
+  test('the reminder comes once a day and only when something is open', () {
+    final evening = DateTime(2026, 12, 25, 20, 5);
+    final data = chooseMode(
+      _on('2026-12-25'),
+      DayMode.work,
+    ).copyWith(reminder: const Reminder(isOn: true));
+    expect(dueReminder(data, evening), contains('ITSM'));
+    expect(dueReminder(data, DateTime(2026, 12, 25, 19, 59)), isNull);
+    expect(
+      dueReminder(data.copyWith(reminder: const Reminder()), evening),
+      isNull,
+    );
+    expect(
+      dueReminder(
+        data.copyWith(
+          reminder: const Reminder(isOn: true, lastShown: '2026-12-25'),
+        ),
+        evening,
+      ),
+      isNull,
+    );
+    final done = habitsFor(DayMode.work).fold(data, toggleHabit);
+    expect(dueReminder(done, evening), isNull);
+  });
+
   test('the daily line picks an open habit', () {
-    final german = [habits.first];
+    final german = [habits.firstWhere((h) => h.id == 'german')];
     expect(
       dailyLine(DateTime.now(), german, {}),
-      contains('Do this first: German — 20 min.'),
+      contains('Do this first: German reading/writing — 15 min.'),
     );
     expect(
       dailyLine(DateTime.now(), german, {'german'}),

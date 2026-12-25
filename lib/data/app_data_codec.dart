@@ -1,32 +1,43 @@
 import '../domain/catalogue/exams.dart';
 import '../domain/catalogue/goal_ideas.dart';
+import '../domain/catalogue/habits.dart';
 import '../domain/models/app_data.dart';
 import '../domain/models/content_item.dart';
 import '../domain/models/day_log.dart';
 import '../domain/models/day_mode.dart';
 import '../domain/models/exam.dart';
 import '../domain/models/goal.dart';
+import '../domain/models/job_application.dart';
+import '../domain/models/money.dart';
 import '../domain/models/plan_event.dart';
 import '../domain/models/project.dart';
+import '../domain/models/reminder.dart';
+import '../domain/models/skip_passes.dart';
+import '../domain/models/uni_application.dart';
 import '../domain/models/weekly_review.dart';
+import '../domain/models/what_if.dart';
+import '../domain/rules/streak_rules.dart';
 
 typedef Json = Map<String, dynamic>;
 
 /// Turns [AppData] into JSON and back.
 ///
 /// The names and shapes are the ones the React version used, so its saved
-/// progress and its backup files open here, and the other way round. Keep them
-/// as they are. New here are only `done` in a plan, and `habitId` and
-/// `countedOn` in a goal.
+/// progress and its backup files still open here. Keep them as they are: new
+/// things get a new name, and old data without that name must still open.
 abstract final class AppDataCodec {
   static Json encode(AppData data) => {
     'totalXP': data.totalXp,
     'streak': data.streak,
     'lastActive': data.lastActive,
-    'jokerDays': data.jokerDays,
+    'jokerDays': data.frozenDays,
+    'skipPasses': {'left': data.skipPasses.left, 'days': data.skipPasses.days},
+    'lastMode': data.lastMode?.name,
     'dayData': {
       'mode': data.day.mode?.name,
       'checked': {for (final id in data.day.done) id: true},
+      if (data.day.mainTask.isNotEmpty) 'mainTask': data.day.mainTask,
+      if (data.day.mainTaskDone) 'mainTaskDone': true,
     },
     'projects': data.projects.map((id, p) => MapEntry(id, _project(p))),
     'examSubjects': data.exams.map((id, e) => MapEntry(id, _exam(e))),
@@ -35,6 +46,13 @@ abstract final class AppDataCodec {
     'weekXPLog': data.weekXp,
     'events': [for (final event in data.events) _event(event)],
     'goals': [for (final goal in data.goals) _goal(goal)],
+    'whatIfs': [for (final question in data.whatIfs) _whatIf(question)],
+    'loan': _loan(data.money.loan),
+    'rent': data.money.rent,
+    'moneyEntries': [for (final e in data.money.entries) _entry(e)],
+    'jobs': [for (final job in data.jobs) _job(job)],
+    'unis': [for (final uni in data.unis) _uni(uni)],
+    'reminder': _reminder(data.reminder),
   };
 
   /// Reads the sections found in [json]. A section that is missing or damaged
@@ -50,14 +68,24 @@ abstract final class AppDataCodec {
       }
     }
 
+    final streak = section('streak', _int, fallback.streak);
     return AppData(
       totalXp: section('totalXP', _int, fallback.totalXp),
-      streak: section('streak', _int, fallback.streak),
+      streak: streak,
       lastActive: section('lastActive', _day, fallback.lastActive),
-      jokerDays: section(
+      lastMode: section('lastMode', _mode, fallback.lastMode),
+      frozenDays: section(
         'jokerDays',
         (v) => [for (final day in v as List) _day(day)],
-        fallback.jokerDays,
+        fallback.frozenDays,
+      ),
+      skipPasses: section(
+        'skipPasses',
+        (v) => SkipPasses(left: _int(v['left']), days: _int(v['days'])),
+        // A streak from before there were passes is already on its way to one.
+        json.containsKey('streak')
+            ? SkipPasses(days: streak % daysPerSkipPass)
+            : fallback.skipPasses,
       ),
       day: section(
         'dayData',
@@ -99,6 +127,35 @@ abstract final class AppDataCodec {
         (v) => [for (final goal in _maps(v)) _readGoal(goal)],
         fallback.goals,
       ),
+      whatIfs: section(
+        'whatIfs',
+        (v) => [for (final question in _maps(v)) _readWhatIf(question)],
+        fallback.whatIfs,
+      ),
+      money: Money(
+        loan: section('loan', (v) => _readLoan(v as Json), fallback.money.loan),
+        rent: section('rent', _positive, fallback.money.rent),
+        entries: section(
+          'moneyEntries',
+          (v) => [for (final entry in _maps(v)) _readEntry(entry)],
+          fallback.money.entries,
+        ),
+      ),
+      jobs: section(
+        'jobs',
+        (v) => [for (final job in _maps(v)) _readJob(job)],
+        fallback.jobs,
+      ),
+      unis: section(
+        'unis',
+        (v) => [for (final uni in _maps(v)) _readUni(uni)],
+        fallback.unis,
+      ),
+      reminder: section(
+        'reminder',
+        (v) => _readReminder(v as Json),
+        fallback.reminder,
+      ),
     );
   }
 
@@ -106,14 +163,19 @@ abstract final class AppDataCodec {
 
   static DayLog _readDay(Json json, String date) => DayLog(
     date: date,
-    mode: DayMode.values.asNameMap()[json['mode']],
+    mode: _mode(json['mode']),
     done: {
       for (final entry in ((json['checked'] ?? {}) as Map).entries)
         if (entry.value == true) entry.key as String,
     },
+    mainTask: _text(json['mainTask']),
+    mainTaskDone: json['mainTaskDone'] == true,
   );
 
+  static DayMode? _mode(dynamic name) => DayMode.values.asNameMap()[name];
+
   static Json _project(ProjectProgress p) => {
+    if (p.name != null) 'name': p.name,
     if (p.percent != null) 'pct': p.percent,
     if (p.status != null) 'status': p.status!.label,
     if (p.deadline != null) 'deadline': p.deadline,
@@ -122,7 +184,9 @@ abstract final class AppDataCodec {
     if (p.lastUpdated != null) 'lastUpdated': p.lastUpdated,
   };
 
+  // Not "label": the oldest saves kept the old listed names under that.
   static ProjectProgress _readProject(Json json) => ProjectProgress(
+    name: json['name'] as String?,
     percent: _numOrNull(json['pct'])?.round(),
     status: ProjectStatus.values
         .where((status) => status.label == json['status'])
@@ -146,15 +210,25 @@ abstract final class AppDataCodec {
     final date = _dayOrNull(json['date']);
     final isOldSeason =
         date != null && date.isNotEmpty && date.compareTo(examSeasonStart) < 0;
+    // "Exam 1" is a name nobody typed, and its empty date is not one that was
+    // cleared. Both make way for the ones in the list of exams.
+    final name = json['name'] as String?;
+    final isPlaceholder = name != null && _placeholderExam.hasMatch(name);
+    final isUnset = isPlaceholder && (date ?? '').isEmpty;
     return ExamEdits(
-      name: json['name'] as String?,
-      date: isOldSeason ? null : date,
+      name: isPlaceholder ? null : name,
+      date: isOldSeason || isUnset ? null : date,
       studyHours: _numOrNull(json['studyHours']),
       targetHours: _numOrNull(json['targetHours']),
       notes: json['notes'] as String?,
       done: json['done'] as bool?,
     );
   }
+
+  static final _placeholderExam = RegExp(
+    r'^\s*(exam|subject)?\s*\d*\s*$',
+    caseSensitive: false,
+  );
 
   static Json _content(ContentItem item) => {
     'id': item.id,
@@ -164,6 +238,7 @@ abstract final class AppDataCodec {
     'platform': item.platform,
     'status': item.status.label,
     'createdAt': item.createdAt,
+    if (item.script.isNotEmpty) 'script': item.script,
   };
 
   static ContentItem _readContent(Json json) => ContentItem(
@@ -177,6 +252,7 @@ abstract final class AppDataCodec {
       orElse: () => ContentStatus.idea,
     ),
     createdAt: _text(json['createdAt']),
+    script: _text(json['script']),
   );
 
   static Json _review(WeeklyReview r) => {
@@ -249,18 +325,127 @@ abstract final class AppDataCodec {
       unit: _text(json['unit']),
       why: _text(json['why']),
       current: _numOrNull(json['current']) ?? 0,
-      habitId: habitId.isEmpty ? null : habitId,
+      habitId: habitId.isEmpty ? null : replacedHabits[habitId] ?? habitId,
       countedOn: _dayOrNull(json['countedOn']) ?? '',
     );
   }
 
+  static Json _whatIf(WhatIf question) => {
+    'id': question.id,
+    if (question.parentId != null) 'parentId': question.parentId,
+    'text': question.text,
+    if (question.settled) 'settled': true,
+  };
+
+  static WhatIf _readWhatIf(Json json) => WhatIf(
+    id: _int(json['id']),
+    parentId: _numOrNull(json['parentId'])?.round(),
+    text: _text(json['text']),
+    settled: json['settled'] == true,
+  );
+
+  static Json _loan(Loan loan) => {
+    'total': loan.total,
+    'paid': loan.paid,
+    'repaymentStart': loan.repaymentStart,
+  };
+
+  static Loan _readLoan(Json json) => Loan(
+    total: _positive(json['total']),
+    paid: _positive(json['paid']),
+    repaymentStart: _dayOrNull(json['repaymentStart']) ?? '',
+  );
+
+  static Json _entry(MoneyEntry entry) => {
+    'id': entry.id,
+    'date': entry.date,
+    'category': entry.category,
+    'amount': entry.amount,
+    if (entry.note.isNotEmpty) 'note': entry.note,
+  };
+
+  static MoneyEntry _readEntry(Json json) => MoneyEntry(
+    id: _int(json['id']),
+    date: _filledDayOrNull(json['date'])!,
+    category: _text(json['category']),
+    amount: _positive(json['amount']),
+    note: _text(json['note']),
+  );
+
+  static Json _job(JobApplication job) => {
+    'id': job.id,
+    'company': job.company,
+    'role': job.role,
+    'kind': job.kind.name,
+    'status': job.status.name,
+    'appliedOn': job.appliedOn,
+    'interviewDate': job.interviewDate,
+    'link': job.link,
+    'notes': job.notes,
+    'prepDone': job.prepDone.toList(),
+  };
+
+  static JobApplication _readJob(Json json) => JobApplication(
+    id: _int(json['id']),
+    company: _text(json['company']),
+    role: _text(json['role']),
+    kind: JobKind.values.asNameMap()[json['kind']] ?? JobKind.werkstudent,
+    status: JobStatus.values.asNameMap()[json['status']] ?? JobStatus.saved,
+    appliedOn: _dayOrNull(json['appliedOn']) ?? '',
+    interviewDate: _dayOrNull(json['interviewDate']) ?? '',
+    link: _text(json['link']),
+    notes: _text(json['notes']),
+    prepDone: {for (final id in (json['prepDone'] ?? const []) as List) '$id'},
+  );
+
+  static Json _uni(UniApplication uni) => {
+    'id': uni.id,
+    'university': uni.university,
+    'program': uni.program,
+    'deadline': uni.deadline,
+    'status': uni.status.name,
+    'uniAssist': uni.uniAssist.name,
+    'notes': uni.notes,
+  };
+
+  static UniApplication _readUni(Json json) => UniApplication(
+    id: _int(json['id']),
+    university: _text(json['university']),
+    program: _text(json['program']),
+    deadline: _dayOrNull(json['deadline']) ?? '',
+    status: UniStatus.values.asNameMap()[json['status']] ?? UniStatus.planning,
+    uniAssist:
+        UniAssistStatus.values.asNameMap()[json['uniAssist']] ??
+        UniAssistStatus.notSent,
+    notes: _text(json['notes']),
+  );
+
+  static Json _reminder(Reminder reminder) => {
+    'isOn': reminder.isOn,
+    'time': reminder.time,
+    'lastShown': reminder.lastShown,
+  };
+
+  static Reminder _readReminder(Json json) => Reminder(
+    isOn: json['isOn'] == true,
+    time: _timePattern.hasMatch(_text(json['time']))
+        ? json['time'] as String
+        : const Reminder().time,
+    lastShown: _dayOrNull(json['lastShown']) ?? '',
+  );
+
   // --- Small readers -----------------------------------------------------
+
+  static final _timePattern = RegExp(r'^\d{2}:\d{2}$');
 
   static final _dayPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
   static int _int(dynamic value) => (value as num).round();
 
   static num? _numOrNull(dynamic value) => value is num ? value : null;
+
+  /// An amount of money. Anything that is not one counts as 0.
+  static num _positive(dynamic value) => value is num && value > 0 ? value : 0;
 
   static String _text(dynamic value) => value is String ? value : '';
 

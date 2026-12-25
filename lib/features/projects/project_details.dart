@@ -29,6 +29,15 @@ class ProjectDetails extends StatelessWidget {
       children: [
         const Divider(color: AppColors.track),
         Labelled(
+          label: 'Name',
+          child: AppTextField(
+            name: 'Name',
+            initialValue: project.name,
+            hint: info.label,
+            onChanged: (text) => viewModel.setName(project, text),
+          ),
+        ),
+        Labelled(
           label: 'Progress %',
           child: Row(
             children: [

@@ -16,6 +16,7 @@ class ProjectsState {
 
   String get today => data.today;
   List<Project> get projects => rules.projectsOf(data);
+  List<Project> get earlier => rules.earlierProjectsOf(data);
   bool isOpen(Project project) => project.info.id == openId;
   bool isStale(Project project) => rules.isStale(project, today);
   int? daysLeft(Project project) => rules.daysToDeadline(project, today);
@@ -42,6 +43,10 @@ class ProjectsViewModel extends PageViewModel<ProjectsState> {
     _openId = _openId == project.info.id ? null : project.info.id;
     refresh();
   }
+
+  /// An empty name brings the listed one back.
+  void setName(Project project, String name) =>
+      _edit(project, (p) => p.copyWith(name: name));
 
   void setPercent(Project project, int percent) =>
       _edit(project, (p) => p.copyWith(percent: percent));

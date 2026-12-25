@@ -67,7 +67,7 @@ class WeeklyState {
 
   /// What your ticked habits add up to.
   String countedText(WeeklyTarget target) =>
-      numberText(countedFor(target, weekLogs ?? const []));
+      numberText(countedFor(target, weekLogs ?? const [], data.jobs));
 
   /// Your own number, or the counted one until you change it.
   String actualText(WeeklyTarget target) =>

@@ -7,6 +7,7 @@ import 'package:sri_os/data/local/key_value_store.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/repositories/backup_repository.dart';
+import 'package:sri_os/domain/repositories/notifier.dart' as domain;
 import 'package:sri_os/domain/rules/dates.dart';
 
 /// Storage that only lives as long as the test.
@@ -33,6 +34,22 @@ class FakeClock {
   DateTime call() => now;
 }
 
+/// Remembers the messages instead of showing them.
+class FakeNotifier implements domain.Notifier {
+  bool isAllowed = true;
+  final shown = <String>[];
+
+  @override
+  bool get isSupported => true;
+  @override
+  Future<bool> askPermission() async => isAllowed;
+  @override
+  bool show(String title, String text) {
+    shown.add(text);
+    return true;
+  }
+}
+
 /// Friday, 25 December 2026, 10:00.
 final testNow = DateTime(2026, 12, 25, 10);
 
@@ -40,6 +57,7 @@ Future<List<Override>> testOverrides({
   MemoryStore? store,
   FakeClock? clock,
   BackupRepository? backup,
+  domain.Notifier? notifier,
 }) async {
   final time = clock ?? FakeClock(testNow);
   final repository = LocalAppDataRepository(store ?? MemoryStore());
@@ -49,6 +67,7 @@ Future<List<Override>> testOverrides({
     savedDataProvider.overrideWithValue(saved),
     clockProvider.overrideWithValue(time.call),
     if (backup != null) backupRepositoryProvider.overrideWithValue(backup),
+    notifierProvider.overrideWithValue(notifier ?? FakeNotifier()),
   ];
 }
 
@@ -57,9 +76,15 @@ Future<ProviderContainer> testContainer({
   MemoryStore? store,
   FakeClock? clock,
   BackupRepository? backup,
+  domain.Notifier? notifier,
 }) async {
   final container = ProviderContainer(
-    overrides: await testOverrides(store: store, clock: clock, backup: backup),
+    overrides: await testOverrides(
+      store: store,
+      clock: clock,
+      backup: backup,
+      notifier: notifier,
+    ),
   );
   addTearDown(container.dispose);
   return container;

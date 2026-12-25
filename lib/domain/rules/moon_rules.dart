@@ -40,23 +40,13 @@ double moonLongitude(DateTime date) {
 /// The traditional nature of a nakshatra: the tone of the day, and the habits
 /// that suit it, best first.
 enum MoonTone {
-  fixed('Slow, steady day.', ['german', 'study1', 'micro']),
-  swift('Quick day, good for short wins.', [
-    'micro',
-    'apply',
-    'movement',
-    'german',
-  ]),
-  gentle('Easy, friendly day.', ['linkedin', 'content', 'journal', 'german']),
-  moving('Restless day, so keep moving.', ['gym', 'movement', 'german']),
-  fierce('High-energy day.', ['project', 'study1', 'micro', 'german']),
-  sharp('Focused day, good for hard things.', [
-    'study1',
-    'study2',
-    'micro',
-    'german',
-  ]),
-  mixed('Mixed day, so keep the list short.', ['german', 'water', 'journal']);
+  fixed('Slow, steady day.', ['itsm', 'german', 'code']),
+  swift('Quick day, good for short wins.', ['code', 'skin', 'german']),
+  gentle('Easy, friendly day.', ['content', 'skin', 'german']),
+  moving('Restless day, so keep moving.', ['gym', 'german']),
+  fierce('High-energy day.', ['gym', 'itsm', 'german']),
+  sharp('Focused day, good for hard things.', ['itsm', 'code', 'german']),
+  mixed('Mixed day, so keep the list short.', ['german', 'water', 'protein']);
 
   const MoonTone(this.text, this.habitIds);
 

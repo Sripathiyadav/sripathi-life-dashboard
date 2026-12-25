@@ -311,6 +311,60 @@ class ChoicePill extends StatelessWidget {
   );
 }
 
+/// A field with a + button. It is empty again after each addition.
+class QuickAddField extends StatefulWidget {
+  const QuickAddField({
+    super.key,
+    required this.hint,
+    required this.onAdd,
+    this.autofocus = false,
+  });
+
+  final String hint;
+  final ValueChanged<String> onAdd;
+  final bool autofocus;
+
+  @override
+  State<QuickAddField> createState() => _QuickAddFieldState();
+}
+
+class _QuickAddFieldState extends State<QuickAddField> {
+  var _text = '';
+  var _round = 0;
+
+  void _add() {
+    final text = _text;
+    setState(() {
+      _text = '';
+      _round++; // a new key gives a fresh field
+    });
+    widget.onAdd(text);
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 8,
+    children: [
+      Expanded(
+        child: AppTextField(
+          key: ValueKey(_round),
+          name: widget.hint,
+          initialValue: '',
+          hint: widget.hint,
+          autofocus: widget.autofocus || _round > 0,
+          onChanged: (text) => _text = text,
+          onSubmitted: _add,
+        ),
+      ),
+      IconButton.filled(
+        onPressed: _add,
+        tooltip: 'Add',
+        icon: const Icon(Icons.add, size: 18),
+      ),
+    ],
+  );
+}
+
 /// Asks before something is deleted. True when the user confirms.
 Future<bool> confirmDelete(BuildContext context, String question) async =>
     await showDialog<bool>(

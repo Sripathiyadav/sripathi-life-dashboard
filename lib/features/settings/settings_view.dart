@@ -8,7 +8,7 @@ import '../../shared/widgets/form_widgets.dart';
 import '../../shared/widgets/info_widgets.dart';
 import 'settings_view_model.dart';
 
-/// Backup, restore and reset.
+/// Backup, restore, reminder and reset.
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
 
@@ -19,7 +19,7 @@ class SettingsView extends ConsumerWidget {
 
     return AppPage(
       title: 'Settings',
-      subtitle: 'Backup · restore · data',
+      subtitle: 'Backup · restore · reminder · data',
       firstColumn: [
         AppCard(
           barColor: AppColors.accent,
@@ -50,9 +50,8 @@ class SettingsView extends ConsumerWidget {
         _ActionCard(
           label: 'Backup data',
           text:
-              'Downloads a JSON file with all your XP, habits, exams, '
-              'projects, content, goals, plans and reviews. Save it to Google '
-              'Drive or your phone.',
+              'Downloads a JSON file with everything in Sri OS, also your '
+              'loan, job and uni entries. Keep it somewhere private.',
           button: FilledButton(
             onPressed: () => _run(context, viewModel.exportBackup),
             child: const Text('📥 Export backup JSON'),
@@ -61,12 +60,20 @@ class SettingsView extends ConsumerWidget {
         _ActionCard(
           label: 'Restore from backup',
           text:
-              'Upload a previously exported JSON file. It replaces what is '
-              'here now.',
+              'Upload a previously exported JSON file. What is in the file '
+              'replaces what is here now.',
           button: OutlinedButton(
             onPressed: () => _run(context, viewModel.importBackup),
             child: const Text('📤 Import backup JSON'),
           ),
+        ),
+      ],
+      secondColumn: [
+        _ReminderCard(
+          state: state,
+          onToggle: () => _run(context, viewModel.toggleReminder),
+          onTime: viewModel.setReminderTime,
+          onTest: () => _run(context, () async => viewModel.testReminder()),
         ),
         _ActionCard(
           label: 'Danger zone',
@@ -102,6 +109,65 @@ class SettingsView extends ConsumerWidget {
     if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+}
+
+/// The daily reminder of what is still open.
+class _ReminderCard extends StatelessWidget {
+  const _ReminderCard({
+    required this.state,
+    required this.onToggle,
+    required this.onTime,
+    required this.onTest,
+  });
+
+  final SettingsState state;
+  final VoidCallback onToggle;
+  final ValueChanged<String> onTime;
+  final VoidCallback onTest;
+
+  @override
+  Widget build(BuildContext context) {
+    final reminder = state.reminder;
+    return AppCard(
+      label: '🔔 Daily reminder',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(
+            state.canNotify
+                ? 'Tells you once a day which habits are still open. It only '
+                      'works while Sri OS is open in a tab.'
+                : 'This browser has no notifications for web pages. On the '
+                      'iPhone that needs a real app.',
+            style: AppText.small,
+          ),
+          if (state.canNotify) ...[
+            TimeField(
+              name: 'Reminder time',
+              value: reminder.time,
+              onChanged: onTime,
+            ),
+            if (reminder.isOn)
+              EqualRow(
+                children: [
+                  OutlinedButton(
+                    onPressed: onTest,
+                    child: const Text('Send a test'),
+                  ),
+                  OutlinedButton(
+                    onPressed: onToggle,
+                    child: const Text('Turn off'),
+                  ),
+                ],
+              )
+            else
+              FilledButton(onPressed: onToggle, child: const Text('Turn on')),
+          ],
+        ],
+      ),
+    );
   }
 }
 

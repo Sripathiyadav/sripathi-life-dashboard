@@ -34,7 +34,9 @@ class FileBackupRepository implements BackupRepository {
     final text = await pick();
     if (text == null) return null;
     final json = jsonDecode(text);
-    if (json is! Json || !json.containsKey('totalXP')) {
+    // A file may hold only some sections. The others stay as they are.
+    if (json is! Json ||
+        !AppDataCodec.encode(current).keys.any(json.containsKey)) {
       throw const FormatException('Not a Sri OS backup');
     }
     // The ticked habits only fit when the backup was made today.

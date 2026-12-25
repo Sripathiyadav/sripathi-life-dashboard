@@ -9,10 +9,18 @@ const staleAfterDays = 7;
 /// A deadline this close is urgent.
 const urgentWithinDays = 14;
 
-/// All projects with your edits.
+/// The projects on the board, with your edits.
 List<Project> projectsOf(AppData data) => [
   for (final info in projectInfos)
-    Project(info, data.projects[info.id] ?? const ProjectProgress()),
+    if (!info.isRetired)
+      Project(info, data.projects[info.id] ?? const ProjectProgress()),
+];
+
+/// Projects that left the board after you worked on them.
+List<Project> earlierProjectsOf(AppData data) => [
+  for (final info in projectInfos)
+    if (data.projects[info.id] case final progress? when info.isRetired)
+      Project(info, progress),
 ];
 
 bool isStale(Project project, String today) {
