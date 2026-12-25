@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+
+export 'app_colors.dart';
+
+/// Text sizes. Change the colour with `.copyWith(color: ...)`.
+abstract final class AppText {
+  static const small = TextStyle(fontSize: 12, color: AppColors.textFaint);
+  static const body = TextStyle(fontSize: 14, color: AppColors.text);
+  static const strong = TextStyle(
+    fontSize: 14,
+    color: Colors.white,
+    fontWeight: FontWeight.w600,
+  );
+  static const title = TextStyle(
+    fontSize: 18,
+    color: Colors.white,
+    fontWeight: FontWeight.w600,
+  );
+  static const number = TextStyle(
+    fontSize: 24,
+    color: AppColors.text,
+    fontWeight: FontWeight.w600,
+  );
+  static const label = TextStyle(
+    fontSize: 10,
+    color: AppColors.label,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.8,
+  );
+}
+
+abstract final class AppTheme {
+  /// Draws the emoji, which Figtree does not have. See tool/emoji_font.sh.
+  static const emojiFont = ['AppEmoji'];
+
+  /// The app is always dark.
+  static ThemeData get dark {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+    );
+    const buttonText = TextStyle(
+      fontFamily: 'Figtree',
+      fontFamilyFallback: emojiFont,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: color),
+    );
+
+    return ThemeData(
+      brightness: Brightness.dark,
+      fontFamily: 'Figtree',
+      fontFamilyFallback: emojiFont,
+      scaffoldBackgroundColor: AppColors.background,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.purple,
+        brightness: Brightness.dark,
+        primary: AppColors.purple,
+        onPrimary: Colors.white,
+        surface: AppColors.card,
+        error: AppColors.red,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: shape,
+          textStyle: buttonText,
+          padding: buttonPadding,
+          minimumSize: const Size(40, 40),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.textMuted,
+          side: const BorderSide(color: AppColors.raisedLine),
+          shape: shape,
+          textStyle: buttonText,
+          padding: buttonPadding,
+          minimumSize: const Size(40, 40),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          textStyle: buttonText.copyWith(fontSize: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: const Size(40, 36),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.field,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 12,
+        ),
+        hintStyle: AppText.small,
+        enabledBorder: border(AppColors.track),
+        focusedBorder: border(AppColors.purple),
+      ),
+      sliderTheme: const SliderThemeData(trackHeight: 4),
+    );
+  }
+}

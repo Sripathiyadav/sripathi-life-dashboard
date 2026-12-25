@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sri_os/app/app.dart';
+import 'package:sri_os/app/app_controller.dart';
+import 'package:sri_os/data/local/key_value_store.dart';
+import 'package:sri_os/data/local/local_app_data_repository.dart';
+import 'package:sri_os/domain/models/app_data.dart';
+import 'package:sri_os/domain/repositories/backup_repository.dart';
+import 'package:sri_os/domain/rules/dates.dart';
+
+/// Storage that only lives as long as the test.
+class MemoryStore implements KeyValueStore {
+  MemoryStore([Map<String, String>? values]) : values = {...?values};
+
+  final Map<String, String> values;
+
+  @override
+  Iterable<String> get keys => values.keys;
+  @override
+  String? read(String key) => values[key];
+  @override
+  void write(String key, String value) => values[key] = value;
+  @override
+  void remove(String key) => values.remove(key);
+}
+
+/// A clock the test can move.
+class FakeClock {
+  FakeClock(this.now);
+
+  DateTime now;
+  DateTime call() => now;
+}
+
+/// Friday, 25 December 2026, 10:00.
+final testNow = DateTime(2026, 12, 25, 10);
+
+Future<List<Override>> testOverrides({
+  MemoryStore? store,
+  FakeClock? clock,
+  BackupRepository? backup,
+}) async {
+  final time = clock ?? FakeClock(testNow);
+  final repository = LocalAppDataRepository(store ?? MemoryStore());
+  final AppData saved = await repository.load(dateKey(time.now));
+  return [
+    appDataRepositoryProvider.overrideWithValue(repository),
+    savedDataProvider.overrideWithValue(saved),
+    clockProvider.overrideWithValue(time.call),
+    if (backup != null) backupRepositoryProvider.overrideWithValue(backup),
+  ];
+}
+
+/// View models without any screen.
+Future<ProviderContainer> testContainer({
+  MemoryStore? store,
+  FakeClock? clock,
+  BackupRepository? backup,
+}) async {
+  final container = ProviderContainer(
+    overrides: await testOverrides(store: store, clock: clock, backup: backup),
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+/// The whole app on a phone-sized screen.
+Future<void> pumpApp(
+  WidgetTester tester, {
+  MemoryStore? store,
+  Size size = const Size(390, 844),
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: await testOverrides(store: store),
+      child: const SriOsApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Opens a page through the bar at the bottom.
+Future<void> openPage(WidgetTester tester, String label) async {
+  final tab = find.bySemanticsLabel(label);
+  if (tab.evaluate().isEmpty) {
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(label).last);
+  } else {
+    await tester.tap(tab.last);
+  }
+  await tester.pumpAndSettle();
+}

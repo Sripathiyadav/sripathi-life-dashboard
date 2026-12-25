@@ -1,0 +1,103 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/app_controller.dart';
+import '../../app/page_view_model.dart';
+import '../../domain/catalogue/habits.dart' as catalogue;
+import '../../domain/models/app_data.dart';
+import '../../domain/models/day_mode.dart';
+import '../../domain/models/habit.dart';
+import '../../domain/models/level.dart';
+import '../../domain/rules/dates.dart';
+import '../../domain/rules/day_rules.dart' as rules;
+import '../../domain/rules/moon_rules.dart';
+import '../../domain/rules/streak_rules.dart';
+import '../../domain/rules/xp_rules.dart';
+
+/// Everything the Today page shows.
+class TodayState {
+  const TodayState({required this.data, required this.now, this.newLevel});
+
+  final AppData data;
+  final DateTime now;
+
+  /// Set for a few seconds after a level-up.
+  final Level? newLevel;
+
+  String get dateText => longDate(data.today);
+  String get greetingText => '${greeting(now.hour)}, Sri 👋';
+  int get streak => data.streak;
+  int get jokers => jokersLeft(data.jokerDays, data.today);
+  int get totalXp => data.totalXp;
+  Level get level => levelFor(totalXp);
+
+  /// Null until a mode is picked.
+  DayMode? get mode => data.day.mode;
+  List<Habit> get habits => mode == null ? const [] : habitsFor(mode!);
+  bool isDone(Habit habit) => data.day.done.contains(habit.id);
+  int get doneCount => habits.where(isDone).length;
+  bool get allDone => habits.isNotEmpty && doneCount == habits.length;
+
+  int get xpToday =>
+      habits.where(isDone).fold(0, (sum, habit) => sum + habit.xp);
+  int get maxXp => mode == null ? 0 : maxXpFor(mode!);
+
+  /// Before a mode is picked, only habits that count every day are suggested.
+  String get moonText => dailyLine(
+    now,
+    mode == null
+        ? [
+            for (final h in catalogue.habits)
+              if (h.isEveryDay) h,
+          ]
+        : habits,
+    data.day.done,
+  );
+}
+
+final todayViewModelProvider =
+    NotifierProvider.autoDispose<TodayViewModel, TodayState>(
+      TodayViewModel.new,
+    );
+
+class TodayViewModel extends PageViewModel<TodayState> {
+  Level? _newLevel;
+  Timer? _hideLevel;
+
+  @override
+  TodayState build() {
+    ref.onDispose(() => _hideLevel?.cancel());
+    return super.build();
+  }
+
+  @override
+  TodayState stateFor(AppData data) => TodayState(
+    data: data,
+    now: ref.read(clockProvider)(),
+    newLevel: _newLevel,
+  );
+
+  void chooseMode(DayMode mode) =>
+      update((data) => rules.chooseMode(data, mode));
+
+  void toggleHabit(Habit habit) {
+    final before = levelFor(data.totalXp);
+    update((data) => rules.toggleHabit(data, habit));
+    final after = levelFor(data.totalXp);
+    if (after.number > before.number) _celebrate(after);
+  }
+
+  void resetDay() => update(rules.resetDay);
+
+  void _celebrate(Level level) {
+    _showLevel(level);
+    _hideLevel?.cancel();
+    _hideLevel = Timer(const Duration(seconds: 3), () => _showLevel(null));
+  }
+
+  void _showLevel(Level? level) {
+    _newLevel = level;
+    refresh();
+  }
+}

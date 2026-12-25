@@ -42,3 +42,8 @@ coverage/
 # temp
 tmp/
 temp/
+
+# flutter
+.dart_tool/
+.flutter-plugins-dependencies
+*.iml

@@ -1,0 +1,378 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../domain/catalogue/levels.dart';
+import '../../domain/models/day_mode.dart';
+import '../../domain/models/level.dart';
+import '../../domain/rules/xp_rules.dart';
+import '../../shared/widgets/app_card.dart';
+import '../../shared/widgets/app_page.dart';
+import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/progress_widgets.dart';
+import 'habit_tile.dart';
+import 'today_view_model.dart';
+
+/// Home: pick the kind of day and tick off its habits.
+class TodayView extends ConsumerWidget {
+  const TodayView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(todayViewModelProvider);
+    final viewModel = ref.read(todayViewModelProvider.notifier);
+    final mode = state.mode;
+    final newLevel = state.newLevel;
+
+    return AppPage(
+      children: [
+        if (newLevel != null) _LevelUpCard(newLevel),
+        _HeaderCard(state),
+        AstroNote(state.moonText),
+        _ModeCard(selected: mode, onSelect: viewModel.chooseMode),
+        if (mode == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Text(
+              "👆 Pick your mode to load today's tasks",
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(color: AppColors.textFaint),
+            ),
+          )
+        else ...[
+          _HabitsCard(
+            state: state,
+            mode: mode,
+            onToggle: (habit) => viewModel.toggleHabit(habit),
+          ),
+          EqualRow(
+            children: [
+              StatBox(
+                label: 'earned today',
+                value: '${state.xpToday}',
+                color: Color(mode.accentLight),
+              ),
+              StatBox(
+                label: 'remaining',
+                value: '${state.maxXp - state.xpToday}',
+              ),
+            ],
+          ),
+          AstroNote(mode.note),
+          OutlinedButton.icon(
+            onPressed: viewModel.resetDay,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: const Text('Switch day mode'),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _LevelUpCard extends StatelessWidget {
+  const _LevelUpCard(this.level);
+
+  final Level level;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: AppCard(
+      lineColor: AppColors.purple.withValues(alpha: 0.4),
+      child: Row(
+        spacing: 12,
+        children: [
+          Text(level.emoji, style: const TextStyle(fontSize: 24)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Level ${level.number} — ${level.badge}',
+                  style: AppText.strong,
+                ),
+                const Text('Saturn noticed. Keep going.', style: AppText.small),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Date, greeting, streak, jokers and the way to the top level.
+class _HeaderCard extends StatelessWidget {
+  const _HeaderCard(this.state);
+
+  final TodayState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = state.level;
+    final jokers = state.jokers;
+    // The last step of the old bar was 1500, one XP before the top level.
+    final goalXp = levels.last.minXp - 1;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Expanded(
+                flex: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(state.dateText, style: AppText.small),
+                    Text(
+                      state.greetingText,
+                      style: AppText.title.copyWith(fontSize: 20),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      '🔥 ${state.streak} day streak',
+                      style: AppText.small,
+                      textAlign: TextAlign.end,
+                    ),
+                    Tooltip(
+                      message:
+                          'A joker covers a missed day, so your streak '
+                          'survives. 2 per month.',
+                      child: Text(
+                        '🃏 $jokers ${jokers == 1 ? 'joker' : 'jokers'} left',
+                        style: AppText.small,
+                      ),
+                    ),
+                    Pill(
+                      '${level.emoji} Lv ${level.number} · ${level.badge}',
+                      color: AppColors.textSoft,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text.rich(
+            TextSpan(
+              text: '${state.totalXp}',
+              style: AppText.number.copyWith(fontSize: 30),
+              children: [
+                TextSpan(
+                  text: '  / $goalXp XP to ${levels.last.badge}',
+                  style: AppText.small,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          ProgressBar(
+            percent: percentOf(state.totalXp, goalXp),
+            color: AppColors.purple,
+          ),
+          const SizedBox(height: 6),
+          ExcludeSemantics(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final step in levels)
+                  Opacity(
+                    opacity: state.totalXp >= step.minXp ? 1 : 0.35,
+                    child: Text(step.emoji, style: AppText.small),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The three kinds of day.
+class _ModeCard extends StatelessWidget {
+  const _ModeCard({required this.selected, required this.onSelect});
+
+  final DayMode? selected;
+  final ValueChanged<DayMode> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = this.selected;
+    return AppCard(
+      label: "What's today?",
+      child: Column(
+        spacing: 12,
+        children: [
+          EqualRow(
+            children: [
+              for (final mode in DayMode.values)
+                _ModeButton(
+                  mode: mode,
+                  selected: mode == selected,
+                  onTap: () => onSelect(mode),
+                ),
+            ],
+          ),
+          if (selected != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Color(selected.accentBackground),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${selected.emoji} ${selected.tagline}',
+                      style: AppText.small.copyWith(
+                        color: Color(selected.accentLight),
+                      ),
+                    ),
+                  ),
+                  Text('max ${maxXpFor(selected)} XP', style: AppText.small),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeButton extends StatelessWidget {
+  const _ModeButton({
+    required this.mode,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final DayMode mode;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: Material(
+      color: selected ? Color(mode.accentBackground) : AppColors.raised,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? Color(mode.accent) : AppColors.raisedLine,
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            spacing: 8,
+            children: [
+              Text(mode.emoji, style: const TextStyle(fontSize: 20)),
+              Text(
+                mode.label,
+                textAlign: TextAlign.center,
+                style: AppText.small.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: selected ? Color(mode.accentLight) : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The list to tick off, and today's XP.
+class _HabitsCard extends StatelessWidget {
+  const _HabitsCard({
+    required this.state,
+    required this.mode,
+    required this.onToggle,
+  });
+
+  final TodayState state;
+  final DayMode mode;
+  final HabitCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    label: "Today's habits · ${state.doneCount}/${state.habits.length} done",
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        if (state.allDone) const _AllDoneNote(),
+        for (final habit in state.habits)
+          HabitTile(
+            habit: habit,
+            mode: mode,
+            done: state.isDone(habit),
+            onTap: () => onToggle(habit),
+          ),
+        const SizedBox(height: 4),
+        XpBar(
+          current: state.xpToday,
+          max: state.maxXp,
+          color: Color(mode.accent),
+        ),
+      ],
+    ),
+  );
+}
+
+class _AllDoneNote extends StatelessWidget {
+  const _AllDoneNote();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.greenBackground,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: AppColors.green.withValues(alpha: 0.67)),
+    ),
+    child: Row(
+      spacing: 12,
+      children: [
+        const Text('✅', style: TextStyle(fontSize: 18)),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'All done for today',
+                style: AppText.body.copyWith(color: AppColors.greenLight),
+              ),
+              const Text(
+                'Saturn noticed. Rahu approves.',
+                style: AppText.small,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}

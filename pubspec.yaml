@@ -1,0 +1,48 @@
+name: sri_os
+description: "Sri OS: a personal life dashboard."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  # State management, the same package as Sprichst.
+  flutter_riverpod: ^2.6.1
+  # One web address per page, such as /exams.
+  go_router: ^17.0.0
+  # Opens the Notion links.
+  url_launcher: ^6.3.3
+  # Browser storage and file download/upload.
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Bundled, so the app does not fetch its text fonts from Google.
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/figtree/Figtree-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/figtree/Figtree-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/figtree/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/figtree/Figtree-Bold.ttf
+          weight: 700
+    - family: AppEmoji # rebuilt by tool/emoji_font.sh
+      fonts:
+        - asset: assets/fonts/emoji/AppEmoji.ttf
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/Roboto-Regular.ttf
