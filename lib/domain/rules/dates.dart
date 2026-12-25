@@ -56,6 +56,15 @@ List<String> weekDays(String key) => [
   for (var i = 0; i < 7; i++) addDays(weekKeyOf(key), i),
 ];
 
+/// The days of [month] (`YYYY-MM`) in whole weeks, Monday first. The first and
+/// the last week can reach into the months next to it.
+List<String> monthGrid(String month) {
+  final first = weekKeyOf('$month-01');
+  final last = addDays('${addMonths(month, 1)}-01', -1);
+  final days = daysBetween(first, last) + 7 - weekdayOf(last);
+  return [for (var i = 0; i < days; i++) addDays(first, i)];
+}
+
 /// "Friday, 25 December"
 String longDate(String key) =>
     '${_weekdayLongNames[weekdayOf(key)]}, ${dayOfMonth(key)} '
@@ -92,6 +101,13 @@ String greeting(int hour) {
   if (hour >= 17 && hour < 22) return 'Good evening';
   return 'Good night';
 }
+
+/// "Today", "Tomorrow", or "in 12 days".
+String daysAheadText(int days) => switch (days) {
+  0 => 'Today',
+  1 => 'Tomorrow',
+  _ => 'in $days days',
+};
 
 /// 5 -> "5d left", 0 -> "due today", -116 -> "116d overdue".
 String deadlineLabel(int days) {

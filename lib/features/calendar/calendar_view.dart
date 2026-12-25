@@ -1,17 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../domain/models/plan_event.dart';
 import '../../domain/rules/dates.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
+import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/sheet.dart';
 import 'calendar_view_model.dart';
+import 'day_details.dart';
 import 'day_tile.dart';
-import 'plan_form.dart';
+import 'upcoming_list.dart';
 
-/// One week as a calendar: a tile for each day, with your plans, the exams and
-/// the deadlines.
+/// A whole month, and next to it one list of everything that comes up. On a
+/// phone the list is below the month.
 class CalendarView extends ConsumerWidget {
   const CalendarView({super.key});
 
@@ -19,298 +23,155 @@ class CalendarView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(calendarViewModelProvider);
     final viewModel = ref.read(calendarViewModelProvider.notifier);
+    final wide = AppPage.isWide(context);
+
+    /// Shows the open day of the view model until it is closed.
+    Future<void> showOpenDay() async {
+      await openSheet(context, (_, ref) {
+        final state = ref.watch(calendarViewModelProvider);
+        final day = state.openDay;
+        return day == null
+            ? null
+            : SheetContent(
+                title: longDate(day),
+                child: DayDetails(state: state, viewModel: viewModel, day: day),
+              );
+      });
+      if (context.mounted) viewModel.closeDay();
+    }
+
+    final month = _Month(
+      state: state,
+      onDay: (day) {
+        viewModel.openDay(day);
+        showOpenDay();
+      },
+    );
+    final upcoming = UpcomingList(
+      today: state.today,
+      items: state.upcoming,
+      // A list next to the month scrolls by itself, so the month stays put.
+      maxHeight: wide
+          ? math.max(320, MediaQuery.sizeOf(context).height - 150)
+          : null,
+      onPlan: (item) {
+        viewModel.openForm(item.date, item.plan);
+        showOpenDay();
+      },
+      onToggleDone: viewModel.toggleDone,
+      onFixed: (date) => context.go(date.page),
+    );
 
     return AppPage(
-      title: 'Week',
-      subtitle: 'Your plans, exams and deadlines',
+      title: 'Calendar',
+      subtitle: 'Your plans, exams, interviews and deadlines',
       fillsWidth: true,
       firstColumn: [
-        Row(
-          children: [
-            IconButton.filledTonal(
-              onPressed: viewModel.showPreviousWeek,
-              tooltip: 'Previous week',
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: TextButton(
-                onPressed: viewModel.showThisWeek,
-                child: Text.rich(
-                  TextSpan(
-                    text: state.weekText,
-                    style: AppText.body.copyWith(color: AppColors.textSoft),
-                    children: [
-                      if (!state.isThisWeek)
-                        TextSpan(
-                          text: '  back to today',
-                          style: AppText.small.copyWith(
-                            color: AppColors.accentLight,
-                          ),
-                        ),
-                    ],
-                  ),
-                  textAlign: TextAlign.center,
+        MonthSwitch(
+          text: monthName(state.month),
+          onPrevious: viewModel.showPreviousMonth,
+          onNext: viewModel.showNextMonth,
+          trailing: Row(
+            children: [
+              if (!state.isThisMonth)
+                TextButton(
+                  onPressed: viewModel.showThisMonth,
+                  child: const Text('Today'),
                 ),
+              IconButton.filled(
+                onPressed: () {
+                  viewModel.openForm(state.today);
+                  showOpenDay();
+                },
+                tooltip: 'Add a plan',
+                icon: const Icon(Icons.add),
               ),
-            ),
-            IconButton.filledTonal(
-              onPressed: viewModel.showNextWeek,
-              tooltip: 'Next week',
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+            ],
+          ),
         ),
-        _DayGrid(state: state, viewModel: viewModel),
+        if (wide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              Expanded(flex: 9, child: month),
+              Expanded(flex: 5, child: upcoming),
+            ],
+          )
+        else ...[
+          month,
+          upcoming,
+        ],
       ],
     );
   }
 }
 
-/// The seven tiles. They grow with the screen, and wrap when they would get too
-/// small. The details of the open day sit right below its row.
-class _DayGrid extends StatelessWidget {
-  const _DayGrid({required this.state, required this.viewModel});
+/// The days of the month, 7 in a row. On a wide screen the whole month fits
+/// the height of the window.
+class _Month extends StatelessWidget {
+  const _Month({required this.state, required this.onDay});
 
   final CalendarState state;
-  final CalendarViewModel viewModel;
+  final ValueChanged<String> onDay;
 
-  static const _gap = 12.0;
-
-  /// With 7, 4 or 3 tiles in a row, none gets smaller than this. Below that,
-  /// there are always 2.
-  static const _minSide = 150.0;
-
-  static double _side(double width, int columns) =>
-      (width - _gap * (columns - 1)) / columns;
+  /// The room that the title, the month and the weekdays take.
+  static const _above = 190.0;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final width = box.maxWidth;
-      final columns = [7, 4, 3].firstWhere(
-        (columns) => _side(width, columns) >= _minSide,
-        orElse: () => 2,
-      );
+      final gap = box.maxWidth < 600 ? 5.0 : 8.0;
+      final width = (box.maxWidth - 6 * gap) / 7;
       final days = state.days;
+      final weeks = days.length ~/ 7;
+      final height = AppPage.isWide(context)
+          ? ((MediaQuery.sizeOf(context).height - _above) / weeks - gap).clamp(
+              72.0,
+              150.0,
+            )
+          : math.max(width, MediaQuery.textScalerOf(context).scale(50));
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _gap,
+        spacing: gap,
         children: [
-          for (var i = 0; i < days.length; i += columns) ...[
-            Row(
-              spacing: _gap,
+          ExcludeSemantics(
+            child: Row(
+              spacing: gap,
               children: [
-                for (final day in days.skip(i).take(columns))
-                  DayTile(
-                    day: day,
-                    today: state.today,
-                    side: _side(width, columns),
-                    isOpen: state.openDay == day,
-                    dates: state.fixedDatesOn(day),
-                    plans: state.plansOn(day),
-                    onTap: () => viewModel.toggleDay(day),
-                    onAdd: () => viewModel.openForm(day),
+                for (final name in weekdayNames)
+                  SizedBox(
+                    width: width,
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: AppText.small.copyWith(color: AppColors.textSoft),
+                    ),
                   ),
               ],
             ),
-            for (final day in days.skip(i).take(columns))
-              if (state.openDay == day)
-                _ScrollHere(
-                  key: ValueKey(day),
-                  child: _DayDetails(
-                    state: state,
-                    viewModel: viewModel,
-                    day: day,
+          ),
+          for (var i = 0; i < days.length; i += 7)
+            Row(
+              spacing: gap,
+              children: [
+                for (final day in days.skip(i).take(7))
+                  SizedBox(
+                    width: width,
+                    height: height,
+                    child: DayTile(
+                      day: day,
+                      isToday: day == state.today,
+                      isInMonth: state.isInMonth(day),
+                      dates: state.fixedDatesOn(day),
+                      plans: state.plansOn(day),
+                      onTap: () => onDay(day),
+                    ),
                   ),
-                ),
-          ],
+              ],
+            ),
         ],
       );
     },
-  );
-}
-
-/// Scrolls to [child] when it appears. On a phone the bar at the bottom would
-/// cover it otherwise.
-class _ScrollHere extends StatefulWidget {
-  const _ScrollHere({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<_ScrollHere> createState() => _ScrollHereState();
-}
-
-class _ScrollHereState extends State<_ScrollHere> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || AppPage.isWide(context)) return;
-      Scrollable.ensureVisible(
-        context,
-        alignment: 0.4,
-        duration: const Duration(milliseconds: 250),
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-/// Everything on one day, to tick off, change and add to.
-class _DayDetails extends StatelessWidget {
-  const _DayDetails({
-    required this.state,
-    required this.viewModel,
-    required this.day,
-  });
-
-  final CalendarState state;
-  final CalendarViewModel viewModel;
-  final String day;
-
-  @override
-  Widget build(BuildContext context) {
-    final dates = state.fixedDatesOn(day);
-    final plans = state.plansOn(day);
-    final editing = state.editing;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(longDate(day), style: AppText.strong)),
-              IconButton(
-                onPressed: () => viewModel.toggleDay(day),
-                tooltip: 'Close',
-                visualDensity: VisualDensity.compact,
-                iconSize: 18,
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-          if (dates.isEmpty && plans.isEmpty && state.formDay != day)
-            const Text('Nothing planned.', style: AppText.small),
-          for (final date in dates) _FixedDateRow(date),
-          for (final plan in plans)
-            _PlanRow(
-              plan: plan,
-              onTap: () => viewModel.openForm(day, plan),
-              onToggleDone: () => viewModel.toggleDone(plan),
-            ),
-          if (state.formDay == day)
-            PlanForm(
-              // A new key gives every plan its own fresh form.
-              key: ValueKey(editing?.id ?? day),
-              plan: editing,
-              day: day,
-              onSave: viewModel.savePlan,
-              onCancel: viewModel.closeForm,
-              onDelete: editing == null ? null : viewModel.deletePlan,
-            )
-          else
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => viewModel.openForm(day),
-                child: const Text('+ Add a plan'),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FixedDateRow extends StatelessWidget {
-  const _FixedDateRow(this.date);
-
-  final FixedDate date;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      color: Color(date.color).withValues(alpha: 0.13),
-      borderRadius: BorderRadius.circular(AppRadius.box),
-    ),
-    child: Text(
-      date.title,
-      style: AppText.small.copyWith(
-        color: Color(date.color),
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-  );
-}
-
-class _PlanRow extends StatelessWidget {
-  const _PlanRow({
-    required this.plan,
-    required this.onTap,
-    required this.onToggleDone,
-  });
-
-  final PlanEvent plan;
-  final VoidCallback onTap;
-  final VoidCallback onToggleDone;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.accent.withValues(alpha: 0.11),
-    borderRadius: BorderRadius.circular(AppRadius.box),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 8),
-        child: Row(
-          spacing: 8,
-          children: [
-            if (plan.time.isNotEmpty)
-              Text(
-                plan.time,
-                style: AppText.small.copyWith(color: AppColors.accentLight),
-              ),
-            Expanded(
-              child: Text(
-                plan.title,
-                style: AppText.small.copyWith(
-                  color: plan.done ? null : AppColors.textSoft,
-                  decoration: plan.done ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ),
-            if (plan.repeat.isNotEmpty)
-              const Padding(
-                padding: EdgeInsets.all(13),
-                child: Icon(
-                  Icons.repeat,
-                  size: 14,
-                  color: AppColors.textMuted,
-                  semanticLabel: 'Repeats weekly',
-                ),
-              )
-            else
-              IconButton(
-                onPressed: onToggleDone,
-                tooltip: plan.done
-                    ? 'Open ${plan.title} again'
-                    : 'Mark ${plan.title} as done',
-                iconSize: 18,
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  plan.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                  color: plan.done ? AppColors.greenLight : AppColors.textMuted,
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
   );
 }

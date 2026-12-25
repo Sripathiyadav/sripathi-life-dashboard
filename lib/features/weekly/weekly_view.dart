@@ -3,12 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/notion_links.dart';
-import '../../domain/models/weekly_review.dart';
-import '../../domain/rules/xp_rules.dart';
-import '../../shared/widgets/app_card.dart';
+import '../../domain/rules/dates.dart';
 import '../../shared/widgets/app_page.dart';
+import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
-import '../../shared/widgets/progress_widgets.dart';
 import 'question_card.dart';
 import 'review_summary.dart';
 import 'weekly_view_model.dart';
@@ -27,18 +25,6 @@ class WeeklyView extends ConsumerWidget {
       title: 'Weekly Review',
       subtitle: 'Every Sunday · 20 min · Non-negotiable',
       firstColumn: [
-        AppCard(
-          barColor: AppColors.accent,
-          child: Text(
-            '"Rahu rewards movement. Saturn rewards discipline. Mercury '
-            'rewards visibility. Pick the one most relevant to this week."',
-            style: AppText.small.copyWith(
-              color: AppColors.textMuted,
-              height: 1.6,
-            ),
-          ),
-        ),
-        _XpCard(xp: state.xp, grade: state.grade),
         if (state.isLoading)
           const Center(child: CircularProgressIndicator())
         else if (question == null)
@@ -51,21 +37,51 @@ class WeeklyView extends ConsumerWidget {
         ),
       ],
       secondColumn: [
-        if (state.pastReviews.isNotEmpty) const SmallLabel('Past reviews'),
-        for (final past in state.pastReviews) _PastReviewCard(past),
+        WidgetGrid([
+          Spot.small(
+            NumberWidget(
+              title: 'XP this week',
+              value: '${state.xp}',
+              caption: 'counted from your to-dos, target 400+',
+              color: AppColors.accentLight,
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: 'Grade',
+              value: state.grade,
+              color: _gradeColors[state.grade] ?? AppColors.textFaint,
+            ),
+          ),
+          const Spot.medium(
+            HomeWidget(
+              title: '✨ Pick one for this week',
+              child: GlanceText(
+                '"Rahu rewards movement. Saturn rewards discipline. Mercury '
+                'rewards visibility."',
+              ),
+            ),
+          ),
+          for (final past in state.pastReviews)
+            Spot.medium(
+              ItemWidget(
+                leading: Text(
+                  '${past.xpEarned}\nXP',
+                  textAlign: TextAlign.center,
+                  style: AppText.strong.copyWith(color: AppColors.accentLight),
+                ),
+                title: 'Week of ${shortDate(past.weekKey)}',
+                lines: [
+                  if (past.badge.isNotEmpty) (past.badge, null),
+                  if (past.nextWeekPriority.isNotEmpty)
+                    ('Next: ${past.nextWeekPriority}', null),
+                ],
+              ),
+            ),
+        ]),
       ],
     );
   }
-}
-
-class _XpCard extends StatelessWidget {
-  const _XpCard({required this.xp, required this.grade});
-
-  final int xp;
-  final String grade;
-
-  /// The XP that fills the bar.
-  static const _fullWeek = 800;
 
   static const _gradeColors = {
     'S': AppColors.accentLight,
@@ -73,90 +89,4 @@ class _XpCard extends StatelessWidget {
     'B': AppColors.amberLight,
     'C': AppColors.redLight,
   };
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    label: 'XP earned this week (auto-calculated)',
-    child: Row(
-      spacing: 16,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
-            children: [
-              Text(
-                '$xp',
-                style: AppText.number.copyWith(
-                  fontSize: 36,
-                  color: AppColors.accentLight,
-                ),
-              ),
-              const Text(
-                'tracked from habit checkoffs · target 400+',
-                style: AppText.small,
-              ),
-              ProgressBar(
-                percent: percentOf(xp, _fullWeek),
-                color: AppColors.accent,
-              ),
-            ],
-          ),
-        ),
-        Column(
-          children: [
-            Text(
-              grade,
-              style: AppText.number.copyWith(
-                fontSize: 46,
-                fontWeight: FontWeight.w700,
-                color: _gradeColors[grade] ?? AppColors.textFaint,
-              ),
-            ),
-            const Text('grade', style: AppText.small),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-class _PastReviewCard extends StatelessWidget {
-  const _PastReviewCard(this.review);
-
-  final WeeklyReview review;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
-      children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(
-                'Week of ${review.weekKey}',
-                style: AppText.body.copyWith(color: AppColors.textSoft),
-              ),
-            ),
-            if (review.badge.isNotEmpty)
-              Text(review.badge, style: AppText.small),
-            Text(
-              '${review.xpEarned} XP',
-              style: AppText.small.copyWith(color: AppColors.accentLight),
-            ),
-          ],
-        ),
-        if (review.nextWeekPriority.isNotEmpty)
-          Text(
-            'Next: ${review.nextWeekPriority}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.small,
-          ),
-      ],
-    ),
-  );
 }

@@ -8,18 +8,14 @@ import '../../domain/rules/dates.dart';
 
 /// Everything the Jobs page shows.
 class JobsState {
-  const JobsState({required this.data, this.kind, this.openId});
+  const JobsState({required this.data, this.kind});
 
   final AppData data;
 
   /// Only this kind of job is listed, or all for null.
   final JobKind? kind;
 
-  /// The application whose details are open, or null.
-  final int? openId;
-
   String get today => data.today;
-  bool isOpen(JobApplication job) => job.id == openId;
 
   List<JobApplication> get _ofKind => [
     for (final job in data.jobs)
@@ -45,33 +41,25 @@ final jobsViewModelProvider =
 
 class JobsViewModel extends PageViewModel<JobsState> {
   JobKind? _kind;
-  int? _openId;
 
   @override
-  JobsState stateFor(AppData data) =>
-      JobsState(data: data, kind: _kind, openId: _openId);
+  JobsState stateFor(AppData data) => JobsState(data: data, kind: _kind);
 
   void showKind(JobKind? kind) {
     _kind = kind;
     refresh();
   }
 
-  /// Opens the details of an application, or closes them again.
-  void toggleOpen(JobApplication job) {
-    _openId = _openId == job.id ? null : job.id;
-    refresh();
-  }
-
-  /// Adds a company and opens its details.
-  void add(String company) {
-    if (company.trim().isEmpty) return;
+  /// Adds a company and returns its id, or null without a name.
+  int? add(String company) {
+    if (company.trim().isEmpty) return null;
     final job = JobApplication(
       id: newId(ref),
       company: company.trim(),
       kind: _kind ?? JobKind.werkstudent,
     );
-    _openId = job.id;
     _update((jobs) => [job, ...jobs]);
+    return job.id;
   }
 
   /// The day an application is sent fills itself in.

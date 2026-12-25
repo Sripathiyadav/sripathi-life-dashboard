@@ -7,11 +7,11 @@ import '../../domain/models/plan_event.dart';
 import '../../domain/rules/calendar_rules.dart';
 import '../../domain/rules/dates.dart';
 
-/// Everything the Week page shows.
+/// Everything the Calendar page shows.
 class CalendarState {
   const CalendarState({
     required this.data,
-    required this.shownDay,
+    required this.month,
     this.openDay,
     this.formDay,
     this.editing,
@@ -19,10 +19,10 @@ class CalendarState {
 
   final AppData data;
 
-  /// The page shows the week around this day.
-  final String shownDay;
+  /// The month on screen, as `YYYY-MM`.
+  final String month;
 
-  /// The day whose details are shown below its tile, or null.
+  /// The day whose details are open, or null.
   final String? openDay;
 
   /// The day whose form is open, or null.
@@ -32,10 +32,12 @@ class CalendarState {
   final PlanEvent? editing;
 
   String get today => data.today;
-  List<String> get days => weekDays(shownDay);
-  bool get isThisWeek => days.contains(today);
-  String get weekText =>
-      '${shortDate(days.first)} – ${shortDate(days.last)} ${yearOf(days.last)}';
+  List<String> get days => monthGrid(month);
+  bool get isThisMonth => month == monthOf(today);
+  bool isInMonth(String day) => monthOf(day) == month;
+
+  /// Everything from today on, whatever month is on screen.
+  List<UpcomingItem> get upcoming => upcomingOf(data);
 
   List<PlanEvent> plansOn(String day) => eventsOn(data.events, day);
   List<FixedDate> fixedDatesOn(String day) => [
@@ -50,7 +52,7 @@ final calendarViewModelProvider =
     );
 
 class CalendarViewModel extends PageViewModel<CalendarState> {
-  String? _shownDay;
+  String? _month;
   String? _openDay;
   String? _formDay;
   PlanEvent? _editing;
@@ -58,25 +60,28 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
   @override
   CalendarState stateFor(AppData data) => CalendarState(
     data: data,
-    shownDay: _shownDay ?? data.today,
+    month: _month ?? monthOf(data.today),
     openDay: _openDay,
     formDay: _formDay,
     editing: _editing,
   );
 
-  void showPreviousWeek() => _show(addDays(state.shownDay, -7));
-  void showNextWeek() => _show(addDays(state.shownDay, 7));
-  void showThisWeek() => _show(null);
+  void showPreviousMonth() => _show(addMonths(state.month, -1));
+  void showNextMonth() => _show(addMonths(state.month, 1));
+  void showThisMonth() => _show(null);
 
-  void _show(String? day) {
-    _shownDay = day;
-    _openDay = null;
+  void _show(String? month) {
+    _month = month;
+    refresh();
+  }
+
+  void openDay(String day) {
+    _openDay = day;
     closeForm();
   }
 
-  /// Shows the details of [day] below its tile, or hides them again.
-  void toggleDay(String day) {
-    _openDay = _openDay == day ? null : day;
+  void closeDay() {
+    _openDay = null;
     closeForm();
   }
 
@@ -117,7 +122,7 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
           ? [...events, plan]
           : [for (final e in events) e.id == old.id ? plan : e],
     );
-    _shownDay = date;
+    _month = monthOf(date);
     _openDay = date;
     closeForm();
   }

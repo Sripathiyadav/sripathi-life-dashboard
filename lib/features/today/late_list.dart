@@ -4,12 +4,11 @@ import '../../app/theme/app_theme.dart';
 import '../../domain/models/plan_event.dart';
 import '../../domain/models/project.dart';
 import '../../domain/rules/dates.dart';
-import '../../shared/widgets/app_card.dart';
 
 /// Everything that is late, in one place: projects past their deadline and
 /// plans that were missed.
-class LateCard extends StatelessWidget {
-  const LateCard({
+class LateList extends StatelessWidget {
+  const LateList({
     super.key,
     required this.projects,
     required this.plans,
@@ -27,41 +26,37 @@ class LateCard extends StatelessWidget {
   final ValueChanged<PlanEvent> onPlanToToday;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    barColor: AppColors.red,
-    label: 'Late · ${projects.length + plans.length}',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        for (final project in projects)
-          _LateRow(
-            title: '${project.info.icon} ${project.name}',
-            late: deadlineLabel(daysBetween(today, project.deadline)),
-            actions: [
-              TextButton(
-                onPressed: onOpenProjects,
-                child: const Text('Open projects'),
-              ),
-            ],
-          ),
-        for (final plan in plans)
-          _LateRow(
-            title: '🗓️ ${plan.title}',
-            late: 'planned for ${shortDate(plan.date)}',
-            actions: [
-              TextButton(
-                onPressed: () => onPlanDone(plan),
-                child: const Text('Done'),
-              ),
-              TextButton(
-                onPressed: () => onPlanToToday(plan),
-                child: const Text('Move to today'),
-              ),
-            ],
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      for (final project in projects)
+        _LateRow(
+          title: '${project.info.icon} ${project.name}',
+          late: deadlineLabel(daysBetween(today, project.deadline)),
+          actions: [
+            TextButton(
+              onPressed: onOpenProjects,
+              child: const Text('Open projects'),
+            ),
+          ],
+        ),
+      for (final plan in plans)
+        _LateRow(
+          title: '🗓️ ${plan.title}',
+          late: 'planned for ${shortDate(plan.date)}',
+          actions: [
+            TextButton(
+              onPressed: () => onPlanDone(plan),
+              child: const Text('Done'),
+            ),
+            TextButton(
+              onPressed: () => onPlanToToday(plan),
+              child: const Text('Move to today'),
+            ),
+          ],
+        ),
+    ],
   );
 }
 

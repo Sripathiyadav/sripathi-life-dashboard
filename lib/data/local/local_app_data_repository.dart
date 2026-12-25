@@ -38,6 +38,7 @@ class LocalAppDataRepository implements AppDataRepository {
     'loan': 'sri_loan',
     'rent': 'sri_rent',
     'moneyEntries': 'sri_money',
+    'moneyShares': 'sri_money_shares',
     'jobs': 'sri_jobs',
     'unis': 'sri_unis',
     'reminder': 'sri_reminder',

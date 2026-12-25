@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/home_widget.dart';
 
 /// The one thing that matters today, at the top of the page.
-class MainTaskCard extends StatelessWidget {
-  const MainTaskCard({
+class MainTaskWidget extends StatelessWidget {
+  const MainTaskWidget({
     super.key,
     required this.task,
     required this.done,
@@ -20,9 +20,9 @@ class MainTaskCard extends StatelessWidget {
   final VoidCallback onToggle;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    label: done ? '🎯 Main task · done' : '🎯 One main task today',
-    lineColor: done ? AppColors.green : AppColors.accent,
+  Widget build(BuildContext context) => HomeWidget(
+    title: done ? '🎯 Main task · done' : '🎯 One main task today',
+    tint: (done ? AppColors.green : AppColors.accent).withValues(alpha: 0.16),
     child: Row(
       spacing: 8,
       children: [

@@ -1,9 +1,12 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/domain/catalogue/habits.dart';
 import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
 import 'package:sri_os/domain/models/exam.dart';
+import 'package:sri_os/domain/models/goal.dart';
+import 'package:sri_os/domain/models/job_application.dart';
 import 'package:sri_os/domain/models/money.dart';
 import 'package:sri_os/domain/models/plan_event.dart';
 import 'package:sri_os/domain/models/project.dart';
@@ -11,6 +14,7 @@ import 'package:sri_os/domain/models/reminder.dart';
 import 'package:sri_os/domain/models/skip_passes.dart';
 import 'package:sri_os/domain/models/what_if.dart';
 import 'package:sri_os/domain/rules/calendar_rules.dart';
+import 'package:sri_os/domain/rules/connection_rules.dart';
 import 'package:sri_os/domain/rules/dates.dart';
 import 'package:sri_os/domain/rules/day_rules.dart';
 import 'package:sri_os/domain/rules/exam_rules.dart';
@@ -22,6 +26,7 @@ import 'package:sri_os/domain/rules/reminder_rules.dart';
 import 'package:sri_os/domain/rules/streak_rules.dart';
 import 'package:sri_os/domain/rules/what_if_rules.dart';
 import 'package:sri_os/domain/rules/xp_rules.dart';
+import 'package:sri_os/shared/widgets/home_widget.dart';
 
 AppData _on(String today) => AppData(day: DayLog(date: today));
 
@@ -236,13 +241,18 @@ void main() {
   test('a month of money', () {
     MoneyEntry entry(String date, String category, num amount) =>
         MoneyEntry(id: 1, date: date, category: category, amount: amount);
-    final month = MonthSummary('2026-12', [
-      entry('2026-12-01', 'warehouse', 100),
-      entry('2026-12-02', 'food', 10),
-      entry('2026-12-03', 'rent', 40),
-      entry('2026-12-04', 'food', 15),
-      entry('2026-11-30', 'food', 99),
-    ]);
+    final month = MonthSummary(
+      '2026-12',
+      Money(
+        entries: [
+          entry('2026-12-01', 'warehouse', 100),
+          entry('2026-12-02', 'food', 10),
+          entry('2026-12-03', 'rent', 40),
+          entry('2026-12-04', 'food', 15),
+          entry('2026-11-30', 'food', 99),
+        ],
+      ),
+    );
     expect(month.income, 100);
     expect(month.spending, 65);
     expect(month.left, 35);
@@ -254,6 +264,160 @@ void main() {
       ],
       [('rent', 40), ('food', 25)],
     );
+  });
+
+  test('a group bill: only your part is spending, the rest is owed', () {
+    const bill = MoneyEntry(
+      id: 1,
+      date: '2026-12-02',
+      category: 'food',
+      amount: 10,
+      place: 'Cafe',
+    );
+    const solo = MoneyEntry(
+      id: 2,
+      date: '2026-12-03',
+      category: 'food',
+      amount: 5,
+      place: 'cafe',
+    );
+    const money = Money(
+      entries: [bill, solo],
+      shares: [
+        MoneyShare(id: 1, entryId: 1, person: 'Ann', amount: 3.33),
+        MoneyShare(id: 2, entryId: 1, person: 'Ben', amount: 3.33, paidBack: 1),
+        MoneyShare(id: 3, entryId: 9, person: 'Nobody', amount: 50),
+      ],
+    );
+    expect(ownPartOf(money, bill), 3.34);
+    final month = MonthSummary('2026-12', money);
+    expect(month.spending, 8.34);
+    expect(month.spendingByPlace, [('cafe', 8.34)]);
+    expect(
+      [for (final person in debtsOf(money)) (person.name, person.left)],
+      [('Ann', 3.33), ('Ben', 2.33)],
+    );
+  });
+
+  test('a bill splits to the cent', () {
+    expect(splitEvenly(10, 3), [3.34, 3.33, 3.33]);
+    expect(splitEvenly(9, 3), [3, 3, 3]);
+    expect(namesIn(' Ann, ben,,ann ; Cem'), ['Ann', 'ben', 'Cem']);
+    expect(
+      const MoneyShare(
+        id: 1,
+        entryId: 1,
+        person: 'Ann',
+        amount: 0.3,
+        paidBack: 0.1,
+      ).left,
+      0.2,
+    );
+  });
+
+  test('a month is shown in whole weeks', () {
+    final december = monthGrid('2026-12');
+    expect(december.first, '2026-11-30');
+    expect(december.last, '2027-01-03');
+    expect(december, hasLength(35));
+    expect(monthGrid('2027-02'), hasLength(28)); // starts on a Monday
+  });
+
+  test('upcoming: all months, repeating plans once', () {
+    final data = _on('2026-12-25').copyWith(
+      events: const [
+        PlanEvent(id: 1, title: 'Later', date: '2027-03-01'),
+        PlanEvent(id: 2, title: 'Past', date: '2026-12-24'),
+        PlanEvent(id: 3, title: 'Shift', date: '2026-12-01', repeat: {0, 3}),
+        PlanEvent(id: 4, title: 'Done', date: '2026-12-26', done: true),
+        PlanEvent(id: 5, title: 'Noon', date: '2026-12-25', time: '12:00'),
+        PlanEvent(id: 6, title: 'Early', date: '2026-12-25', time: '08:00'),
+      ],
+    );
+    expect(
+      [
+        for (final item in upcomingOf(data))
+          if (item.plan case final plan?) (plan.title, item.date),
+      ],
+      [
+        ('Early', '2026-12-25'),
+        ('Noon', '2026-12-25'),
+        ('Shift', '2026-12-28'),
+        ('Later', '2027-03-01'),
+      ],
+    );
+    expect(
+      upcomingOf(data)
+          .any((item) => item.fixed?.title.contains('ITSM') == true),
+      isTrue,
+    );
+    expect(repeatText(data.events[2]), 'every Mon, Thu');
+  });
+
+  test('the globe links what belongs together', () {
+    final graph = connectionsOf(
+      _on('2026-12-25').copyWith(
+        goals: const [
+          Goal(id: 1, title: 'Pass ITSM', target: 1),
+          Goal(id: 2, title: 'Study', target: 9, habitId: 'german'),
+          Goal(id: 3, title: 'Old', target: 1, current: 1),
+        ],
+        events: const [
+          PlanEvent(id: 1, title: 'German class', date: '2026-12-28'),
+          PlanEvent(id: 2, title: 'Call Example', date: '2026-12-29'),
+        ],
+        jobs: const [JobApplication(id: 1, company: 'Example GmbH')],
+      ),
+    );
+    bool linked(String a, String b) =>
+        graph.links.any((link) => link.touches(a) && link.touches(b));
+    expect(linked('goal:1', 'exam:s1'), isTrue);
+    expect(linked('habit:itsm', 'exam:s1'), isTrue);
+    expect(linked('exam:s1', 'plans'), isTrue); // its date is ahead
+    expect(linked('goal:2', 'habit:german'), isTrue);
+    expect(linked('plan:1', 'project:german'), isTrue);
+    expect(linked('plan:2', 'job:1'), isTrue);
+    expect(linked('job:1', 'project:werkstudent'), isTrue);
+    expect(linked('goal:1', 'goal:2'), isFalse);
+    expect(graph.nodes.any((node) => node.id == 'goal:3'), isFalse);
+    final ids = {for (final node in graph.nodes) node.id};
+    expect(
+      graph.links.every((l) => ids.contains(l.from) && ids.contains(l.to)),
+      isTrue,
+    );
+  });
+
+  test('a name is mentioned as a whole word', () {
+    expect(mentions('German class', 'German A2/B2'), isTrue);
+    expect(mentions('Yes, it works', 'ES'), isFalse);
+    expect(mentions('ES past paper', 'ES'), isTrue);
+    expect(mentions('University visit', 'University of X'), isFalse);
+    expect(mentions('Anything', ' '), isFalse);
+  });
+
+  test('widgets fill the first free place on the grid', () {
+    const child = SizedBox();
+    const spots = [
+      Spot.medium(child),
+      Spot.large(child),
+      Spot.large(child, topRight: true),
+      Spot.small(child),
+      Spot.small(child),
+    ];
+    expect(WidgetGrid.placesOf(spots, 6), [
+      (0, 0),
+      (0, 2),
+      (0, 4),
+      (1, 0),
+      (1, 1),
+    ]);
+    expect(WidgetGrid.placesOf(spots, 2), [
+      (0, 0),
+      (1, 0),
+      (3, 0),
+      (5, 0),
+      (5, 1),
+    ]);
   });
 
   test('deleting a what-if takes its branch along', () {

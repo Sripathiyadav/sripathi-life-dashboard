@@ -5,54 +5,89 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/what_if.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/home_widget.dart';
+import '../../shared/widgets/sheet.dart';
 import 'what_if_view_model.dart';
 
-/// A parking place for "what if" thoughts. Tapping + on a question adds one
-/// below it, so a thought can branch out like a tree.
-class WhatIfCard extends ConsumerWidget {
-  const WhatIfCard({super.key});
+/// A parking place for "what if" thoughts: the open questions and a field for
+/// a new one. A tap opens the whole tree.
+class WhatIfWidget extends ConsumerWidget {
+  const WhatIfWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(whatIfViewModelProvider);
     final viewModel = ref.read(whatIfViewModelProvider.notifier);
-    final open = state.openCount;
-
-    return AppCard(
-      label: open == 0 ? '🌳 What if...' : '🌳 What if... · $open open',
+    final open = [
+      for (final question in state.questions)
+        if (!question.settled) question,
+    ];
+    return HomeWidget(
+      title: open.isEmpty ? '🌳 What if...' : '🌳 What if... · ${open.length}',
+      onTap: () => openSheet(
+        context,
+        (_, _) => const SheetContent(title: 'What if...', child: _Tree()),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
+        spacing: 6,
         children: [
-          if (state.questions.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text(
-                'Park the worry here and go back to work. Tap + on a question '
-                'to let it branch.',
-                style: AppText.small,
-              ),
-            ),
-          for (final row in state.rows) ...[
-            _QuestionRow(row: row, viewModel: viewModel),
-            if (state.addingBelow == row.question.id)
-              Padding(
-                padding: EdgeInsets.only(left: _indent(row.depth + 1)),
-                child: QuickAddField(
-                  key: ValueKey(row.question.id),
-                  hint: 'And what if...',
-                  autofocus: true,
-                  onAdd: (text) =>
-                      viewModel.add(text, parentId: row.question.id),
-                ),
-              ),
-          ],
-          const SizedBox(height: 4),
+          Expanded(
+            child: open.isEmpty
+                ? const GlanceText('Park the worry here and go back to work.')
+                : FitRows(
+                    minHeight: 20,
+                    maxHeight: 24,
+                    rows: [
+                      for (final question in open.reversed)
+                        GlanceRow(question.text, dot: AppColors.green),
+                    ],
+                  ),
+          ),
           QuickAddField(hint: 'What if...', onAdd: viewModel.add),
         ],
       ),
+    );
+  }
+}
+
+/// All questions. Tapping + on one adds another below it, so a thought can
+/// branch out like a tree.
+class _Tree extends ConsumerWidget {
+  const _Tree();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(whatIfViewModelProvider);
+    final viewModel = ref.read(whatIfViewModelProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: Text(
+            'Tap + on a question to let it branch.',
+            style: AppText.small,
+          ),
+        ),
+        for (final row in state.rows) ...[
+          _QuestionRow(row: row, viewModel: viewModel),
+          if (state.addingBelow == row.question.id)
+            Padding(
+              padding: EdgeInsets.only(left: _indent(row.depth + 1)),
+              child: QuickAddField(
+                key: ValueKey(row.question.id),
+                hint: 'And what if...',
+                autofocus: true,
+                onAdd: (text) => viewModel.add(text, parentId: row.question.id),
+              ),
+            ),
+        ],
+        const SizedBox(height: 4),
+        QuickAddField(hint: 'What if...', onAdd: viewModel.add),
+      ],
     );
   }
 }

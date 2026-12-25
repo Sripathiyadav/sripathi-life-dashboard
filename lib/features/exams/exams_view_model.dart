@@ -11,12 +11,9 @@ import '../../domain/rules/numbers.dart';
 
 /// Everything the Exams page shows.
 class ExamsState {
-  const ExamsState({required this.data, this.openId});
+  const ExamsState(this.data);
 
   final AppData data;
-
-  /// The exam whose details are open, or null.
-  final String? openId;
 
   String get today => data.today;
   List<Exam> get exams => rules.examsOf(data);
@@ -36,8 +33,6 @@ class ExamsState {
   /// True when exams are open but none of them has a date.
   bool get noDates => !allDone && openExams.every((e) => e.date.isEmpty);
 
-  bool isOpen(Exam exam) => exam.id == openId;
-
   /// Null when the exam is done or has no date.
   int? daysLeft(Exam exam) =>
       exam.done || exam.date.isEmpty ? null : daysBetween(today, exam.date);
@@ -51,16 +46,8 @@ final examsViewModelProvider =
     );
 
 class ExamsViewModel extends PageViewModel<ExamsState> {
-  String? _openId;
-
   @override
-  ExamsState stateFor(AppData data) => ExamsState(data: data, openId: _openId);
-
-  /// Opens the details of an exam, or closes them again.
-  void toggleOpen(Exam exam) {
-    _openId = _openId == exam.id ? null : exam.id;
-    refresh();
-  }
+  ExamsState stateFor(AppData data) => ExamsState(data);
 
   void toggleDone(Exam exam) =>
       _edit(exam, (edits) => edits.copyWith(done: !exam.done));

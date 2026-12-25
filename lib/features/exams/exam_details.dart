@@ -37,7 +37,6 @@ class ExamDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        const Divider(color: AppColors.track),
         OutlinedButton.icon(
           onPressed: () => viewModel.toggleDone(exam),
           icon: Icon(exam.done ? Icons.refresh : Icons.check, size: 16),

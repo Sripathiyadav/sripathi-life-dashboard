@@ -6,10 +6,11 @@ import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/content_plan.dart';
 import '../../domain/catalogue/notion_links.dart';
 import '../../domain/models/content_item.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/sheet.dart';
 import 'content_form.dart';
 import 'content_strategy.dart';
 import 'content_view_model.dart';
@@ -26,44 +27,8 @@ class ContentView extends ConsumerWidget {
     return AppPage(
       title: 'Content Pipeline',
       subtitle: 'IG + YT — tech, photography and life abroad',
+      fillsWidth: true,
       firstColumn: [
-        const NotionLink(
-          url: NotionLinks.content,
-          label: 'Open Content Strategy in Notion',
-        ),
-        EqualRow(
-          children: [
-            NumberCard(
-              value: '${state.postedThisWeek}',
-              caption: 'Posted this week',
-              color: AppColors.greenLight,
-            ),
-            NumberCard(
-              value: '${state.inProgress}',
-              caption: 'In progress',
-              color: AppColors.amberLight,
-            ),
-            NumberCard(
-              value: '${state.ideas}',
-              caption: 'Ideas banked',
-              color: AppColors.accentLight,
-            ),
-          ],
-        ),
-        AppCard(
-          lineColor: const Color(0x557FD6D9),
-          child: Text(
-            '🎯 Weekly target: 2× IG posts + 1× YT Short · Batch film on free '
-            'days\n⚖️ Tech / IT ${state.techCount} · Photography '
-            '${state.photoCount} · ${state.balanceText}',
-            style: AppText.small.copyWith(
-              color: AppColors.textMuted,
-              height: 1.6,
-            ),
-          ),
-        ),
-      ],
-      secondColumn: [
         Wrap(
           spacing: 8,
           children: [
@@ -79,214 +44,208 @@ class ContentView extends ConsumerWidget {
               ),
           ],
         ),
-        ...switch (state.tab) {
-          ContentTab.pipeline => _pipeline(state, viewModel),
-          ContentTab.ideas => _ideas(viewModel),
-          ContentTab.strategy => const [ContentStrategy()],
+        switch (state.tab) {
+          ContentTab.pipeline => WidgetGrid(
+            _pipeline(context, state, viewModel),
+          ),
+          ContentTab.ideas => WidgetGrid(_ideas(context, viewModel)),
+          ContentTab.strategy => const ContentStrategy(),
         },
+        const NotionLink(
+          url: NotionLinks.content,
+          label: 'Open Content Strategy in Notion',
+        ),
       ],
     );
   }
 
-  List<Widget> _pipeline(ContentState state, ContentViewModel viewModel) => [
-    FilledButton(
-      onPressed: viewModel.toggleForm,
-      child: const Text('+ Add content piece'),
-    ),
-    if (state.formOpen)
-      ContentForm(onAdd: viewModel.addItem, onCancel: viewModel.toggleForm),
-    if (state.items.isEmpty)
-      const EmptyState(
-        emoji: '🎬',
-        title: 'No content yet',
-        subtitle: 'Add your first piece above',
-      ),
-    for (final status in ContentStatus.values)
-      if (state.withStatus(status) case final items when items.isNotEmpty)
-        Column(
+  List<Spot> _pipeline(
+    BuildContext context,
+    ContentState state,
+    ContentViewModel viewModel,
+  ) => [
+    Spot.medium(
+      HomeWidget(
+        title: '🎬 New piece',
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
           children: [
-            Text('${status.label} (${items.length})', style: AppText.small),
-            for (final item in items)
-              _ItemCard(
-                key: ValueKey(item.id),
-                item: item,
-                isOpen: state.isOpen(item),
-                onOpen: () => viewModel.toggleOpen(item),
-                onScript: (text) => viewModel.setScript(item, text),
-                onStatus: (status) => viewModel.setStatus(item, status),
-                onDelete: () => viewModel.delete(item),
+            const Expanded(
+              child: GlanceText(
+                'Every week 2 IG posts and 1 YT Short. Batch film on free '
+                'days.',
               ),
+            ),
+            FilledButton(
+              onPressed: () => _openForm(context, viewModel),
+              child: const Text('+ Add content piece'),
+            ),
           ],
         ),
-  ];
-
-  List<Widget> _ideas(ContentViewModel viewModel) => [
-    const Text(
-      'Tap an idea to add it to the pipeline. The carousels come with '
-      'finished slides.',
-      style: AppText.small,
+      ),
     ),
-    for (final idea in contentIdeas)
-      _IdeaCard(idea: idea, onAdd: () => viewModel.addIdea(idea)),
-  ];
-}
-
-/// The name of a pillar in its colour.
-class PillarPill extends StatelessWidget {
-  const PillarPill(this.id, {super.key});
-
-  final String id;
-
-  @override
-  Widget build(BuildContext context) {
-    final pillar = contentPillars.where((p) => p.id == id).firstOrNull;
-    return Pill(
-      id,
-      color: pillar == null ? AppColors.textMuted : Color(pillar.color),
-    );
-  }
-}
-
-class _IdeaCard extends StatelessWidget {
-  const _IdeaCard({required this.idea, required this.onAdd});
-
-  final ContentIdea idea;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    child: Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 6,
-            children: [
-              Text(idea.title, style: AppText.body),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  PillarPill(idea.pillar),
-                  Text(
-                    idea.slides.isEmpty
-                        ? idea.format
-                        : '${idea.format} · ${idea.slides.length} slides ready',
-                    style: AppText.small,
-                  ),
-                ],
-              ),
+    Spot.small(
+      NumberWidget(
+        title: '✅ Posted',
+        value: '${state.postedThisWeek}',
+        caption: 'this week',
+        color: AppColors.greenLight,
+      ),
+    ),
+    Spot.small(
+      NumberWidget(
+        title: '💡 Ideas',
+        value: '${state.ideas}',
+        caption: '${state.inProgress} in progress',
+        color: AppColors.accentLight,
+      ),
+    ),
+    Spot.medium(
+      HomeWidget(
+        title: '⚖️ Balance',
+        child: FitRows(
+          rows: [
+            GlanceRow('Tech / IT', end: '${state.techCount}'),
+            GlanceRow('Photography', end: '${state.photoCount}'),
+            GlanceRow(state.balanceText),
+          ],
+        ),
+      ),
+    ),
+    for (final status in ContentStatus.values)
+      for (final item in state.withStatus(status))
+        Spot.medium(
+          ItemWidget(
+            key: ValueKey(item.id),
+            onTap: () => _open(context, item),
+            faded: item.status == ContentStatus.posted,
+            leading: Text(
+              item.status.label.split(' ').first,
+              style: const TextStyle(fontSize: 24),
+            ),
+            title: item.title,
+            lines: [
+              (item.status.label.split(' ').last, _pillarColor(item.pillar)),
+              ('${item.pillar} · ${item.format} · ${item.platform}', null),
             ],
           ),
         ),
-        TextButton(onPressed: onAdd, child: const Text('+ Add')),
-      ],
-    ),
-  );
-}
-
-class _ItemCard extends StatelessWidget {
-  const _ItemCard({
-    super.key,
-    required this.item,
-    required this.isOpen,
-    required this.onOpen,
-    required this.onScript,
-    required this.onStatus,
-    required this.onDelete,
-  });
-
-  final ContentItem item;
-
-  /// True while the text is shown.
-  final bool isOpen;
-  final VoidCallback onOpen;
-  final ValueChanged<String> onScript;
-  final ValueChanged<ContentStatus> onStatus;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [_top(), if (isOpen) ..._script()],
-    ),
-  );
-
-  List<Widget> _script() => [
-    AppTextField(
-      name: 'Text of ${item.title}',
-      initialValue: item.script,
-      hint: 'Slides, script or caption...',
-      maxLines: 12,
-      onChanged: onScript,
-    ),
-    Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton(
-        onPressed: () => Clipboard.setData(ClipboardData(text: item.script)),
-        child: const Text('Copy text'),
-      ),
-    ),
   ];
 
-  Widget _top() => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  /// A carousel idea comes with finished slides.
+  List<Spot> _ideas(BuildContext context, ContentViewModel viewModel) => [
+    for (final idea in contentIdeas)
+      Spot.medium(
+        ItemWidget(
+          leading: const Text('💡', style: TextStyle(fontSize: 24)),
+          title: idea.title,
+          lines: [
+            (idea.pillar, _pillarColor(idea.pillar)),
+            (
+              idea.slides.isEmpty
+                  ? idea.format
+                  : '${idea.format} · ${idea.slides.length} slides ready',
+              null,
+            ),
+          ],
+          trailing: TextButton(
+            onPressed: () => viewModel.addIdea(idea),
+            child: const Text('+ Add'),
+          ),
+        ),
+      ),
+  ];
+
+  void _openForm(BuildContext context, ContentViewModel viewModel) => openSheet(
+    context,
+    (context, _) => SheetContent(
+      title: 'New piece',
+      child: ContentForm(
+        onAdd: viewModel.addItem,
+        onClose: () => Navigator.pop(context),
+      ),
+    ),
+  );
+
+  void _open(BuildContext context, ContentItem opened) =>
+      openSheet(context, (_, ref) {
+        final item = ref
+            .watch(contentViewModelProvider)
+            .items
+            .where((item) => item.id == opened.id)
+            .firstOrNull;
+        return item == null
+            ? null
+            : SheetContent(
+                title: item.title,
+                child: _ItemDetails(
+                  item: item,
+                  viewModel: ref.read(contentViewModelProvider.notifier),
+                ),
+              );
+      });
+}
+
+Color? _pillarColor(String id) {
+  final pillar = contentPillars.where((p) => p.id == id).firstOrNull;
+  return pillar == null ? null : Color(pillar.color);
+}
+
+/// The text of a piece, and how far it is.
+class _ItemDetails extends StatelessWidget {
+  const _ItemDetails({required this.item, required this.viewModel});
+
+  final ContentItem item;
+  final ContentViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 6,
+      Labelled(
+        label: 'Status',
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Text(item.title, style: AppText.strong),
-            Wrap(
-              spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                PillarPill(item.pillar),
-                Text(item.format, style: AppText.small),
-                Text(item.platform, style: AppText.small),
-              ],
-            ),
-            TextButton(
-              onPressed: onOpen,
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              child: Text(
-                isOpen
-                    ? 'Close text'
-                    : item.script.isEmpty
-                    ? 'Write text'
-                    : 'Open text',
+            for (final status in ContentStatus.values)
+              ChoicePill(
+                text: status.label,
+                selected: status == item.status,
+                onTap: () => viewModel.setStatus(item, status),
               ),
-            ),
           ],
         ),
       ),
-      SizedBox(
-        width: 132,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            AppDropdown(
-              name: 'Status of ${item.title}',
-              value: item.status,
-              options: {
-                for (final status in ContentStatus.values) status: status.label,
-              },
-              onChanged: onStatus,
-            ),
-            TextButton(
-              onPressed: onDelete,
-              style: TextButton.styleFrom(foregroundColor: AppColors.textFaint),
-              child: const Text('delete'),
-            ),
-          ],
+      Labelled(
+        label: 'Text',
+        child: AppTextField(
+          name: 'Text of ${item.title}',
+          initialValue: item.script,
+          hint: 'Slides, script or caption...',
+          maxLines: 12,
+          onChanged: (text) => viewModel.setScript(item, text),
         ),
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          TextButton(
+            onPressed: () =>
+                Clipboard.setData(ClipboardData(text: item.script)),
+            child: const Text('Copy text'),
+          ),
+          TextButton(
+            onPressed: () async {
+              if (await confirmDelete(context, 'Delete "${item.title}"?')) {
+                viewModel.delete(item);
+              }
+            },
+            style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
+            child: const Text('Delete'),
+          ),
+        ],
       ),
     ],
   );

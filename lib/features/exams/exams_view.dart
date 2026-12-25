@@ -6,11 +6,11 @@ import '../../domain/catalogue/notion_links.dart';
 import '../../domain/models/exam.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/xp_rules.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
+import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
-import '../../shared/widgets/open_close_header.dart';
 import '../../shared/widgets/progress_widgets.dart';
+import '../../shared/widgets/sheet.dart';
 import 'exam_details.dart';
 import 'exams_view_model.dart';
 
@@ -21,81 +21,91 @@ class ExamsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(examsViewModelProvider);
-    final viewModel = ref.read(examsViewModelProvider.notifier);
     final daysToNext = state.daysToNext;
+    final next = state.next;
 
     return AppPage(
       title: 'Exam War Room',
       subtitle:
           '${state.exams.map((e) => e.name).join(' · ')}'
           ' — Winter exams 2027',
+      fillsWidth: true,
       firstColumn: [
-        EqualRow(
-          children: [
-            NumberCard(
+        WidgetGrid([
+          Spot.small(
+            NumberWidget(
+              title: next == null ? 'Next exam' : 'Next: ${next.name}',
               value: daysToNext?.toString() ?? (state.allDone ? '–' : '?'),
-              caption: state.next == null
-                  ? 'days to next'
-                  : 'days to ${state.next!.name}',
+              caption: state.noDates ? '⚠️ set dates' : 'days left',
+              captionColor: state.noDates ? AppColors.redLight : null,
               color: _urgencyColor(daysToNext),
-              warning: state.noDates ? '⚠️ set dates' : null,
+              onTap: next == null ? null : () => _open(context, next),
             ),
-            NumberCard(
+          ),
+          Spot.small(
+            NumberWidget(
+              title: 'Studied',
               value: '${state.hoursStudied}h',
-              caption: 'logged',
+              caption:
+                  'of ${state.hoursTarget}h, '
+                  '${percentOf(state.hoursStudied, state.hoursTarget)}%\n'
+                  '${state.hoursLeft}h to go',
               color: AppColors.greenLight,
             ),
-            NumberCard(
-              value: '${state.hoursLeft}h',
-              caption: 'remaining',
-              color: AppColors.textMuted,
-            ),
-          ],
-        ),
-        AppCard(
-          child: Column(
-            spacing: 4,
-            children: [
-              SpacedText(
-                'Overall progress',
-                '${state.hoursStudied}h / ${state.hoursTarget}h',
-              ),
-              ProgressBar(
-                percent: percentOf(state.hoursStudied, state.hoursTarget),
-                color: AppColors.amber,
-              ),
-            ],
           ),
-        ),
-        if (state.noDates) const _NoDatesCard(),
-        for (final exam in state.exams)
-          _ExamCard(
-            exam: exam,
-            daysLeft: state.daysLeft(exam),
-            hoursPerDay: state.hoursPerDay(exam),
-            isOpen: state.isOpen(exam),
-            onToggle: () => viewModel.toggleOpen(exam),
-            details: ExamDetails(
-              exam: exam,
-              today: state.today,
-              hoursPerDay: state.hoursPerDay(exam),
-              viewModel: viewModel,
+          for (final exam in state.exams)
+            Spot.medium(
+              _ExamWidget(
+                exam: exam,
+                daysLeft: state.daysLeft(exam),
+                hoursPerDay: state.hoursPerDay(exam),
+                onTap: () => _open(context, exam),
+              ),
+            ),
+          if (state.noDates)
+            Spot.medium(
+              HomeWidget(
+                title: '⚠️ No exam dates set',
+                titleColor: AppColors.redLight,
+                tint: AppColors.red.withValues(alpha: 0.16),
+                child: const GlanceText(
+                  'Check your university portal TODAY. Tap each subject to add '
+                  "the date. The daily hours calculator won't work without it.",
+                ),
+              ),
+            ),
+          const Spot.large(_RecallRulesWidget()),
+          const Spot.medium(
+            HomeWidget(
+              title: '✨ Stars',
+              child: GlanceText(
+                'Saturn rewards the early starter. One past paper this week '
+                'beats a full weekend of re-reading later.',
+              ),
             ),
           ),
-      ],
-      secondColumn: [
-        const _RecallRulesCard(),
+        ]),
         const NotionLink(
           url: NotionLinks.exams,
           label: 'Open Exam War Room in Notion',
         ),
-        const AstroNote(
-          'Saturn rewards the early starter. One past paper this week beats a '
-          'full weekend of re-reading later.',
-        ),
       ],
     );
   }
+
+  void _open(BuildContext context, Exam opened) => openSheet(context, (_, ref) {
+    final state = ref.watch(examsViewModelProvider);
+    final exam = state.exams.firstWhere((exam) => exam.id == opened.id);
+    return SheetContent(
+      title: exam.name,
+      child: ExamDetails(
+        exam: exam,
+        today: state.today,
+        hoursPerDay: state.hoursPerDay(exam),
+        viewModel: ref.read(examsViewModelProvider.notifier),
+      ),
+    );
+  });
 
   static Color _urgencyColor(int? days) {
     if (days == null) return AppColors.textFaint;
@@ -105,150 +115,73 @@ class ExamsView extends ConsumerWidget {
   }
 }
 
-class _NoDatesCard extends StatelessWidget {
-  const _NoDatesCard();
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    lineColor: AppColors.red.withValues(alpha: 0.5),
-    tint: AppColors.redBackground,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
-      children: [
-        Text(
-          '⚠️ No exam dates set',
-          style: AppText.strong.copyWith(color: AppColors.redLight),
-        ),
-        Text(
-          'Check your university portal TODAY. Tap each subject below to '
-          "add the date. The daily hours calculator won't work without it.",
-          style: AppText.small.copyWith(color: AppColors.textMuted),
-        ),
-      ],
-    ),
-  );
-}
-
-class _ExamCard extends StatelessWidget {
-  const _ExamCard({
+class _ExamWidget extends StatelessWidget {
+  const _ExamWidget({
     required this.exam,
     required this.daysLeft,
     required this.hoursPerDay,
-    required this.isOpen,
-    required this.onToggle,
-    required this.details,
+    required this.onTap,
   });
 
   final Exam exam;
   final int? daysLeft;
   final double? hoursPerDay;
-  final bool isOpen;
-  final VoidCallback onToggle;
-  final Widget details;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final percent = percentOf(exam.studyHours, exam.targetHours);
     final daysLeft = this.daysLeft;
     final hoursPerDay = this.hoursPerDay;
-    return AppCard(
+    return ItemWidget(
+      onTap: onTap,
       faded: exam.done,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          OpenCloseHeader(
-            isOpen: isOpen,
-            onTap: onToggle,
-            leading: ProgressRing(
-              percent: exam.done ? 100 : percent,
-              done: exam.done,
-              color: exam.done || percent >= 80
-                  ? AppColors.green
-                  : percent >= 40
-                  ? AppColors.amber
-                  : AppColors.red,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
-              children: [
-                Text(exam.name, style: AppText.strong),
-                Text.rich(
-                  TextSpan(
-                    text: '${exam.studyHours}h / ${exam.targetHours}h',
-                    children: [
-                      if (daysLeft != null)
-                        TextSpan(
-                          text: '  · ${deadlineLabel(daysLeft)}',
-                          style: TextStyle(
-                            color: daysLeft <= 7
-                                ? AppColors.redLight
-                                : AppColors.amberLight,
-                          ),
-                        ),
-                    ],
-                  ),
-                  style: AppText.small,
-                ),
-                if (hoursPerDay != null)
-                  Text(
-                    '${hoursPerDay.toStringAsFixed(1)}h/day needed',
-                    style: AppText.small.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: hoursPerDayColor(hoursPerDay),
-                    ),
-                  ),
-                if (exam.done)
-                  Text(
-                    'Exam done',
-                    style: AppText.small.copyWith(color: AppColors.greenLight),
-                  )
-                else if (exam.date.isEmpty)
-                  Text(
-                    '⚠️ No exam date',
-                    style: AppText.small.copyWith(color: AppColors.redLight),
-                  ),
-              ],
-            ),
-          ),
-          if (isOpen) details,
-        ],
+      leading: ProgressRing(
+        percent: exam.done ? 100 : percent,
+        done: exam.done,
+        color: exam.done || percent >= 80
+            ? AppColors.green
+            : percent >= 40
+            ? AppColors.amber
+            : AppColors.red,
       ),
+      title: exam.name,
+      lines: [
+        ('${exam.studyHours}h / ${exam.targetHours}h', null),
+        if (exam.done)
+          ('Exam done', AppColors.greenLight)
+        else if (daysLeft == null)
+          ('⚠️ No exam date', AppColors.redLight)
+        else
+          (
+            '${fullDate(exam.date)} · ${deadlineLabel(daysLeft)}',
+            daysLeft <= 7 ? AppColors.redLight : AppColors.amberLight,
+          ),
+        if (hoursPerDay != null)
+          (
+            '${hoursPerDay.toStringAsFixed(1)}h/day needed',
+            hoursPerDayColor(hoursPerDay),
+          ),
+      ],
     );
   }
 }
 
-class _RecallRulesCard extends StatelessWidget {
-  const _RecallRulesCard();
+class _RecallRulesWidget extends StatelessWidget {
+  const _RecallRulesWidget();
 
-  static const _dont = [
-    'Highlighting = passive. Zero retention.',
-    'Re-reading notes = false familiarity.',
-  ];
-  static const _do = [
-    'Write concepts from memory first, then check.',
-    'Feynman technique — teach it out loud.',
-    'Past papers > notes. Always.',
-    'Hardest subject first when brain is fresh.',
+  static const _rules = [
+    '❌ Highlighting = passive. Zero retention.',
+    '❌ Re-reading notes = false familiarity.',
+    '✅ Write concepts from memory first, then check.',
+    '✅ Feynman technique — teach it out loud.',
+    '✅ Past papers > notes. Always.',
+    '✅ Hardest subject first when brain is fresh.',
   ];
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    label: 'Active recall rules',
-    barColor: AppColors.red,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
-      children: [
-        for (final rule in _dont) Text('❌ $rule', style: AppText.small),
-        for (final rule in _do)
-          Text(
-            '✅ $rule',
-            style: AppText.small.copyWith(color: AppColors.greenLight),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => HomeWidget(
+    title: 'Active recall rules',
+    child: GlanceText(_rules.join('\n\n')),
   );
 }

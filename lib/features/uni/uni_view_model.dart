@@ -8,16 +8,12 @@ import '../../domain/rules/dates.dart';
 
 /// Everything the Uni page shows.
 class UniState {
-  const UniState({required this.data, this.openId});
+  const UniState(this.data);
 
   final AppData data;
 
-  /// The application whose details are open, or null.
-  final int? openId;
-
   String get today => data.today;
   List<UniApplication> get unis => data.unis;
-  bool isOpen(UniApplication uni) => uni.id == openId;
 
   /// Null without a deadline, and once the uni has decided.
   int? daysLeft(UniApplication uni) =>
@@ -30,23 +26,15 @@ final uniViewModelProvider =
     NotifierProvider.autoDispose<UniViewModel, UniState>(UniViewModel.new);
 
 class UniViewModel extends PageViewModel<UniState> {
-  int? _openId;
-
   @override
-  UniState stateFor(AppData data) => UniState(data: data, openId: _openId);
+  UniState stateFor(AppData data) => UniState(data);
 
-  /// Opens the details of an application, or closes them again.
-  void toggleOpen(UniApplication uni) {
-    _openId = _openId == uni.id ? null : uni.id;
-    refresh();
-  }
-
-  /// Adds a university and opens its details.
-  void add(String university) {
-    if (university.trim().isEmpty) return;
+  /// Adds a university and returns its id, or null without a name.
+  int? add(String university) {
+    if (university.trim().isEmpty) return null;
     final uni = UniApplication(id: newId(ref), university: university.trim());
-    _openId = uni.id;
     _update((unis) => [...unis, uni]);
+    return uni.id;
   }
 
   void edit(

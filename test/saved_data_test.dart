@@ -95,7 +95,17 @@ AppData withNewSections(AppData data) => data.copyWith(
         date: '2026-12-01',
         category: 'food',
         amount: 3.2,
+        place: 'Example shop',
         note: 'Bread',
+      ),
+    ],
+    shares: [
+      MoneyShare(
+        id: 1,
+        entryId: 1,
+        person: 'Example Person',
+        amount: 1.6,
+        paidBack: 0.5,
       ),
     ],
   ),

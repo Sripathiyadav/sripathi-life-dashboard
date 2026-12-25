@@ -48,7 +48,7 @@ class HabitTile extends StatelessWidget {
                 child: Row(
                   spacing: 12,
                   children: [
-                    _TickBox(done: done, color: accent),
+                    TickBox(done: done, color: accent),
                     Text(habit.icon, style: const TextStyle(fontSize: 16)),
                     Expanded(
                       child: Column(
@@ -85,8 +85,8 @@ class HabitTile extends StatelessWidget {
   }
 }
 
-class _TickBox extends StatelessWidget {
-  const _TickBox({required this.done, required this.color});
+class TickBox extends StatelessWidget {
+  const TickBox({super.key, required this.done, required this.color});
 
   final bool done;
   final Color color;

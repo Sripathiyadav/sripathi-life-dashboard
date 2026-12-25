@@ -7,17 +7,13 @@ import '../../domain/rules/project_rules.dart' as rules;
 
 /// Everything the Projects page shows.
 class ProjectsState {
-  const ProjectsState({required this.data, this.openId});
+  const ProjectsState(this.data);
 
   final AppData data;
-
-  /// The project whose details are open, or null.
-  final String? openId;
 
   String get today => data.today;
   List<Project> get projects => rules.projectsOf(data);
   List<Project> get earlier => rules.earlierProjectsOf(data);
-  bool isOpen(Project project) => project.info.id == openId;
   bool isStale(Project project) => rules.isStale(project, today);
   int? daysLeft(Project project) => rules.daysToDeadline(project, today);
   bool isUrgent(Project project) {
@@ -32,17 +28,8 @@ final projectsViewModelProvider =
     );
 
 class ProjectsViewModel extends PageViewModel<ProjectsState> {
-  String? _openId;
-
   @override
-  ProjectsState stateFor(AppData data) =>
-      ProjectsState(data: data, openId: _openId);
-
-  /// Opens the details of a project, or closes them again.
-  void toggleOpen(Project project) {
-    _openId = _openId == project.info.id ? null : project.info.id;
-    refresh();
-  }
+  ProjectsState stateFor(AppData data) => ProjectsState(data);
 
   /// An empty name brings the listed one back.
   void setName(Project project, String name) =>

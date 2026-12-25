@@ -4,11 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/uni_application.dart';
 import '../../domain/rules/dates.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
-import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/info_widgets.dart';
-import '../../shared/widgets/open_close_header.dart';
+import '../../shared/widgets/home_widget.dart';
+import '../../shared/widgets/sheet.dart';
 import 'uni_details.dart';
 import 'uni_view_model.dart';
 
@@ -20,95 +18,84 @@ class UniView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(uniViewModelProvider);
     final viewModel = ref.read(uniViewModelProvider.notifier);
-    final half = (state.unis.length / 2).ceil();
-    Widget card(UniApplication uni) => _UniCard(
-      key: ValueKey(uni.id),
-      uni: uni,
-      daysLeft: state.daysLeft(uni),
-      isOpen: state.isOpen(uni),
-      onToggle: () => viewModel.toggleOpen(uni),
-      details: UniDetails(uni: uni, today: state.today, viewModel: viewModel),
-    );
 
     return AppPage(
       title: 'Uni',
       subtitle: 'Applications · deadlines · uni-assist',
+      fillsWidth: true,
       firstColumn: [
-        QuickAddField(hint: 'Add a university...', onAdd: viewModel.add),
-        if (state.unis.isEmpty)
-          const EmptyState(
-            emoji: '🎓',
-            title: 'No universities yet',
-            subtitle: 'What you add stays in this browser',
+        WidgetGrid([
+          Spot.medium(
+            AddWidget(
+              title: '🎓 New university',
+              text: 'What you add stays in this browser.',
+              hint: 'Add a university...',
+              onAdd: (name) {
+                final id = viewModel.add(name);
+                if (id != null) _open(context, id);
+              },
+            ),
           ),
-        for (final uni in state.unis.take(half)) card(uni),
+          for (final uni in state.unis)
+            Spot.medium(
+              _UniWidget(
+                key: ValueKey(uni.id),
+                uni: uni,
+                daysLeft: state.daysLeft(uni),
+                onTap: () => _open(context, uni.id),
+              ),
+            ),
+        ]),
       ],
-      secondColumn: [for (final uni in state.unis.skip(half)) card(uni)],
     );
   }
+
+  void _open(BuildContext context, int id) => openSheet(context, (_, ref) {
+    final state = ref.watch(uniViewModelProvider);
+    final uni = state.unis.where((uni) => uni.id == id).firstOrNull;
+    return uni == null
+        ? null
+        : SheetContent(
+            title: uni.university,
+            child: UniDetails(
+              uni: uni,
+              today: state.today,
+              viewModel: ref.read(uniViewModelProvider.notifier),
+            ),
+          );
+  });
 }
 
-class _UniCard extends StatelessWidget {
-  const _UniCard({
+class _UniWidget extends StatelessWidget {
+  const _UniWidget({
     super.key,
     required this.uni,
     required this.daysLeft,
-    required this.isOpen,
-    required this.onToggle,
-    required this.details,
+    required this.onTap,
   });
 
   final UniApplication uni;
   final int? daysLeft;
-  final bool isOpen;
-  final VoidCallback onToggle;
-  final Widget details;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final daysLeft = this.daysLeft;
-    return AppCard(
-      barColor: Color(uni.status.color),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          OpenCloseHeader(
-            isOpen: isOpen,
-            onTap: onToggle,
-            leading: const Text('🎓', style: TextStyle(fontSize: 22)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 6,
-              children: [
-                Text(uni.university, style: AppText.strong),
-                if (uni.program.isNotEmpty)
-                  Text(uni.program, style: AppText.small),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    Pill(uni.status.label, color: Color(uni.status.color)),
-                    Pill(
-                      'uni-assist: ${uni.uniAssist.label}',
-                      color: Color(uni.uniAssist.color),
-                    ),
-                    if (daysLeft != null)
-                      Text(
-                        '${fullDate(uni.deadline)} · '
-                        '${deadlineLabel(daysLeft)}',
-                        style: AppText.small.copyWith(
-                          color: daysLeft <= 14 ? AppColors.redLight : null,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (isOpen) details,
-        ],
-      ),
+    return ItemWidget(
+      onTap: onTap,
+      leading: const Text('🎓', style: TextStyle(fontSize: 26)),
+      title: uni.university,
+      lines: [
+        (uni.status.label, Color(uni.status.color)),
+        ('uni-assist: ${uni.uniAssist.label}', Color(uni.uniAssist.color)),
+        if (daysLeft != null)
+          (
+            '${fullDate(uni.deadline)} · ${deadlineLabel(daysLeft)}',
+            daysLeft <= 14 ? AppColors.redLight : null,
+          )
+        else if (uni.program.isNotEmpty)
+          (uni.program, null),
+      ],
     );
   }
 }

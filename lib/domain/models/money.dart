@@ -5,6 +5,7 @@ class Money {
     this.loan = const Loan(),
     this.rent = 0,
     this.entries = const [],
+    this.shares = const [],
   });
 
   final Loan loan;
@@ -13,10 +14,19 @@ class Money {
   final num rent;
   final List<MoneyEntry> entries;
 
-  Money copyWith({Loan? loan, num? rent, List<MoneyEntry>? entries}) => Money(
+  /// What others owe you for entries you paid for the group.
+  final List<MoneyShare> shares;
+
+  Money copyWith({
+    Loan? loan,
+    num? rent,
+    List<MoneyEntry>? entries,
+    List<MoneyShare>? shares,
+  }) => Money(
     loan: loan ?? this.loan,
     rent: rent ?? this.rent,
     entries: entries ?? this.entries,
+    shares: shares ?? this.shares,
   );
 }
 
@@ -46,6 +56,7 @@ class MoneyEntry {
     required this.date,
     required this.category,
     required this.amount,
+    this.place = '',
     this.note = '',
   });
 
@@ -56,8 +67,47 @@ class MoneyEntry {
 
   /// Id of a [MoneyCategory].
   final String category;
+
+  /// All that was paid, also when it was for a group.
   final num amount;
+
+  /// The shop, restaurant or person the money went to or came from.
+  final String place;
   final String note;
+}
+
+/// The part of one person in an entry that you paid for a group.
+class MoneyShare {
+  const MoneyShare({
+    required this.id,
+    required this.entryId,
+    required this.person,
+    required this.amount,
+    this.paidBack = 0,
+  });
+
+  final int id;
+
+  /// The [MoneyEntry] it belongs to.
+  final int entryId;
+  final String person;
+  final num amount;
+
+  /// What you already got back.
+  final num paidBack;
+
+  /// In whole cents, or 0.30 - 0.10 would leave a tiny rest.
+  num get left =>
+      amount > paidBack ? ((amount - paidBack) * 100).round() / 100 : 0;
+  bool get isSettled => left == 0;
+
+  MoneyShare copyWith({num? amount, num? paidBack}) => MoneyShare(
+    id: id,
+    entryId: entryId,
+    person: person,
+    amount: amount ?? this.amount,
+    paidBack: paidBack ?? this.paidBack,
+  );
 }
 
 class MoneyCategory {

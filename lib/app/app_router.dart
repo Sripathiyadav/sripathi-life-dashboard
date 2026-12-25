@@ -30,8 +30,8 @@ const mainDestinations = [
   AppDestination('/', Icons.bolt_outlined, 'Today', TodayView()),
   AppDestination(
     '/calendar',
-    Icons.calendar_today_outlined,
-    'Week',
+    Icons.calendar_month_outlined,
+    'Calendar',
     CalendarView(),
   ),
   AppDestination('/goals', Icons.flag_outlined, 'Goals', GoalsView()),

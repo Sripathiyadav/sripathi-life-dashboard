@@ -34,7 +34,7 @@ abstract final class AppText {
 
 /// How round the corners are.
 abstract final class AppRadius {
-  static const card = 22.0;
+  static const card = 26.0;
   static const box = 14.0;
 }
 

@@ -27,7 +27,6 @@ class ProjectDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        const Divider(color: AppColors.track),
         Labelled(
           label: 'Name',
           child: AppTextField(

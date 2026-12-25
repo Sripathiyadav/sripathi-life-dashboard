@@ -11,21 +11,10 @@ enum ContentTab { pipeline, ideas, strategy }
 
 /// Everything the Content page shows.
 class ContentState {
-  const ContentState({
-    required this.data,
-    this.tab = ContentTab.pipeline,
-    this.formOpen = false,
-    this.openId,
-  });
+  const ContentState({required this.data, this.tab = ContentTab.pipeline});
 
   final AppData data;
   final ContentTab tab;
-  final bool formOpen;
-
-  /// The piece whose text is open, or null.
-  final int? openId;
-
-  bool isOpen(ContentItem item) => item.id == openId;
 
   int get techCount => _countIn(techSide);
   int get photoCount => _countIn(photoSide);
@@ -65,26 +54,12 @@ final contentViewModelProvider =
 
 class ContentViewModel extends PageViewModel<ContentState> {
   var _tab = ContentTab.pipeline;
-  var _formOpen = false;
-  int? _openId;
 
   @override
-  ContentState stateFor(AppData data) =>
-      ContentState(data: data, tab: _tab, formOpen: _formOpen, openId: _openId);
-
-  /// Opens the text of a piece, or closes it again.
-  void toggleOpen(ContentItem item) {
-    _openId = _openId == item.id ? null : item.id;
-    refresh();
-  }
+  ContentState stateFor(AppData data) => ContentState(data: data, tab: _tab);
 
   void showTab(ContentTab tab) {
     _tab = tab;
-    refresh();
-  }
-
-  void toggleForm() {
-    _formOpen = !_formOpen;
     refresh();
   }
 
@@ -113,8 +88,6 @@ class ContentViewModel extends PageViewModel<ContentState> {
         ...items,
       ],
     );
-    _formOpen = false;
-    refresh();
   }
 
   /// Adds a ready-made idea and shows it in the pipeline. A carousel with

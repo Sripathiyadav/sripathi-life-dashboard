@@ -50,6 +50,7 @@ abstract final class AppDataCodec {
     'loan': _loan(data.money.loan),
     'rent': data.money.rent,
     'moneyEntries': [for (final e in data.money.entries) _entry(e)],
+    'moneyShares': [for (final s in data.money.shares) _share(s)],
     'jobs': [for (final job in data.jobs) _job(job)],
     'unis': [for (final uni in data.unis) _uni(uni)],
     'reminder': _reminder(data.reminder),
@@ -139,6 +140,11 @@ abstract final class AppDataCodec {
           'moneyEntries',
           (v) => [for (final entry in _maps(v)) _readEntry(entry)],
           fallback.money.entries,
+        ),
+        shares: section(
+          'moneyShares',
+          (v) => [for (final share in _maps(v)) _readShare(share)],
+          fallback.money.shares,
         ),
       ),
       jobs: section(
@@ -361,6 +367,7 @@ abstract final class AppDataCodec {
     'date': entry.date,
     'category': entry.category,
     'amount': entry.amount,
+    if (entry.place.isNotEmpty) 'place': entry.place,
     if (entry.note.isNotEmpty) 'note': entry.note,
   };
 
@@ -369,7 +376,24 @@ abstract final class AppDataCodec {
     date: _filledDayOrNull(json['date'])!,
     category: _text(json['category']),
     amount: _positive(json['amount']),
+    place: _text(json['place']),
     note: _text(json['note']),
+  );
+
+  static Json _share(MoneyShare share) => {
+    'id': share.id,
+    'entryId': share.entryId,
+    'person': share.person,
+    'amount': share.amount,
+    'paidBack': share.paidBack,
+  };
+
+  static MoneyShare _readShare(Json json) => MoneyShare(
+    id: _int(json['id']),
+    entryId: _int(json['entryId']),
+    person: _text(json['person']),
+    amount: _positive(json['amount']),
+    paidBack: _positive(json['paidBack']),
   );
 
   static Json _job(JobApplication job) => {

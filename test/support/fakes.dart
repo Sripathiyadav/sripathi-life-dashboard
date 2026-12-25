@@ -100,6 +100,9 @@ Future<void> pumpApp(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  // The globe would keep turning, and the test would wait for it.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   await tester.pumpWidget(
@@ -121,5 +124,11 @@ Future<void> openPage(WidgetTester tester, String label) async {
   } else {
     await tester.tap(tab.last);
   }
+  await tester.pumpAndSettle();
+}
+
+/// Closes what a tap on a widget opened.
+Future<void> closeSheet(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Close'));
   await tester.pumpAndSettle();
 }
