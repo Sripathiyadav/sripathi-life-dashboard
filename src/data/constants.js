@@ -42,7 +42,6 @@ export const PROJECTS = [
   { id:"exams",       label:"Masters Exams (Feb 2027)",  icon:"🎓", color:"#BA7517", deadline:"2027-02-16", pct:5,  weeklyTarget:"6 study hours + 1 past paper",       astro:"Must start NOW. Saturn rewards early prep, not last-minute panic." },
   { id:"content",     label:"Content Creation (IG + YT)", icon:"📱", color:"#1D9E75", deadline:"",           pct:0,  weeklyTarget:"2 IG posts + 1 YT Short",             astro:"Mercury rewards visible communication. Small and regular beats perfect." },
   { id:"german",      label:"German Language (A2 → B1)",  icon:"🇩🇪", color:"#639922", deadline:"2027-01-31", pct:10, weeklyTarget:"20 min/day every single day",        astro:"Venus in Gemini = natural language talent. B1 = 3x job opportunities." },
-  { id:"fabric",      label:"Cloud Fabric Certificate",   icon:"☁️", color:"#378ADD", deadline:"2026-12-31", pct:0,  weeklyTarget:"Set a target date, then 1 module a week", astro:"Focus is finite. Exams come first, then this." },
 ];
 
 export const EXAM_SUBJECTS = [
@@ -56,14 +55,12 @@ export const GOAL_IDEAS = [
   { title:"Reach German B1",                target:1,   unit:"certificate" },
   { title:"Study German on 300 days",       target:300, unit:"days" },
   { title:"Land a Werkstudent job",         target:1,   unit:"job" },
-  { title:"Get the Cloud Fabric certificate", target:1, unit:"certificate" },
   { title:"Work out 100 times",             target:100, unit:"workouts" },
 ];
 
 export const CONTENT_IDEAS = [
   { pillar:"tech",   title:"Flutter state management in 60 sec",          format:"Reel" },
   { pillar:"tech",   title:"How I built a job automator with Claude API",  format:"YT Short" },
-  { pillar:"tech",   title:"Cloud Fabric explained for beginners",         format:"Carousel" },
   { pillar:"life",   title:"A day in my life: job + masters + side project",format:"Reel" },
   { pillar:"life",   title:"Cooking Indian food with German ingredients",  format:"Reel" },
   { pillar:"life",   title:"German A2 → B1: what actually worked",        format:"YT Short" },
@@ -73,7 +70,7 @@ export const CONTENT_IDEAS = [
 ];
 
 export const CONTENT_PILLARS = [
-  { id:"tech",   label:"💻 Tech",            color:"#7f77dd", examples:["Flutter tip in 60s","How I built the job automator","Cloud Fabric explained simply"] },
+  { id:"tech",   label:"💻 Tech",            color:"#7f77dd", examples:["Flutter tip in 60s","How I built the job automator"] },
   { id:"life",   label:"🇩🇪 Life in Germany", color:"#1D9E75", examples:["A day in my life: job + masters + side project","Cooking Indian food with German ingredients","German A2→B1: what actually worked"] },
   { id:"career", label:"🚀 Career",           color:"#BA7517", examples:["My CV before vs after","Job rejection — what I learned","How to apply for Werkstudent as intl student"] },
 ];

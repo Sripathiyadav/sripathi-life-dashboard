@@ -47,7 +47,7 @@ sripathi-os/
 │   │   ├── Calendar.jsx    ← Week view: plans, repeats, exams, deadlines
 │   │   ├── Goals.jsx       ← 2027 goals with progress
 │   │   ├── Habits.jsx      ← Full habit overview + XP level map
-│   │   ├── Projects.jsx    ← 6 project streams with progress + stale detection
+│   │   ├── Projects.jsx    ← 5 project streams with progress + stale detection
 │   │   ├── Exams.jsx       ← 3 exam subjects with hours/day calculator
 │   │   ├── Content.jsx     ← Content pipeline (Idea→Scripted→Filmed→Edited→Posted)
 │   │   ├── Weekly.jsx      ← Sunday review with auto XP tally + history
@@ -72,13 +72,12 @@ The first thing you see every morning. Pick your mode — Work Day, Free Day, or
 Full overview of all habits grouped by category. Shows which habits apply to which mode, XP value per habit, level progression map from Seedling (0 XP) to Saturn Slayer (1500+ XP), and current streak.
 
 ### 📦 Projects
-All 6 active streams tracked in one place:
+All 5 active streams tracked in one place:
 - Werkstudent Job Search
 - Job Application Automator (side project)
 - Masters Exams
 - Content Creation
 - German Language (A2 → B1)
-- Cloud Fabric Certificate
 
 Each card has: progress ring, status selector, next action field, notes, weekly target, last updated timestamp. Cards go red if not updated in 7+ days (stale detection).
 

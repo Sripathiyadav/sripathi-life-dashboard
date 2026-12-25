@@ -24,7 +24,7 @@ export default function Projects({ appState }) {
 
   return (
     <div className="space-y-3 pb-6">
-      <SectionHeader title="📦 Project Board" sub="All 6 streams — no hiding from reality" />
+      <SectionHeader title="📦 Project Board" sub={`All ${PROJECTS.length} streams — no hiding from reality`} />
       <NotionLink href={NOTION_LINKS.projects} label="Open Project Board in Notion" />
 
       {PROJECTS.map(proj => {
