@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/app/app.dart';
 import 'package:sri_os/app/app_controller.dart';
+import 'package:sri_os/app/sync_controller.dart';
 import 'package:sri_os/data/local/key_value_store.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
+import 'package:sri_os/data/sync/cloud_sync_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/repositories/backup_repository.dart';
 import 'package:sri_os/domain/repositories/notifier.dart' as domain;
+import 'package:sri_os/domain/repositories/sync_repository.dart';
 import 'package:sri_os/domain/rules/dates.dart';
 
 /// Storage that only lives as long as the test.
@@ -58,9 +61,11 @@ Future<List<Override>> testOverrides({
   FakeClock? clock,
   BackupRepository? backup,
   domain.Notifier? notifier,
+  SyncRepository? sync,
 }) async {
   final time = clock ?? FakeClock(testNow);
-  final repository = LocalAppDataRepository(store ?? MemoryStore());
+  final storage = store ?? MemoryStore();
+  final repository = LocalAppDataRepository(storage);
   final AppData saved = await repository.load(dateKey(time.now));
   return [
     appDataRepositoryProvider.overrideWithValue(repository),
@@ -68,6 +73,9 @@ Future<List<Override>> testOverrides({
     clockProvider.overrideWithValue(time.call),
     if (backup != null) backupRepositoryProvider.overrideWithValue(backup),
     notifierProvider.overrideWithValue(notifier ?? FakeNotifier()),
+    syncRepositoryProvider.overrideWithValue(
+      sync ?? CloudSyncRepository(store: storage, cloud: null),
+    ),
   ];
 }
 
@@ -77,6 +85,7 @@ Future<ProviderContainer> testContainer({
   FakeClock? clock,
   BackupRepository? backup,
   domain.Notifier? notifier,
+  SyncRepository? sync,
 }) async {
   final container = ProviderContainer(
     overrides: await testOverrides(
@@ -84,6 +93,7 @@ Future<ProviderContainer> testContainer({
       clock: clock,
       backup: backup,
       notifier: notifier,
+      sync: sync,
     ),
   );
   addTearDown(container.dispose);
@@ -96,6 +106,7 @@ Future<void> pumpApp(
   MemoryStore? store,
   Size size = const Size(390, 844),
   double textScale = 1,
+  SyncRepository? sync,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -104,7 +115,7 @@ Future<void> pumpApp(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: await testOverrides(store: store),
+      overrides: await testOverrides(store: store, sync: sync),
       child: const SriOsApp(),
     ),
   );

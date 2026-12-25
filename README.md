@@ -47,7 +47,7 @@ lib/
 │   ├── models/        what a habit, a goal, a plan... is
 │   ├── rules/         your rules: XP, streak, late, goals, money...
 │   └── repositories/  what the storage must be able to do
-├── data/       the browser: storage, backup file, notifications
+├── data/       the browser (storage, backup file, notifications) and sync
 ├── features/   one folder per page: *_view.dart and *_view_model.dart
 └── shared/     widgets that several pages use
 ```
@@ -102,7 +102,9 @@ A new page needs a view and a view model in `features/`, and one line in
 
 ## Your progress
 
-Everything is kept in the browser, on this device only. Export a backup every
+Everything is saved in the browser first, so the app also works without
+internet. After you sign in with Google under Settings, it is also kept in your
+Firebase account and shared with your other devices. Export a backup every
 Sunday under Settings.
 
 This repository is public. Amounts, universities and companies are typed in the
@@ -113,8 +115,27 @@ The app reads the storage and the backup files of the old React version. On an
 address where that version ran, it finds your progress by itself. On a new
 address, import a backup.
 
-Moving to Firebase later means one new class that implements
-`AppDataRepository`, set in `main.dart`.
+## Sync
+
+- **What is shared:** everything except the daily reminder, which every device
+  has for itself.
+- **How:** the saved data is cut into small records, such as one plan or one
+  day. For each one the app remembers what the device and the account had in
+  common last, so it knows who changed what.
+- **Changed on two devices at once:** XP adds up, an edit beats a deletion, and
+  otherwise the newer change wins. One thing to know: the same habit ticked on
+  two devices that are both offline counts its XP twice.
+- **Where:** `data/sync/`. The rules for joining are in `json_merge.dart`.
+- **A new list of items** only needs a line in `data/local/saved_sections.dart`.
+- **Who can open it:** only your Google account, see `firestore.rules`.
+
+To try sync without the real project, start the Firebase emulators (they need
+Java) with the rules open to `demo@example.com`, and run the app with
+`--dart-define=FIREBASE_EMULATOR=localhost`:
+
+```bash
+firebase emulators:start --project demo-sri-os --only auth,firestore
+```
 
 ## The old React version
 

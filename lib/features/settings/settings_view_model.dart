@@ -70,14 +70,19 @@ class SettingsViewModel extends PageViewModel<SettingsState> {
       update((data) => data.copyWith(reminder: change(data.reminder)));
 
   /// Saves everything as a file. Returns the message to show.
-  Future<String> exportBackup() async {
+  Future<String> exportBackup() async => await saveBackup()
+      ? '✅ Backup saved to your downloads.'
+      : '❌ The backup could not be saved.';
+
+  /// Returns whether it worked.
+  Future<bool> saveBackup() async {
     try {
       await ref
           .read(backupRepositoryProvider)
           .export(data, ref.read(clockProvider)());
-      return '✅ Backup saved to your downloads.';
+      return true;
     } catch (_) {
-      return '❌ The backup could not be saved.';
+      return false;
     }
   }
 

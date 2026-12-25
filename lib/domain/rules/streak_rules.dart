@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../models/app_data.dart';
+import '../models/day_log.dart';
 import '../models/skip_passes.dart';
 import 'dates.dart';
 
@@ -66,4 +67,28 @@ AppData countToday(AppData data) {
       days: earned ? 0 : days,
     ),
   );
+}
+
+/// The days after the last active one, up to today.
+List<String> daysSinceLastActive(AppData data) => data.lastActive.isEmpty
+    ? [data.today]
+    : [
+        for (
+          var day = addDays(data.lastActive, 1);
+          day.compareTo(data.today) <= 0;
+          day = addDays(day, 1)
+        )
+          day,
+      ];
+
+/// Counts the active ones of [days] that the streak doesn't know yet. That
+/// happens when two devices were used without internet: the streak comes from
+/// one of them, the days from both.
+AppData continueStreak(AppData data, List<DayLog> days) {
+  var next = data;
+  for (final day in days) {
+    if (day.done.isEmpty && !day.mainTaskDone) continue;
+    next = countToday(coverMissedDays(next.copyWith(day: day)));
+  }
+  return identical(next, data) ? data : next.copyWith(day: data.day);
 }

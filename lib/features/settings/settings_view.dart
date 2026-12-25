@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/sync_controller.dart';
 import '../../app/theme/app_theme.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
 import '../../shared/widgets/info_widgets.dart';
 import 'settings_view_model.dart';
+import 'sync_card.dart';
 
 /// Backup, restore, reminder and reset.
 class SettingsView extends ConsumerWidget {
@@ -16,6 +18,7 @@ class SettingsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(settingsViewModelProvider);
     final viewModel = ref.read(settingsViewModelProvider.notifier);
+    final isSynced = ref.watch(syncControllerProvider).isShared;
 
     return AppPage(
       title: 'Settings',
@@ -24,9 +27,12 @@ class SettingsView extends ConsumerWidget {
         AppCard(
           barColor: AppColors.accent,
           child: Text(
-            'Why backup matters: all your data lives in this browser. If you '
-            "clear browser data or switch devices, it's gone. Export weekly "
-            'as insurance.',
+            isSynced
+                ? 'Your data is on this device and in your account. A backup '
+                      'file still helps when something is deleted by mistake.'
+                : 'Why backup matters: all your data lives in this browser. If '
+                      "you clear browser data or switch devices, it's gone. "
+                      'Export weekly as insurance.',
             style: AppText.small.copyWith(
               color: AppColors.textMuted,
               height: 1.6,
@@ -47,6 +53,7 @@ class SettingsView extends ConsumerWidget {
             ),
           ],
         ),
+        const SyncCard(),
         _ActionCard(
           label: 'Backup data',
           text:
@@ -77,7 +84,10 @@ class SettingsView extends ConsumerWidget {
         ),
         _ActionCard(
           label: 'Danger zone',
-          text: 'Wipes all data. Export a backup first.',
+          text: isSynced
+              ? 'Wipes all data, also on your other devices. Export a backup '
+                    'first. To clear only this device, sign out before.'
+              : 'Wipes all data. Export a backup first.',
           barColor: AppColors.red,
           button: OutlinedButton(
             onPressed: () async {

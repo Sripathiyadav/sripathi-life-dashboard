@@ -366,7 +366,11 @@ class _QuickAddFieldState extends State<QuickAddField> {
 }
 
 /// Asks before something is deleted. True when the user confirms.
-Future<bool> confirmDelete(BuildContext context, String question) async =>
+Future<bool> confirmDelete(
+  BuildContext context,
+  String question, {
+  String action = 'Delete',
+}) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -379,7 +383,7 @@ Future<bool> confirmDelete(BuildContext context, String question) async =>
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
-            child: const Text('Delete'),
+            child: Text(action),
           ),
         ],
       ),

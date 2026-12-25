@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Only the owner of Sri OS gets in, with a confirmed Google account.
+//
+// The address stays out of this public repository. Put yours in place of
+// OWNER_EMAIL in the Firebase console, under Firestore Database > Rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/records/{record} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email == 'OWNER_EMAIL'
+        && request.auth.token.email_verified == true;
+    }
+  }
+}

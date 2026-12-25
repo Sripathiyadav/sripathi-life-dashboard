@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../shared/widgets/app_page.dart';
 import 'app_controller.dart';
 import 'app_router.dart';
+import 'sync_controller.dart';
 import 'theme/app_theme.dart';
 
 /// The frame around every page: the page itself and the bar at the bottom.
@@ -44,6 +45,12 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    ref.read(syncControllerProvider); // starts syncing with the app
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _checkClock();
   }
@@ -52,6 +59,7 @@ class _AppShellState extends ConsumerState<AppShell>
     final controller = ref.read(appControllerProvider.notifier);
     await controller.refreshDay();
     controller.remind();
+    if (mounted) ref.read(syncControllerProvider.notifier).retry();
   }
 
   void _open(AppDestination page) {

@@ -5,6 +5,7 @@ import '../../domain/models/day_log.dart';
 import '../../domain/repositories/app_data_repository.dart';
 import '../app_data_codec.dart';
 import 'key_value_store.dart';
+import 'saved_sections.dart';
 
 /// Keeps the data on this device, under the same names as the React version.
 class LocalAppDataRepository implements AppDataRepository {
@@ -18,29 +19,9 @@ class LocalAppDataRepository implements AppDataRepository {
 
   static const _prefix = 'sri_';
 
-  /// Section of [AppDataCodec] -> name in the storage.
   static Map<String, String> _keys(String today) => {
-    'totalXP': 'sri_total_xp',
-    'streak': 'sri_streak',
-    'lastActive': 'sri_last_active',
-    'jokerDays': 'sri_joker_days',
-    'dayData': 'sri_day_$today', // one entry per day
-    'projects': 'sri_projects',
-    'examSubjects': 'sri_exams',
-    'contentItems': 'sri_content',
-    'weeklyReviews': 'sri_reviews',
-    'weekXPLog': 'sri_week_xp',
-    'events': 'sri_events',
-    'goals': 'sri_goals',
-    'skipPasses': 'sri_skip_passes',
-    'lastMode': 'sri_last_mode',
-    'whatIfs': 'sri_what_ifs',
-    'loan': 'sri_loan',
-    'rent': 'sri_rent',
-    'moneyEntries': 'sri_money',
-    'jobs': 'sri_jobs',
-    'unis': 'sri_unis',
-    'reminder': 'sri_reminder',
+    ...savedSections,
+    'dayData': '$savedDayPrefix$today', // one entry per day
   };
 
   @override

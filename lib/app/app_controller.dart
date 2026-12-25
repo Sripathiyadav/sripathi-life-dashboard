@@ -9,6 +9,7 @@ import '../domain/repositories/notifier.dart' as domain;
 import '../domain/rules/dates.dart';
 import '../domain/rules/day_rules.dart';
 import '../domain/rules/reminder_rules.dart';
+import '../domain/rules/streak_rules.dart';
 
 /// The device's clock. Tests replace it with a fixed time.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -47,8 +48,9 @@ class AppController extends Notifier<AppData> {
 
   /// Applies [change] and saves the result.
   void update(AppData Function(AppData data) change) {
-    state = change(state);
-    _repository.save(state);
+    final next = change(state);
+    _repository.save(next); // first, because syncing reads what is saved
+    state = next;
   }
 
   /// Starts a new day when the date has changed while the app was open.
@@ -56,6 +58,15 @@ class AppController extends Notifier<AppData> {
     final today = dateKey(ref.read(clockProvider)());
     if (today == state.today) return;
     state = openDay(await _repository.load(today));
+  }
+
+  /// Shows what another device changed, once it is saved on this one.
+  Future<void> reload() async {
+    final saved = await _repository.load(state.today);
+    final days = await _repository.loadDays(daysSinceLastActive(saved));
+    final next = continueStreak(saved, days);
+    if (!identical(next, saved)) await _repository.save(next);
+    state = openDay(next);
   }
 
   /// Shows the daily reminder once its time has come.
