@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/sync_controller.dart';
 import '../../app/theme/app_theme.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/sheet.dart';
 import 'settings_view_model.dart';
-import 'sync_card.dart';
+import 'sync_widget.dart';
 
 /// Backup, restore, reminder and reset.
 class SettingsView extends ConsumerWidget {
@@ -23,88 +24,99 @@ class SettingsView extends ConsumerWidget {
     return AppPage(
       title: 'Settings',
       subtitle: 'Backup · restore · reminder · data',
+      fillsWidth: true,
       firstColumn: [
-        AppCard(
-          barColor: AppColors.accent,
-          child: Text(
-            isSynced
-                ? 'Your data is on this device and in your account. A backup '
-                      'file still helps when something is deleted by mistake.'
-                : 'Why backup matters: all your data lives in this browser. If '
-                      "you clear browser data or switch devices, it's gone. "
-                      'Export weekly as insurance.',
-            style: AppText.small.copyWith(
-              color: AppColors.textMuted,
-              height: 1.6,
+        WidgetGrid([
+          const Spot.medium(SyncWidget()),
+          Spot.medium(
+            _ActionWidget(
+              title: 'Backup data',
+              text:
+                  'Everything in one file, also money, jobs and uni. Keep it '
+                  'somewhere private.',
+              button: FilledButton(
+                onPressed: () => _run(context, viewModel.exportBackup),
+                child: const Text('📥 Export backup JSON'),
+              ),
             ),
           ),
-        ),
-        EqualRow(
-          children: [
-            NumberCard(
+          Spot.medium(
+            _ActionWidget(
+              title: 'Restore from backup',
+              text: 'What is in the file replaces what is here now.',
+              button: OutlinedButton(
+                onPressed: () => _run(context, viewModel.importBackup),
+                child: const Text('📤 Import backup JSON'),
+              ),
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: '🔔 Reminder',
+              value: state.reminder.isOn ? state.reminder.time : 'Off',
+              caption: 'tap to change',
+              onTap: () => openSheet(
+                context,
+                (_, ref) => SheetContent(
+                  title: 'Daily reminder',
+                  child: _ReminderDetails(
+                    state: ref.watch(settingsViewModelProvider),
+                    onToggle: () => _run(context, viewModel.toggleReminder),
+                    onTime: viewModel.setReminderTime,
+                    onTest: () =>
+                        _run(context, () async => viewModel.testReminder()),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: 'Saved here',
               value: '${state.totalXp}',
-              caption: 'total XP',
+              caption: 'XP · ${state.streak} day streak',
               color: AppColors.accentLight,
             ),
-            NumberCard(
-              value: '${state.streak}🔥',
-              caption: 'day streak',
-              color: AppColors.amberLight,
+          ),
+          Spot.medium(
+            HomeWidget(
+              title: 'Why backup matters',
+              child: GlanceText(
+                isSynced
+                    ? 'Your data is on this device and in your account. A '
+                          'backup still helps when something is deleted by '
+                          'mistake.'
+                    : 'All your data lives in this browser. Clear the browser '
+                          "data and it's gone. Export weekly as insurance.",
+              ),
             ),
-          ],
-        ),
-        const SyncCard(),
-        _ActionCard(
-          label: 'Backup data',
-          text:
-              'Downloads a JSON file with everything in Sri OS, also your '
-              'loan, job and uni entries. Keep it somewhere private.',
-          button: FilledButton(
-            onPressed: () => _run(context, viewModel.exportBackup),
-            child: const Text('📥 Export backup JSON'),
           ),
-        ),
-        _ActionCard(
-          label: 'Restore from backup',
-          text:
-              'Upload a previously exported JSON file. What is in the file '
-              'replaces what is here now.',
-          button: OutlinedButton(
-            onPressed: () => _run(context, viewModel.importBackup),
-            child: const Text('📤 Import backup JSON'),
-          ),
-        ),
-      ],
-      secondColumn: [
-        _ReminderCard(
-          state: state,
-          onToggle: () => _run(context, viewModel.toggleReminder),
-          onTime: viewModel.setReminderTime,
-          onTest: () => _run(context, () async => viewModel.testReminder()),
-        ),
-        _ActionCard(
-          label: 'Danger zone',
-          text: isSynced
-              ? 'Wipes all data, also on your other devices. Export a backup '
-                    'first. To clear only this device, sign out before.'
-              : 'Wipes all data. Export a backup first.',
-          barColor: AppColors.red,
-          button: OutlinedButton(
-            onPressed: () async {
-              final confirmed = await confirmDelete(
-                context,
-                '⚠️ This will delete ALL your data — XP, streaks, exams, '
-                'everything. Are you sure?',
-              );
-              if (confirmed) await viewModel.resetEverything();
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.redLight,
-              side: BorderSide(color: AppColors.red.withValues(alpha: 0.5)),
+          Spot.medium(
+            _ActionWidget(
+              title: 'Danger zone',
+              text: isSynced
+                  ? 'Wipes all data, also on your other devices. To clear only '
+                        'this one, sign out first.'
+                  : 'Wipes all data. Export a backup first.',
+              tint: AppColors.red.withValues(alpha: 0.14),
+              button: OutlinedButton(
+                onPressed: () async {
+                  final confirmed = await confirmDelete(
+                    context,
+                    '⚠️ This will delete ALL your data — XP, streaks, exams, '
+                    'everything. Are you sure?',
+                  );
+                  if (confirmed) await viewModel.resetEverything();
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.redLight,
+                  side: BorderSide(color: AppColors.red.withValues(alpha: 0.5)),
+                ),
+                child: const Text('🗑️ Reset all data'),
+              ),
             ),
-            child: const Text('🗑️ Reset all data'),
           ),
-        ),
+        ]),
       ],
     );
   }
@@ -123,8 +135,8 @@ class SettingsView extends ConsumerWidget {
 }
 
 /// The daily reminder of what is still open.
-class _ReminderCard extends StatelessWidget {
-  const _ReminderCard({
+class _ReminderDetails extends StatelessWidget {
+  const _ReminderDetails({
     required this.state,
     required this.onToggle,
     required this.onTime,
@@ -139,70 +151,66 @@ class _ReminderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reminder = state.reminder;
-    return AppCard(
-      label: '🔔 Daily reminder',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(
-            state.canNotify
-                ? 'Tells you once a day which habits are still open. It only '
-                      'works while Sri OS is open in a tab.'
-                : 'This browser has no notifications for web pages. On the '
-                      'iPhone that needs a real app.',
-            style: AppText.small,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Text(
+          state.canNotify
+              ? 'Tells you once a day which habits are still open. It only '
+                    'works while Sri OS is open in a tab.'
+              : 'This browser has no notifications for web pages. On the '
+                    'iPhone that needs a real app.',
+          style: AppText.small,
+        ),
+        if (state.canNotify) ...[
+          TimeField(
+            name: 'Reminder time',
+            value: reminder.time,
+            onChanged: onTime,
           ),
-          if (state.canNotify) ...[
-            TimeField(
-              name: 'Reminder time',
-              value: reminder.time,
-              onChanged: onTime,
-            ),
-            if (reminder.isOn)
-              EqualRow(
-                children: [
-                  OutlinedButton(
-                    onPressed: onTest,
-                    child: const Text('Send a test'),
-                  ),
-                  OutlinedButton(
-                    onPressed: onToggle,
-                    child: const Text('Turn off'),
-                  ),
-                ],
-              )
-            else
-              FilledButton(onPressed: onToggle, child: const Text('Turn on')),
-          ],
+          if (reminder.isOn)
+            EqualRow(
+              children: [
+                OutlinedButton(
+                  onPressed: onTest,
+                  child: const Text('Send a test'),
+                ),
+                OutlinedButton(
+                  onPressed: onToggle,
+                  child: const Text('Turn off'),
+                ),
+              ],
+            )
+          else
+            FilledButton(onPressed: onToggle, child: const Text('Turn on')),
         ],
-      ),
+      ],
     );
   }
 }
 
-class _ActionCard extends StatelessWidget {
-  const _ActionCard({
-    required this.label,
+class _ActionWidget extends StatelessWidget {
+  const _ActionWidget({
+    required this.title,
     required this.text,
     required this.button,
-    this.barColor,
+    this.tint,
   });
 
-  final String label;
+  final String title;
   final String text;
   final Widget button;
-  final Color? barColor;
+  final Color? tint;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    label: label,
-    barColor: barColor,
+  Widget build(BuildContext context) => HomeWidget(
+    title: title,
+    tint: tint,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
       children: [
-        Text(text, style: AppText.small),
+        Expanded(child: GlanceText(text)),
         button,
       ],
     ),

@@ -90,7 +90,7 @@ void main() {
     expect(store.values['sri_day_2026-12-25'], contains('german'));
   });
 
-  test('Week: add, repeat, edit and delete a plan', () async {
+  test('Calendar: add, repeat, edit and delete a plan', () async {
     final container = await testContainer();
     _open(container, calendarViewModelProvider);
     CalendarState state() => container.read(calendarViewModelProvider);
@@ -107,7 +107,8 @@ void main() {
       repeat: {1},
     );
     expect(state().formDay, isNull);
-    expect(state().days.first, '2026-12-28'); // jumps to the plan's week
+    expect(state().openDay, '2026-12-29'); // shows the day of the plan
+    expect(state().upcoming.any((item) => item.plan != null), isTrue);
     expect(state().plansOn('2027-01-05').single.title, 'Gym');
 
     viewModel.openForm('2027-01-05', state().plansOn('2027-01-05').single);
@@ -118,10 +119,14 @@ void main() {
     viewModel.deletePlan();
     expect(state().data.events, isEmpty);
 
-    viewModel.showThisWeek();
-    expect(state().isThisWeek, isTrue);
-    viewModel.showPreviousWeek();
-    expect(state().weekText, '14 Dec – 20 Dec 2026');
+    viewModel.savePlan(title: 'Trip', date: '2027-03-05', time: '', repeat: {});
+    expect(state().month, '2027-03'); // jumps to the month of the plan
+    viewModel.showThisMonth();
+    expect(state().isThisMonth, isTrue);
+    viewModel.showPreviousMonth();
+    expect(state().month, '2026-11');
+    viewModel.closeDay();
+    expect(state().openDay, isNull);
   });
 
   test('Goals', () async {
@@ -142,10 +147,8 @@ void main() {
     viewModel.delete(state().goals.single);
     expect(state().goals, isEmpty);
 
-    viewModel.openForm();
     viewModel.addGoal(title: 'Read', target: 'x', unit: '', why: '');
     expect(state().goals.single.target, 1);
-    expect(state().formOpen, isFalse);
   });
 
   test('Projects: every edit counts as an update', () async {
@@ -405,6 +408,51 @@ void main() {
     expect(state().history, hasLength(2));
   });
 
+  test('Money for a group: who owes what', () async {
+    final container = await testContainer();
+    _open(container, moneyViewModelProvider);
+    MoneyState state() => container.read(moneyViewModelProvider);
+    final viewModel = container.read(moneyViewModelProvider.notifier);
+    void pay(String amount, List<String> people, {bool withMe = true}) =>
+        viewModel.addEntry(
+          category: 'food',
+          amount: amount,
+          date: '2026-12-25',
+          place: ' Cafe ',
+          people: people,
+          withMe: withMe,
+        );
+
+    pay('30', ['Ann', 'Ben']);
+    pay('8', ['ann'], withMe: false);
+    expect(state().recentPlaces, ['Cafe']);
+    expect(state().summary.spending, 10); // only your own part
+    expect(state().owedToYou, 28);
+    expect(
+      {for (final share in state().money.shares) share.id},
+      hasLength(3), // each has its own id
+    );
+
+    final ann = state().people.first;
+    expect((ann.name, ann.left, ann.openCount), ('Ann', 18, 2));
+    viewModel.addPayback(ann.shares.first.$2, '2,5');
+    expect(state().people.first.left, 15.5);
+    viewModel.addPayback(state().people.first.shares.first.$2, '99');
+    expect(state().people.first.openCount, 1); // never more than the share
+    viewModel.settle(ann);
+    expect(state().people.last.isSettled, isTrue);
+
+    final ben = state().people.first.shares.single.$2;
+    viewModel.setShareAmount(ben, '12');
+    expect(state().owedToYou, 12);
+    expect(state().summary.spending, 8);
+    viewModel.toggleSettled(state().people.first.shares.single.$2);
+    expect(state().owedToYou, 0);
+
+    viewModel.deleteEntry(state().money.entries.first);
+    expect(state().money.shares, hasLength(1));
+  });
+
   test('Jobs and Uni', () async {
     final container = await testContainer();
     _open(container, jobsViewModelProvider);
@@ -435,7 +483,7 @@ void main() {
     expect(state.unis.single.uniAssist, UniAssistStatus.sent);
     expect(state.daysLeft(state.unis.single), 2);
 
-    // Both dates show up on the Week page.
+    // Both dates show up on the calendar.
     final titles = [
       for (final date in fixedDatesOf(
         container.read(calendarViewModelProvider).data,

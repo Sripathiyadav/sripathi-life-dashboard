@@ -38,6 +38,17 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   @override
+  void didUpdateWidget(AppShell old) {
+    super.didUpdateWidget(old);
+    if (old.path == widget.path) return;
+    // An open sheet belongs to the page that was left.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (navigator.mounted) navigator.popUntil((route) => route.isFirst);
+    });
+  }
+
+  @override
   void dispose() {
     _clock?.cancel();
     WidgetsBinding.instance.removeObserver(this);

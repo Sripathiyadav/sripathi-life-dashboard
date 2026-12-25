@@ -23,7 +23,6 @@ class ReviewSummary extends StatelessWidget {
       'Badge': review.badge,
     };
     return AppCard(
-      lineColor: AppColors.green.withValues(alpha: 0.5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,

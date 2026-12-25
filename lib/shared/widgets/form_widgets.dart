@@ -389,3 +389,41 @@ Future<bool> confirmDelete(
       ),
     ) ??
     false;
+
+/// A month with a button on each side to change it.
+class MonthSwitch extends StatelessWidget {
+  const MonthSwitch({
+    super.key,
+    required this.text,
+    required this.onPrevious,
+    required this.onNext,
+    this.trailing,
+  });
+
+  final String text;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  /// At the end of the line.
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 4,
+    children: [
+      IconButton.filledTonal(
+        onPressed: onPrevious,
+        tooltip: 'Previous month',
+        icon: const Icon(Icons.chevron_left),
+      ),
+      IconButton.filledTonal(
+        onPressed: onNext,
+        tooltip: 'Next month',
+        icon: const Icon(Icons.chevron_right),
+      ),
+      const SizedBox(width: 6),
+      Expanded(child: Text(text, style: AppText.title.copyWith(fontSize: 19))),
+      ?trailing,
+    ],
+  );
+}

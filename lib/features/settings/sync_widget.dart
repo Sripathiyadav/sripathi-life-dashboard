@@ -4,29 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/sync_controller.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/sync_state.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/sheet.dart';
 import 'settings_view_model.dart';
 
 /// Login, and whether this device is up to date.
-class SyncCard extends ConsumerWidget {
-  const SyncCard({super.key});
+class SyncWidget extends ConsumerWidget {
+  const SyncWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sync = ref.watch(syncControllerProvider);
     final controller = ref.read(syncControllerProvider.notifier);
-    final here = sync.here;
-    final account = sync.account;
 
-    return AppCard(
-      label: '☁️ Sync',
+    return HomeWidget(
+      title: '☁️ Sync',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
         children: [
-          Text(_text(sync), style: AppText.small),
+          Expanded(child: GlanceText(_text(sync))),
           if (sync.status == SyncStatus.signedOut)
             FilledButton(
               onPressed: () async {
@@ -38,41 +36,71 @@ class SyncCard extends ConsumerWidget {
               },
               child: const Text('Sign in with Google'),
             ),
-          if (here != null && account != null)
+          if (sync.isSignedIn)
             EqualRow(
               children: [
-                _Choice(
-                  title: 'This device',
-                  progress: here,
-                  onKeep: () => _choose(context, ref, keepThisDevice: true),
-                ),
-                _Choice(
-                  title: 'Your account',
-                  progress: account,
-                  onKeep: () => _choose(context, ref, keepThisDevice: false),
+                if (sync.here != null)
+                  FilledButton(
+                    onPressed: () => _openChoice(context, ref),
+                    child: const Text('Choose'),
+                  ),
+                OutlinedButton(
+                  onPressed: controller.signOut,
+                  child: const Text('Sign out'),
                 ),
               ],
-            ),
-          if (sync.isSignedIn)
-            OutlinedButton(
-              onPressed: controller.signOut,
-              child: const Text('Sign out'),
             ),
         ],
       ),
     );
   }
 
+  /// Which of the two copies stays.
+  void _openChoice(BuildContext context, WidgetRef ref) =>
+      openSheet(context, (_, sheetRef) {
+        final sync = sheetRef.watch(syncControllerProvider);
+        final here = sync.here;
+        final account = sync.account;
+        if (here == null || account == null) return null;
+        return SheetContent(
+          title: 'Which progress do you want to keep?',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              const Text(
+                'It is used on all your devices. The other one is replaced.',
+                style: AppText.small,
+              ),
+              EqualRow(
+                children: [
+                  _Choice(
+                    title: 'This device',
+                    progress: here,
+                    onKeep: () => _choose(context, ref, keepThisDevice: true),
+                  ),
+                  _Choice(
+                    title: 'Your account',
+                    progress: account,
+                    onKeep: () => _choose(context, ref, keepThisDevice: false),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      });
+
   static String _text(SyncState sync) => switch (sync.status) {
     SyncStatus.notSetUp =>
       'Sync is not set up yet. Everything stays in this browser.',
     SyncStatus.starting => 'Starting…',
     SyncStatus.signedOut =>
-      'Sign in to see the same data on all your devices. You stay signed in, '
-          'and only your account can open it.',
+      'Sign in to see the same data on all your devices. Only your account '
+          'can open it.',
     SyncStatus.needsChoice =>
-      'This device and your account both have progress. Which one do you want '
-          'to keep on all devices? The other one is replaced.',
+      'This device and your account both have progress. Choose which one to '
+          'keep.',
     SyncStatus.syncing => '🔄 Syncing · ${sync.email}',
     SyncStatus.synced => '✅ Up to date · ${sync.email}',
     SyncStatus.offline =>
@@ -141,12 +169,18 @@ class _Choice extends StatelessWidget {
     spacing: 8,
     children: [
       Expanded(
-        child: StatBox(
-          label: title,
-          value: '${progress.totalXp} XP',
-          note: progress.lastActive.isEmpty
-              ? '${progress.streak}🔥'
-              : '${progress.streak}🔥 · last used ${progress.lastActive}',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: AppText.label),
+            Text('${progress.totalXp} XP', style: AppText.strong),
+            Text(
+              progress.lastActive.isEmpty
+                  ? '${progress.streak}🔥'
+                  : '${progress.streak}🔥 · last used ${progress.lastActive}',
+              style: AppText.small,
+            ),
+          ],
         ),
       ),
       FilledButton(onPressed: onKeep, child: const Text('Keep this')),

@@ -13,6 +13,7 @@ import 'package:sri_os/domain/models/plan_event.dart';
 import 'package:sri_os/domain/models/project.dart';
 import 'package:sri_os/domain/models/sync_state.dart';
 import 'package:sri_os/domain/rules/day_rules.dart';
+import 'package:sri_os/features/money/money_view_model.dart';
 
 import 'saved_data_test.dart' show reactStorage, withNewSections;
 import 'support/fake_cloud.dart';
@@ -208,6 +209,19 @@ void main() {
       }
     });
 
+    test('a deleted group payment is gone on the other one', () async {
+      mac.change(withNewSections);
+      await settle();
+      expect(phone.data.money.shares.single.paidBack, 0.5);
+      final money = phone.container.listen(moneyViewModelProvider, (_, _) {});
+      phone.container
+          .read(moneyViewModelProvider.notifier)
+          .deleteEntry(money.read().money.entries.single);
+      await settle();
+      expect(mac.data.money.entries, isEmpty);
+      expect(mac.data.money.shares, isEmpty);
+    });
+
     test('the newer edit of the same field wins', () async {
       void setAction(_Device device, String text) => device.change(
         (data) => data.copyWith(
@@ -370,6 +384,8 @@ void main() {
     await openPage(tester, 'Settings');
     await tester.ensureVisible(find.text('Sign in with Google'));
     await tester.tap(find.text('Sign in with Google'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose'));
     await tester.pumpAndSettle();
     expect(find.text('50 XP'), findsOneWidget);
     expect(find.text('340 XP'), findsOneWidget);

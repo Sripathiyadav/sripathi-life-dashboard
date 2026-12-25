@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sri_os/app/app_router.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/features/calendar/day_tile.dart';
+import 'package:sri_os/features/calendar/upcoming_list.dart';
+import 'package:sri_os/features/exams/exams_view.dart';
+import 'package:sri_os/features/today/globe_widget.dart';
+import 'package:sri_os/features/today/habits_widget.dart';
 import 'package:sri_os/features/weekly/weekly_view_model.dart';
 
 import 'saved_data_test.dart' show reactStorage, withNewSections;
@@ -78,66 +83,121 @@ void main() {
     expect(store.values['sri_what_ifs'], contains('snows'));
     await openPage(tester, 'Jobs');
     await type(find.byType(TextField).first, 'Example GmbH');
+    expect(find.text('Applied on'), findsOneWidget); // its details open
+    await closeSheet(tester);
     expect(store.values['sri_jobs'], contains('Example GmbH'));
     await openPage(tester, 'Uni');
     await type(find.byType(TextField).first, 'Example Uni');
+    await closeSheet(tester);
     expect(store.values['sri_unis'], contains('Example Uni'));
   });
 
   testWidgets('add a plan', (tester) async {
     await pumpApp(tester);
-    await openPage(tester, 'Week');
-    await tester.ensureVisible(find.byTooltip('Add a plan on Fri 25'));
-    await tester.tap(find.byTooltip('Add a plan on Fri 25'));
+    await openPage(tester, 'Calendar');
+    await tester.tap(find.bySemanticsLabel(RegExp('Saturday, 26 December')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Add a plan'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Call home');
     await tester.pump();
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('Call home'), findsNWidgets(2)); // tile and details
     expect(find.text('Save'), findsNothing);
+    await closeSheet(tester);
+    expect(find.text('Call home'), findsOneWidget); // in the upcoming list
+    expect(find.text('Tomorrow'), findsOneWidget);
   });
 
-  testWidgets('the days are square tiles that wrap with the screen', (
-    tester,
-  ) async {
-    final plans = [
-      for (var i = 0; i < 9; i++)
-        '{"title":"A rather long plan number $i","date":"2026-12-25",'
-            '"time":"1$i:00","repeat":[],"id":$i}',
-    ];
-    for (final (size, textScale, columns) in const [
-      (Size(320, 640), 1.0, 2),
-      (Size(390, 844), 1.6, 2),
-      (Size(768, 1024), 1.0, 4),
-      (Size(1440, 900), 1.0, 7),
-      (Size(1920, 1080), 1.0, 7),
+  testWidgets('the month and the upcoming list fit the screen', (tester) async {
+    for (final (size, textScale) in const [
+      (Size(320, 640), 1.0),
+      (Size(390, 844), 1.6),
+      (Size(768, 1024), 1.0),
+      (Size(1440, 900), 1.0),
     ]) {
       await tester.pumpWidget(const SizedBox());
       await pumpApp(
         tester,
-        store: MemoryStore({'sri_events': '[${plans.join(',')}]'}),
+        store: await _fullStorage(),
         size: size,
         textScale: textScale,
       );
-      await openPage(tester, 'Week');
-      final tiles = [
-        for (var i = 0; i < 7; i++) tester.getRect(find.byType(DayTile).at(i)),
-      ];
-      expect(tiles.where((t) => t.top == tiles.first.top), hasLength(columns));
-      expect(tiles.first.width, moreOrLessEquals(tiles.first.height));
-      expect(tiles[columns - 1].right, lessThanOrEqualTo(size.width));
-      expect(find.textContaining(RegExp(r'more|entries')), findsOneWidget);
+      await openPage(tester, 'Calendar');
+      final days = find.byType(DayTile);
+      expect(days, findsNWidgets(35));
+      final last = tester.getRect(days.last);
+      expect(last.right, lessThanOrEqualTo(size.width));
+      final list = tester.getRect(find.byType(UpcomingList));
+      if (size.width > 1000) {
+        expect(list.left, greaterThan(last.right)); // next to the month
+        expect(last.bottom, lessThanOrEqualTo(size.height));
+      } else {
+        expect(list.top, greaterThan(last.bottom)); // below it
+      }
     }
+  });
 
-    // The details show what the tile has no room for.
-    await tester.tapAt(tester.getCenter(find.byType(DayTile).at(4)));
+  testWidgets('going to another page closes the sheet', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Exams');
+    await tester.tap(find.text('ITSM'));
     await tester.pumpAndSettle();
-    expect(find.text('A rather long plan number 8'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
+    expect(find.byTooltip('Close'), findsOneWidget);
+    // Like the back button of the browser.
+    GoRouter.of(tester.element(find.byType(ExamsView))).go('/');
     await tester.pumpAndSettle();
-    expect(find.text('A rather long plan number 8'), findsNothing);
+    expect(find.byTooltip('Close'), findsNothing);
+    expect(find.byType(GlobeWidget), findsOneWidget);
+  });
+
+  testWidgets('the globe is top right, and in line on a phone', (tester) async {
+    for (final (size, isWide) in const [
+      (Size(390, 844), false),
+      (Size(1440, 900), true),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, store: await _fullStorage(), size: size);
+      final globe = tester.getRect(find.byType(GlobeWidget));
+      final habits = tester.getRect(find.byType(HabitsWidget));
+      if (isWide) {
+        expect(globe.right, greaterThan(size.width - 40));
+        expect(globe.top, lessThan(120));
+      } else {
+        expect(globe.top, greaterThan(habits.bottom));
+      }
+    }
+  });
+
+  testWidgets('pay for a group and get the money back', (tester) async {
+    await pumpApp(tester, size: const Size(320, 640), textScale: 1.3);
+    await openPage(tester, 'Money');
+    await tester.tap(find.text('− Spent'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), '30');
+    await tester.enterText(find.byType(TextField).at(1), 'Cafe');
+    await tester.ensureVisible(find.text('I paid for a group'));
+    await tester.tap(find.text('I paid for a group'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(2), 'Ann, Ben');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('€10 each. Ann, Ben owe you'), findsOneWidget);
+    await tester.ensureVisible(find.text('Add'));
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('by 2 people'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('by 2 people'));
+    await tester.tap(find.text('by 2 people'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ann').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('All paid back'));
+    await tester.tap(find.text('All paid back'));
+    await tester.pumpAndSettle();
+    await closeSheet(tester);
+    expect(find.text('by 1 person'), findsOneWidget);
   });
 
   testWidgets('open an exam and log hours', (tester) async {
@@ -148,6 +208,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(1), '10');
     await tester.pumpAndSettle();
+    await closeSheet(tester);
     expect(find.textContaining('10h / 25h'), findsOneWidget);
     expect(store.values['sri_exams'], '{"s1":{"studyHours":10}}');
   });
@@ -160,11 +221,13 @@ void main() {
     await tester.tap(find.textContaining('Sprichst'));
     await tester.pumpAndSettle();
     expect(find.text('Next action'), findsOneWidget);
+    await closeSheet(tester);
     await openPage(tester, 'Content');
     await tester.ensureVisible(find.text('+ Add content piece'));
     await tester.tap(find.text('+ Add content piece'));
     await tester.pumpAndSettle();
     expect(find.text('New piece'), findsOneWidget);
+    await closeSheet(tester);
   });
 
   testWidgets('the late card and the review fit a small phone', (tester) async {
@@ -180,6 +243,9 @@ void main() {
       size: const Size(320, 640),
       textScale: 1.3,
     );
+    await tester.ensureVisible(find.textContaining('Late · '));
+    await tester.tap(find.textContaining('Late · '));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();

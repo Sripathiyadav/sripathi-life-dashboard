@@ -6,12 +6,11 @@ import '../../domain/catalogue/interview_prep.dart';
 import '../../domain/models/job_application.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/xp_rules.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/info_widgets.dart';
-import '../../shared/widgets/open_close_header.dart';
+import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/progress_widgets.dart';
+import '../../shared/widgets/sheet.dart';
 import 'job_details.dart';
 import 'jobs_view_model.dart';
 
@@ -27,26 +26,8 @@ class JobsView extends ConsumerWidget {
     return AppPage(
       title: 'Jobs',
       subtitle: 'Companies · applications · interview prep',
+      fillsWidth: true,
       firstColumn: [
-        EqualRow(
-          children: [
-            NumberCard(
-              value: '${state.sentThisWeek}',
-              caption: 'sent this week',
-              color: AppColors.accentLight,
-            ),
-            NumberCard(
-              value: '${state.waiting}',
-              caption: 'waiting',
-              color: AppColors.textSoft,
-            ),
-            NumberCard(
-              value: '${state.interviews}',
-              caption: 'interviews',
-              color: AppColors.amberLight,
-            ),
-          ],
-        ),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -59,109 +40,95 @@ class JobsView extends ConsumerWidget {
               ),
           ],
         ),
-        QuickAddField(hint: 'Add a company...', onAdd: viewModel.add),
-        if (state.isEmpty)
-          const EmptyState(
-            emoji: '💼',
-            title: 'No companies yet',
-            subtitle: 'What you add stays in this browser',
-          ),
-        for (final status in JobStatus.values)
-          if (state.withStatus(status) case final jobs when jobs.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                Text('${status.label} (${jobs.length})', style: AppText.label),
-                for (final job in jobs)
-                  _JobCard(
-                    key: ValueKey(job.id),
-                    job: job,
-                    isOpen: state.isOpen(job),
-                    onToggle: () => viewModel.toggleOpen(job),
-                    details: JobDetails(
-                      job: job,
-                      today: state.today,
-                      viewModel: viewModel,
-                    ),
-                  ),
-              ],
+        WidgetGrid([
+          Spot.medium(
+            AddWidget(
+              title: '💼 New company',
+              text: 'What you add stays in this browser.',
+              hint: 'Add a company...',
+              onAdd: (name) {
+                final id = viewModel.add(name);
+                if (id != null) _open(context, id);
+              },
             ),
-      ],
-      secondColumn: [
-        AppCard(
-          label: '🎤 Practise out loud',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              for (final question in practiceQuestions)
-                Text('• $question', style: AppText.body),
-              const Text(
-                'Each company has its own prep list when you open it.',
-                style: AppText.small,
-              ),
-            ],
           ),
-        ),
+          Spot.small(
+            NumberWidget(
+              title: '📤 Sent',
+              value: '${state.sentThisWeek}',
+              caption: 'this week · ${state.waiting} waiting for an answer',
+              color: AppColors.accentLight,
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: '🎤 Interviews',
+              value: '${state.interviews}',
+              color: AppColors.amberLight,
+            ),
+          ),
+          for (final status in JobStatus.values)
+            for (final job in state.withStatus(status))
+              Spot.medium(
+                _JobWidget(
+                  key: ValueKey(job.id),
+                  job: job,
+                  onTap: () => _open(context, job.id),
+                ),
+              ),
+          Spot.large(
+            HomeWidget(
+              title: '🎤 Practise out loud',
+              child: GlanceText(
+                [for (final question in practiceQuestions) '• $question']
+                    .join('\n\n'),
+              ),
+            ),
+          ),
+        ]),
       ],
     );
   }
+
+  void _open(BuildContext context, int id) => openSheet(context, (_, ref) {
+    final state = ref.watch(jobsViewModelProvider);
+    final job = state.data.jobs.where((job) => job.id == id).firstOrNull;
+    return job == null
+        ? null
+        : SheetContent(
+            title: job.company,
+            child: JobDetails(
+              job: job,
+              today: state.today,
+              viewModel: ref.read(jobsViewModelProvider.notifier),
+            ),
+          );
+  });
 }
 
-class _JobCard extends StatelessWidget {
-  const _JobCard({
-    super.key,
-    required this.job,
-    required this.isOpen,
-    required this.onToggle,
-    required this.details,
-  });
+class _JobWidget extends StatelessWidget {
+  const _JobWidget({super.key, required this.job, required this.onTap});
 
   final JobApplication job;
-  final bool isOpen;
-  final VoidCallback onToggle;
-  final Widget details;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    faded: job.status.isClosed && !isOpen,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        OpenCloseHeader(
-          isOpen: isOpen,
-          onTap: onToggle,
-          leading: ProgressRing(
-            percent: percentOf(job.prepDone.length, interviewPrep.length),
-            done: job.prepDone.length == interviewPrep.length,
-            color: Color(job.status.color),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(job.company, style: AppText.strong),
-              Text(
-                [
-                  if (job.role.isNotEmpty) job.role,
-                  job.kind.label,
-                  if (job.appliedOn.isNotEmpty)
-                    'sent ${shortDate(job.appliedOn)}',
-                ].join(' · '),
-                style: AppText.small,
-              ),
-              if (job.interviewDate.isNotEmpty)
-                Text(
-                  '🎤 ${longDate(job.interviewDate)}',
-                  style: AppText.small.copyWith(color: AppColors.amberLight),
-                ),
-            ],
-          ),
-        ),
-        if (isOpen) details,
-      ],
+  Widget build(BuildContext context) => ItemWidget(
+    onTap: onTap,
+    faded: job.status.isClosed,
+    leading: ProgressRing(
+      percent: percentOf(job.prepDone.length, interviewPrep.length),
+      done: job.prepDone.length == interviewPrep.length,
+      color: Color(job.status.color),
     ),
+    title: job.company,
+    lines: [
+      (job.status.label, Color(job.status.color)),
+      ([if (job.role.isNotEmpty) job.role, job.kind.label].join(' · '), null),
+      if (job.interviewDate.isNotEmpty)
+        ('Interview ${longDate(job.interviewDate)}', AppColors.amberLight)
+      else if (job.appliedOn.isNotEmpty)
+        ('sent ${shortDate(job.appliedOn)}', null),
+    ],
   );
 }

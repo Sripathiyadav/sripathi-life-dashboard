@@ -4,16 +4,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../firebase_options.dart';
 import 'cloud.dart';
-import 'firebase_config.dart';
+
+/// Set to try sync without the real project, see the README. Normally empty.
+const _emulatorHost = String.fromEnvironment('FIREBASE_EMULATOR');
 
 /// The account in Firebase. Every record is one document under
 /// `users/{user id}/records`, with its value as JSON text.
 class FirebaseCloud implements Cloud {
-  FirebaseCloud(this._options);
-
-  final FirebaseOptions _options;
-
   FirebaseAuth get _auth => FirebaseAuth.instance;
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
@@ -22,13 +21,18 @@ class FirebaseCloud implements Cloud {
 
   @override
   Future<void> start() async {
-    if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: _options);
+    // Here and not in main, so that the app also opens without internet.
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
     // The app has its own copy on the device. A second one would only hide
     // that there is no internet.
     _firestore.settings = const Settings(persistenceEnabled: false);
-    if (firebaseEmulatorHost.isNotEmpty) {
-      await _auth.useAuthEmulator(firebaseEmulatorHost, 9099);
-      _firestore.useFirestoreEmulator(firebaseEmulatorHost, 8080);
+    if (_emulatorHost.isNotEmpty) {
+      await _auth.useAuthEmulator(_emulatorHost, 9099);
+      _firestore.useFirestoreEmulator(_emulatorHost, 8080);
     }
   }
 
@@ -42,7 +46,7 @@ class FirebaseCloud implements Cloud {
   @override
   Future<bool> signIn() async {
     try {
-      if (firebaseEmulatorHost.isNotEmpty) {
+      if (_emulatorHost.isNotEmpty) {
         await _auth.signInWithCredential(_emulatorLogin);
       } else {
         await _auth.signInWithPopup(GoogleAuthProvider());

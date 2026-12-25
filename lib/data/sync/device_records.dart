@@ -33,12 +33,7 @@ class DeviceRecords {
   });
 
   /// Lists whose newest item stands first. The others grow at the end.
-  static const _newestFirst = {
-    'contentItems',
-    'weeklyReviews',
-    'moneyEntries',
-    'jobs',
-  };
+  static const _newestFirst = {'contentItems', 'weeklyReviews', 'jobs'};
 
   static String _idField(String section) =>
       section == 'weeklyReviews' ? 'weekKey' : 'id';

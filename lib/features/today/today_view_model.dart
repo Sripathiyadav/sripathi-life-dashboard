@@ -6,23 +6,36 @@ import '../../app/app_controller.dart';
 import '../../app/page_view_model.dart';
 import '../../domain/catalogue/habits.dart' as catalogue;
 import '../../domain/models/app_data.dart';
+import '../../domain/models/connection.dart';
 import '../../domain/models/day_mode.dart';
 import '../../domain/models/exam.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/level.dart';
 import '../../domain/models/plan_event.dart';
 import '../../domain/models/project.dart';
+import '../../domain/rules/calendar_rules.dart';
+import '../../domain/rules/connection_rules.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/day_rules.dart' as rules;
 import '../../domain/rules/exam_rules.dart';
 import '../../domain/rules/late_rules.dart';
+import '../../domain/rules/money_rules.dart';
 import '../../domain/rules/moon_rules.dart';
 import '../../domain/rules/streak_rules.dart';
 import '../../domain/rules/xp_rules.dart';
 
+const streakHelp =
+    'A day counts when you pick a mode or tick a to-do.\n\n'
+    '🧊 A freeze day covers a missed day by itself. You get '
+    '$freezeDaysPerMonth every month.\n\n'
+    '🎟️ Every $daysPerSkipPass active days earn a skip pass. It covers a '
+    'missed day when the freeze days are used up.\n\n'
+    'Without either, a missed day only takes $lostPerMissedDay off your '
+    'streak.';
+
 /// Everything the Today page shows.
 class TodayState {
-  const TodayState({required this.data, required this.now, this.newLevel});
+  TodayState({required this.data, required this.now, this.newLevel});
 
   final AppData data;
   final DateTime now;
@@ -42,6 +55,9 @@ class TodayState {
   int get totalXp => data.totalXp;
   Level get level => levelFor(totalXp);
 
+  /// Null at the top level.
+  Level? get nextLevel => levelAfter(level);
+
   /// Null until a mode is picked.
   DayMode? get mode => data.day.mode;
   List<Habit> get habits => mode == null ? const [] : habitsFor(mode!);
@@ -55,7 +71,19 @@ class TodayState {
 
   List<Project> get lateProjects => lateProjectsOf(data);
   List<PlanEvent> get missedPlans => missedPlansOf(data);
+  List<UpcomingItem> get upcoming => upcomingOf(data);
+  num get owedToYou =>
+      debtsOf(data.money).fold(0, (sum, person) => sum + person.left);
+  num get spentThisMonth =>
+      MonthSummary(monthOf(data.today), data.money).spending;
+
+  /// What the globe shows. Kept, so that the globe only changes with the data.
+  late final LifeGraph connections = connectionsOf(data);
+
   bool get hasLateTasks => lateProjects.isNotEmpty || missedPlans.isNotEmpty;
+
+  /// The line of the day, and the one of the mode.
+  String get starsText => [moonText, ?mode?.note].join('\n\n');
 
   /// Before a mode is picked, only habits that count every day are suggested.
   String get moonText => dailyLine(

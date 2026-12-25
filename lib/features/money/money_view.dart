@@ -3,21 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/money_categories.dart';
-import '../../domain/models/money.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/money_rules.dart';
 import '../../domain/rules/review_rules.dart';
 import '../../domain/rules/xp_rules.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/progress_widgets.dart';
+import '../../shared/widgets/sheet.dart';
 import 'entry_form.dart';
-import 'loan_card.dart';
+import 'loan_details.dart';
 import 'money_view_model.dart';
+import 'people_list.dart';
 
-/// The month's money, where it went, and the loan.
+/// The month's money, where it went, who owes you, and the loan.
 class MoneyView extends ConsumerWidget {
   const MoneyView({super.key});
 
@@ -26,97 +26,393 @@ class MoneyView extends ConsumerWidget {
     final state = ref.watch(moneyViewModelProvider);
     final viewModel = ref.read(moneyViewModelProvider.notifier);
     final summary = state.summary;
+    final month = monthName(state.month);
+
+    /// Opens a sheet that always shows the latest state.
+    void open(String title, Widget Function(MoneyState state) child) =>
+        openSheet(
+          context,
+          (_, ref) => SheetContent(
+            title: title,
+            child: child(ref.watch(moneyViewModelProvider)),
+          ),
+        );
+    void add({required bool isIncome}) => openSheet(
+      context,
+      (context, _) => SheetContent(
+        title: isIncome ? 'Money you earned' : 'Money you spent',
+        child: EntryForm(
+          isIncome: isIncome,
+          today: state.today,
+          recentPlaces: state.recentPlaces,
+          knownPeople: [for (final person in state.people) person.name],
+          onAdd: viewModel.addEntry,
+          onAdded: () => Navigator.pop(context),
+        ),
+      ),
+    );
+    void openEntries() => open(
+      'All money in $month',
+      (state) => EntryList(state: state, viewModel: viewModel),
+    );
+    void openPeople() => open(
+      'Who owes you',
+      (state) => PeopleList(state: state, viewModel: viewModel),
+    );
+    void openSpending() =>
+        open('Where it went in $month', (state) => _SpendingDetails(state));
 
     return AppPage(
       title: 'Money',
       subtitle: 'Income · spending · loan. Only kept in this browser.',
+      fillsWidth: true,
       firstColumn: [
-        Row(
-          children: [
-            IconButton.filledTonal(
-              onPressed: viewModel.showPreviousMonth,
-              tooltip: 'Previous month',
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: Text(
-                monthName(state.month),
-                textAlign: TextAlign.center,
-                style: AppText.strong,
-              ),
-            ),
-            IconButton.filledTonal(
-              onPressed: viewModel.showNextMonth,
-              tooltip: 'Next month',
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+        MonthSwitch(
+          text: month,
+          onPrevious: viewModel.showPreviousMonth,
+          onNext: viewModel.showNextMonth,
         ),
-        EqualRow(
-          children: [
-            _TotalCard('earned', summary.income, AppColors.greenLight),
-            _TotalCard('spent', summary.spending, AppColors.amberLight),
-            _TotalCard(
-              'left',
-              summary.left,
-              summary.left < 0 ? AppColors.redLight : AppColors.accentLight,
-            ),
-          ],
-        ),
-        EntryForm(today: state.today, onAdd: viewModel.addEntry),
-        _RentCard(state: state, viewModel: viewModel),
-        if (summary.entries.isNotEmpty)
-          AppCard(
-            label: 'All entries',
-            child: Column(
-              spacing: 8,
-              children: [
-                for (final entry in summary.entries)
-                  _EntryRow(
-                    entry: entry,
-                    onDelete: () => viewModel.deleteEntry(entry),
-                  ),
-              ],
+        WidgetGrid([
+          Spot.medium(
+            _AddWidget(
+              onSpent: () => add(isIncome: false),
+              onEarned: () => add(isIncome: true),
             ),
           ),
-      ],
-      secondColumn: [
-        LoanCard(state: state, viewModel: viewModel),
-        _SpendingCard(summary),
-        if (state.history.isNotEmpty) _HistoryCard(state.history),
+          Spot.small(
+            NumberWidget(
+              title: 'Spent',
+              value: euros(summary.spending),
+              caption: 'your part, without what others owe',
+              color: AppColors.amberLight,
+              onTap: openEntries,
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: 'Owed to you',
+              value: euros(state.owedToYou),
+              caption: _owedText(state),
+              color: AppColors.accentLight,
+              onTap: openPeople,
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: 'Earned',
+              value: euros(summary.income),
+              color: AppColors.greenLight,
+              onTap: openEntries,
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: 'Left',
+              value: euros(summary.left),
+              caption: 'earned minus spent',
+              color: summary.left < 0 ? AppColors.redLight : AppColors.text,
+              onTap: openEntries,
+            ),
+          ),
+          Spot.large(
+            _SpendingWidget(
+              state: state,
+              onSwitch: () => viewModel.showByPlace(!state.byPlace),
+              onTap: openSpending,
+            ),
+          ),
+          Spot.large(_PeopleWidget(state: state, onTap: openPeople)),
+          Spot.large(_EntriesWidget(state: state, onTap: openEntries)),
+          Spot.medium(
+            _LoanWidget(
+              state: state,
+              onTap: () => open(
+                'Loan',
+                (state) => LoanDetails(state: state, viewModel: viewModel),
+              ),
+            ),
+          ),
+          Spot.small(
+            NumberWidget(
+              title: '🏠 Rent',
+              value: state.money.rent == 0 ? '–' : euros(state.money.rent),
+              caption: state.canAddRent
+                  ? 'not in $month yet'
+                  : summary.hasRent
+                  ? '✅ in $month'
+                  : 'tap to type it once',
+              onTap: () => open(
+                'Rent',
+                (state) => _RentDetails(state: state, viewModel: viewModel),
+              ),
+            ),
+          ),
+          if (state.history.isNotEmpty)
+            Spot.medium(
+              _HistoryWidget(
+                history: state.history,
+                onTap: () => open(
+                  'Month by month',
+                  (state) => _HistoryDetails(state.history),
+                ),
+              ),
+            ),
+        ]),
       ],
     );
   }
+
+  static String _owedText(MoneyState state) {
+    final count = state.people.where((person) => !person.isSettled).length;
+    return switch (count) {
+      0 => 'nobody owes you',
+      1 => 'by 1 person',
+      _ => 'by $count people',
+    };
+  }
 }
 
-/// A total that shrinks instead of breaking into two lines.
-class _TotalCard extends StatelessWidget {
-  const _TotalCard(this.caption, this.amount, this.color);
+class _AddWidget extends StatelessWidget {
+  const _AddWidget({required this.onSpent, required this.onEarned});
 
-  final String caption;
-  final num amount;
-  final Color color;
+  final VoidCallback onSpent;
+  final VoidCallback onEarned;
 
   @override
-  Widget build(BuildContext context) => AppCard(
+  Widget build(BuildContext context) => HomeWidget(
+    title: 'Add money',
     child: Column(
-      spacing: 4,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: MainAxisAlignment.end,
+      spacing: 10,
       children: [
-        FittedBox(
-          child: Text(
-            euros(amount),
-            style: AppText.number.copyWith(color: color),
-          ),
+        const Expanded(
+          child: GlanceText('Where you spent it, or who you paid for.'),
         ),
-        Text(caption, style: AppText.small),
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: FilledButton(
+                onPressed: onSpent,
+                child: const Text('− Spent'),
+              ),
+            ),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: onEarned,
+                child: const Text('+ Earned'),
+              ),
+            ),
+          ],
+        ),
       ],
     ),
   );
 }
 
+/// The parts of the month's spending: name, colour, amount.
+List<(String, Color, num)> _partsOf(MoneyState state) => state.byPlace
+    ? [
+        for (final (place, amount) in state.summary.spendingByPlace)
+          (place.isEmpty ? 'No place typed' : place, AppColors.accent, amount),
+      ]
+    : [
+        for (final (category, amount) in state.summary.spendingByCategory)
+          (category.label, Color(category.color), amount),
+      ];
+
+class _SpendingWidget extends StatelessWidget {
+  const _SpendingWidget({
+    required this.state,
+    required this.onSwitch,
+    required this.onTap,
+  });
+
+  final MoneyState state;
+  final VoidCallback onSwitch;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = _partsOf(state);
+    return HomeWidget(
+      title: '📊 Where it went',
+      trailing: ChoicePill(
+        text: state.byPlace ? 'By place' : 'By kind',
+        selected: false,
+        onTap: onSwitch,
+      ),
+      onTap: onTap,
+      child: parts.isEmpty
+          ? const GlanceText(
+              'Add what you spend and where. The biggest part shows up here '
+              'first.',
+            )
+          : FitRows(
+              minHeight: 36,
+              maxHeight: 46,
+              rows: [
+                for (final (name, color, amount) in parts)
+                  _PartRow(
+                    name: name,
+                    color: color,
+                    amount: amount,
+                    total: state.summary.spending,
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+class _PartRow extends StatelessWidget {
+  const _PartRow({
+    required this.name,
+    required this.color,
+    required this.amount,
+    required this.total,
+  });
+
+  final String name;
+  final Color color;
+  final num amount;
+  final num total;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 4,
+    children: [
+      GlanceRow(name, end: '${euros(amount)} · ${percentOf(amount, total)}%'),
+      ProgressBar(percent: percentOf(amount, total), color: color),
+    ],
+  );
+}
+
+class _SpendingDetails extends StatelessWidget {
+  const _SpendingDetails(this.state);
+
+  final MoneyState state;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      if (state.summary.spending == 0)
+        const Text('Nothing spent in this month yet.', style: AppText.small),
+      for (final (name, color, amount) in _partsOf(state))
+        _PartRow(
+          name: name,
+          color: color,
+          amount: amount,
+          total: state.summary.spending,
+        ),
+    ],
+  );
+}
+
+class _PeopleWidget extends StatelessWidget {
+  const _PeopleWidget({required this.state, required this.onTap});
+
+  final MoneyState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => HomeWidget(
+    title: '🤝 Who owes you',
+    onTap: onTap,
+    child: state.people.isEmpty
+        ? const GlanceText(
+            'Paid for a group? Tap "Spent" and then "I paid for a group". Each '
+            'person shows up here with what they still owe.',
+          )
+        : FitRows(
+            rows: [
+              for (final person in state.people)
+                GlanceRow(
+                  person.name,
+                  dot: person.isSettled ? AppColors.green : AppColors.amber,
+                  end: person.isSettled ? 'paid back' : euros(person.left),
+                  endColor: person.isSettled
+                      ? AppColors.greenLight
+                      : AppColors.amberLight,
+                ),
+            ],
+          ),
+  );
+}
+
+class _EntriesWidget extends StatelessWidget {
+  const _EntriesWidget({required this.state, required this.onTap});
+
+  final MoneyState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = state.summary.entries;
+    return HomeWidget(
+      title: 'Latest',
+      onTap: onTap,
+      child: entries.isEmpty
+          ? const GlanceText('Nothing in this month yet.')
+          : FitRows(
+              rows: [
+                for (final entry in entries)
+                  GlanceRow(
+                    '${shortDate(entry.date)} · ${entryName(entry)}',
+                    dot: Color(categoryOf(entry).color),
+                    end: signedAmount(entry),
+                    endColor: categoryOf(entry).isIncome
+                        ? AppColors.greenLight
+                        : AppColors.textSoft,
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+class _LoanWidget extends StatelessWidget {
+  const _LoanWidget({required this.state, required this.onTap});
+
+  final MoneyState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final loan = state.loan;
+    final days = state.daysToRepayment;
+    final percent = percentOf(loan.paid, loan.total);
+    return ItemWidget(
+      onTap: onTap,
+      leading: ProgressRing(
+        percent: loan.total == 0 ? 0 : percent,
+        color: AppColors.green,
+      ),
+      title: loan.total == 0 ? '🏦 Loan' : '🏦 ${rupees(loan.left)} left',
+      lines: [
+        if (loan.total == 0)
+          ('Tap to type the amount once.', null)
+        else
+          ('${rupees(loan.paid)} of ${rupees(loan.total)} paid back', null),
+        if (days != null)
+          (
+            days > 0
+                ? 'Repayment starts in $days days'
+                : 'Repayment started ${fullDate(loan.repaymentStart)}',
+            AppColors.amberLight,
+          ),
+      ],
+    );
+  }
+}
+
 /// The rent is typed once and added to a month with one tap.
-class _RentCard extends StatelessWidget {
-  const _RentCard({required this.state, required this.viewModel});
+class _RentDetails extends StatelessWidget {
+  const _RentDetails({required this.state, required this.viewModel});
 
   final MoneyState state;
   final MoneyViewModel viewModel;
@@ -124,125 +420,60 @@ class _RentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rent = state.money.rent;
-    return AppCard(
-      label: '🏠 Rent per month in $everydayCurrency',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          AppTextField(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Labelled(
+          label: 'Rent per month in $everydayCurrency',
+          child: AppTextField(
             name: 'Rent per month',
             initialValue: rent == 0 ? '' : numberText(rent),
             numbersOnly: true,
             onChanged: viewModel.setRent,
           ),
-          if (state.canAddRent)
-            OutlinedButton(
-              onPressed: viewModel.addRent,
-              child: Text('Add rent to ${monthName(state.month)}'),
-            )
-          else if (state.summary.hasRent)
-            Text(
-              '✅ In the list of ${monthName(state.month)}',
-              style: AppText.small.copyWith(color: AppColors.greenLight),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EntryRow extends StatelessWidget {
-  const _EntryRow({required this.entry, required this.onDelete});
-
-  final MoneyEntry entry;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final category = categoryOf(entry);
-    return Row(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(category.label, style: AppText.body),
-              Text(
-                [
-                  shortDate(entry.date),
-                  if (entry.note.isNotEmpty) entry.note,
-                ].join(' · '),
-                style: AppText.small,
-              ),
-            ],
+        ),
+        if (state.canAddRent)
+          FilledButton(
+            onPressed: viewModel.addRent,
+            child: Text('Add rent to ${monthName(state.month)}'),
+          )
+        else if (state.summary.hasRent)
+          Text(
+            '✅ In the list of ${monthName(state.month)}',
+            style: AppText.small.copyWith(color: AppColors.greenLight),
           ),
-        ),
-        Text(
-          '${category.isIncome ? '+' : '−'}${euros(entry.amount)}',
-          style: AppText.body.copyWith(
-            color: category.isIncome ? AppColors.greenLight : null,
-          ),
-        ),
-        IconButton(
-          onPressed: () async {
-            final name = '${category.label} ${euros(entry.amount)}';
-            if (await confirmDelete(context, 'Delete $name?')) onDelete();
-          },
-          tooltip: 'Delete ${category.label}',
-          iconSize: 16,
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.close),
-        ),
       ],
     );
   }
 }
 
-/// Where the month's money went, the largest part first.
-class _SpendingCard extends StatelessWidget {
-  const _SpendingCard(this.summary);
+class _HistoryWidget extends StatelessWidget {
+  const _HistoryWidget({required this.history, required this.onTap});
 
-  final MonthSummary summary;
+  final List<MonthSummary> history;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final parts = summary.spendingByCategory;
-    return AppCard(
-      label: '📊 Where it went in ${monthName(summary.month)}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          if (parts.isEmpty)
-            const Text(
-              'Add what you spend, and the biggest part shows up here first.',
-              style: AppText.small,
-            ),
-          for (final (category, amount) in parts)
-            Column(
-              spacing: 4,
-              children: [
-                SpacedText(
-                  category.label,
-                  '${euros(amount)} · ${percentOf(amount, summary.spending)}%',
-                ),
-                ProgressBar(
-                  percent: percentOf(amount, summary.spending),
-                  color: Color(category.color),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => HomeWidget(
+    title: '📅 Month by month',
+    onTap: onTap,
+    child: FitRows(
+      rows: [
+        for (final month in history)
+          GlanceRow(
+            monthName(month.month),
+            end: '${euros(month.left)} left',
+            dot: month.left < 0 ? AppColors.red : AppColors.green,
+          ),
+      ],
+    ),
+  );
 }
 
 /// Earned and spent, month by month.
-class _HistoryCard extends StatelessWidget {
-  const _HistoryCard(this.months);
+class _HistoryDetails extends StatelessWidget {
+  const _HistoryDetails(this.months);
 
   final List<MonthSummary> months;
 
@@ -250,33 +481,30 @@ class _HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final largest = months
         .expand((month) => [month.income, month.spending])
-        .reduce((a, b) => a > b ? a : b);
-    return AppCard(
-      label: '📅 Month by month',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          for (final month in months)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                SpacedText(monthName(month.month), '${euros(month.left)} left'),
-                SpacedText('Earned', euros(month.income)),
-                ProgressBar(
-                  percent: percentOf(month.income, largest),
-                  color: AppColors.green,
-                ),
-                SpacedText('Spent', euros(month.spending)),
-                ProgressBar(
-                  percent: percentOf(month.spending, largest),
-                  color: AppColors.amber,
-                ),
-              ],
-            ),
-        ],
-      ),
+        .fold<num>(1, (a, b) => a > b ? a : b);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 18,
+      children: [
+        for (final month in months)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [
+              SpacedText(monthName(month.month), '${euros(month.left)} left'),
+              SpacedText('Earned', euros(month.income)),
+              ProgressBar(
+                percent: percentOf(month.income, largest),
+                color: AppColors.green,
+              ),
+              SpacedText('Spent', euros(month.spending)),
+              ProgressBar(
+                percent: percentOf(month.spending, largest),
+                color: AppColors.amber,
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

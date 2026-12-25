@@ -19,21 +19,29 @@ Change the hosting before this project is pushed to `main`.
 
 Repeat steps 3 and 4 after each change.
 
-## Set up sync, once
+## Sync
 
-1. In the [Firebase console](https://console.firebase.google.com), create a
-   project for Sri OS only. Leave Google Analytics off and add no card.
+The Firebase project is "Life-OS" (`life-os-d30c0`), on the free plan and with
+its database in Frankfurt. One step is left before the site goes online:
+
+- In the [Firebase console](https://console.firebase.google.com), under
+  **Authentication > Settings > Authorized domains**, add the address of the
+  site, such as `sripathi-os.netlify.app`. Without it, signing in only works on
+  the Mac.
+
+To set it up again in another project:
+
+1. Create a project for Sri OS only, and add no card.
 2. **Firestore Database:** create it in `europe-west3` (Frankfurt), in
    production mode. The place can't be changed later.
 3. **Firestore Database > Rules:** paste `firestore.rules`, put your Google
    address in place of `OWNER_EMAIL`, and publish. Don't save the address in
    this folder.
 4. **Authentication > Sign-in method:** turn on Google.
-5. **Authentication > Settings > Authorized domains:** add
-   `sripathi-os.netlify.app`. `localhost` has to be there too for trying it on
-   the Mac.
+5. **Authentication > Settings > Authorized domains:** add the address of the
+   site. `localhost` has to be there too for trying it on the Mac.
 6. **Project settings > Your apps:** add a web app, and copy its values into
-   `lib/data/sync/firebase_config.dart`.
+   `lib/firebase_options.dart`.
 
 ## On the phone
 

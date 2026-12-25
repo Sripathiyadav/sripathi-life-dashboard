@@ -1,4 +1,4 @@
-/// A plan in the week calendar.
+/// A plan in the calendar.
 class PlanEvent {
   const PlanEvent({
     required this.id,
@@ -40,9 +40,23 @@ class FixedDate {
     required this.date,
     required this.title,
     required this.color,
+    required this.page,
   });
 
   final String date;
   final String title;
   final int color;
+
+  /// The address of the page where it is edited.
+  final String page;
+}
+
+/// One line of the list of what comes next: a [plan] or a [fixed] date.
+class UpcomingItem {
+  const UpcomingItem({required this.date, this.plan, this.fixed});
+
+  /// The next day it happens.
+  final String date;
+  final PlanEvent? plan;
+  final FixedDate? fixed;
 }

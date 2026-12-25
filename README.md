@@ -6,14 +6,14 @@ projects, exams, goals, plans, jobs, money and content in one place.
 
 | Page | What it does |
 |---|---|
-| ⚡ Today | One main task on top, the countdown to the next exam, and the habits of a work, free or exam day. The "Late" card gathers what is overdue, and "What if" parks your questions as a tree. |
-| 🗓️ Week | A tile for each day with its plans, exams, interviews and deadlines. Tap a day for the details. |
+| ⚡ Today | One main task, the to-dos of a work, free or exam day, and a globe that shows how everything is connected. Late things, what comes up next and "What if" questions are below. |
+| 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan. |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |
 | 📚 Exams | Study hours, and how many a day are still needed |
 | 💼 Jobs | Companies, status of each application, and interview prep |
 | 🏛️ Uni | Universities, deadlines and the uni-assist status |
-| 💶 Money | Loan, rent, income, and where the money went |
+| 💶 Money | What you spent, where and when. Bills you paid for a group, and who still owes you. Loan, rent and income. |
 | 🏆 Habits | All habits and the level map |
 | 📱 Content | From idea to posted. Some ideas come with finished carousel slides. |
 | 🌙 Weekly review | One question at a time, with the week's numbers filled in |
@@ -52,6 +52,14 @@ lib/
 └── shared/     widgets that several pages use
 ```
 
+### The widgets
+
+Every page is a grid of widgets like on an iPhone home screen, in three sizes:
+`Spot.small`, `Spot.medium` and `Spot.large`. `WidgetGrid` in
+`shared/widgets/home_widget.dart` puts each one in the first free place, so they
+arrange themselves on every screen. A widget only shows the essentials; a tap
+opens the rest with `openSheet` from `shared/widgets/sheet.dart`.
+
 ### How a tap travels (MVVM)
 
 1. **View**, `today_view.dart`: draws the page. A tap calls the view model.
@@ -76,6 +84,8 @@ All paths are inside `lib/`.
 | Streak, freeze days and skip passes | `domain/rules/streak_rules.dart` |
 | Content ideas and their slides | `domain/catalogue/content_plan.dart` |
 | Kinds of income and spending | `domain/catalogue/money_categories.dart` |
+| What the globe connects | `domain/rules/connection_rules.dart` and `domain/catalogue/connections.dart` |
+| Order and sizes of the widgets on Today | `features/today/today_view.dart` |
 | Interview prep | `domain/catalogue/interview_prep.dart` |
 | When the daily reminder comes | `domain/rules/reminder_rules.dart` |
 | When a project is stale or urgent | `domain/rules/project_rules.dart` |
@@ -107,7 +117,7 @@ internet. After you sign in with Google under Settings, it is also kept in your
 Firebase account and shared with your other devices. Export a backup every
 Sunday under Settings.
 
-This repository is public. Amounts, universities and companies are typed in the
+This repository is public. Amounts, people, universities and companies are typed in the
 app and never belong in the code. A backup file has them all, so keep it out of
 this folder.
 
@@ -134,7 +144,7 @@ Java) with the rules open to `demo@example.com`, and run the app with
 `--dart-define=FIREBASE_EMULATOR=localhost`:
 
 ```bash
-firebase emulators:start --project demo-sri-os --only auth,firestore
+firebase emulators:start --project life-os-d30c0 --only auth,firestore
 ```
 
 ## The old React version

@@ -2,69 +2,91 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 
-/// The smoked glass box that most things sit in.
-class AppCard extends StatelessWidget {
-  const AppCard({
+/// The smoked glass that every widget and card is made of.
+class GlassBox extends StatelessWidget {
+  const GlassBox({
     super.key,
     required this.child,
-    this.label,
-    this.lineColor = AppColors.cardLine,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = AppRadius.card,
     this.tint,
-    this.barColor,
     this.faded = false,
+    this.onTap,
   });
+
+  final Widget child;
+  final EdgeInsets padding;
+  final double radius;
+
+  /// Colours the glass.
+  final Color? tint;
+
+  /// For things that are finished or paused.
+  final bool faded;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = this.tint ?? Colors.transparent;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: const BorderSide(color: AppColors.cardLine, width: 0.5),
+    );
+    final padded = Padding(padding: padding, child: child);
+    return Opacity(
+      opacity: faded ? 0.72 : 1,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: shape,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.alphaBlend(tint, AppColors.card),
+              Color.alphaBlend(tint, AppColors.cardEnd),
+            ],
+          ),
+          shadows: const [
+            BoxShadow(
+              color: Color(0x40000000),
+              blurRadius: 18,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: onTap == null
+              ? padded
+              : Semantics(
+                  button: true,
+                  child: InkWell(onTap: onTap, child: padded),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Glass that grows with what is in it, for forms and long lists. What fits on
+/// the grid is a `HomeWidget`.
+class AppCard extends StatelessWidget {
+  const AppCard({super.key, required this.child, this.label});
 
   final Widget child;
 
   /// A small heading above [child].
   final String? label;
-  final Color lineColor;
-
-  /// Colours the glass, for a card that has to stand out.
-  final Color? tint;
-
-  /// Draws a coloured bar along the left edge.
-  final Color? barColor;
-
-  /// For things that are finished or paused.
-  final bool faded;
 
   @override
   Widget build(BuildContext context) {
     final label = this.label;
-    final barColor = this.barColor;
-    final tint = this.tint ?? Colors.transparent;
-    return Opacity(
-      opacity: faded ? 0.72 : 1,
-      child: Material(
-        color: Colors.transparent,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: BorderSide(color: lineColor),
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(tint, AppColors.card),
-                Color.alphaBlend(tint, AppColors.cardEnd),
-              ],
-            ),
-            border: barColor == null
-                ? null
-                : Border(left: BorderSide(color: barColor, width: 3)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [if (label != null) SmallLabel(label), child],
-            ),
-          ),
-        ),
+    return GlassBox(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [if (label != null) SmallLabel(label), child],
       ),
     );
   }

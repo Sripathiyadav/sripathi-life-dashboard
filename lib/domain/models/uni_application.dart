@@ -45,7 +45,7 @@ class UniApplication {
   final String university;
   final String program;
 
-  /// `YYYY-MM-DD`, or empty. Also shown on the Week page.
+  /// `YYYY-MM-DD`, or empty. Also shown on the calendar.
   final String deadline;
   final UniStatus status;
   final UniAssistStatus uniAssist;

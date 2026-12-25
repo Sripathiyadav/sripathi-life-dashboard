@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../domain/catalogue/content_plan.dart';
 import '../../domain/models/content_item.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
 
 typedef AddContent = void Function({
@@ -15,10 +14,12 @@ typedef AddContent = void Function({
 
 /// The form for a new piece of content.
 class ContentForm extends StatefulWidget {
-  const ContentForm({super.key, required this.onAdd, required this.onCancel});
+  const ContentForm({super.key, required this.onAdd, required this.onClose});
 
   final AddContent onAdd;
-  final VoidCallback onCancel;
+
+  /// Called after adding and to cancel.
+  final VoidCallback onClose;
 
   @override
   State<ContentForm> createState() => _ContentFormState();
@@ -31,86 +32,87 @@ class _ContentFormState extends State<ContentForm> {
   var _platform = contentPlatforms.keys.first;
   var _status = ContentStatus.idea;
 
-  void _add() => widget.onAdd(
-    title: _title,
-    pillar: _pillar,
-    format: _format,
-    platform: _platform,
-    status: _status,
-  );
+  void _add() {
+    if (_title.trim().isEmpty) return;
+    widget.onAdd(
+      title: _title,
+      pillar: _pillar,
+      format: _format,
+      platform: _platform,
+      status: _status,
+    );
+    widget.onClose();
+  }
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    label: 'New piece',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        AppTextField(
-          name: 'Title',
-          initialValue: _title,
-          hint: 'Title / idea...',
-          autofocus: true,
-          onChanged: (text) => _title = text,
-          onSubmitted: _add,
-        ),
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: AppDropdown(
-                name: 'Pillar',
-                value: _pillar,
-                options: {for (final p in contentPillars) p.id: p.label},
-                onChanged: (value) => setState(() => _pillar = value),
-              ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      AppTextField(
+        name: 'Title',
+        initialValue: _title,
+        hint: 'Title / idea...',
+        autofocus: true,
+        onChanged: (text) => _title = text,
+        onSubmitted: _add,
+      ),
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: AppDropdown(
+              name: 'Pillar',
+              value: _pillar,
+              options: {for (final p in contentPillars) p.id: p.label},
+              onChanged: (value) => setState(() => _pillar = value),
             ),
-            Expanded(
-              child: AppDropdown(
-                name: 'Format',
-                value: _format,
-                options: {for (final f in contentFormats) f: f},
-                onChanged: (value) => setState(() => _format = value),
-              ),
+          ),
+          Expanded(
+            child: AppDropdown(
+              name: 'Format',
+              value: _format,
+              options: {for (final f in contentFormats) f: f},
+              onChanged: (value) => setState(() => _format = value),
             ),
-          ],
-        ),
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: AppDropdown(
-                name: 'Platform',
-                value: _platform,
-                options: contentPlatforms,
-                onChanged: (value) => setState(() => _platform = value),
-              ),
+          ),
+        ],
+      ),
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: AppDropdown(
+              name: 'Platform',
+              value: _platform,
+              options: contentPlatforms,
+              onChanged: (value) => setState(() => _platform = value),
             ),
-            Expanded(
-              child: AppDropdown(
-                name: 'Status',
-                value: _status,
-                options: {for (final s in ContentStatus.values) s: s.label},
-                onChanged: (value) => setState(() => _status = value),
-              ),
+          ),
+          Expanded(
+            child: AppDropdown(
+              name: 'Status',
+              value: _status,
+              options: {for (final s in ContentStatus.values) s: s.label},
+              onChanged: (value) => setState(() => _status = value),
             ),
-          ],
-        ),
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: FilledButton(onPressed: _add, child: const Text('Add')),
+          ),
+        ],
+      ),
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: FilledButton(onPressed: _add, child: const Text('Add')),
+          ),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: widget.onClose,
+              child: const Text('Cancel'),
             ),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: widget.onCancel,
-                child: const Text('Cancel'),
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
+          ),
+        ],
+      ),
+    ],
   );
 }

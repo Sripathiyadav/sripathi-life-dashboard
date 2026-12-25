@@ -13,10 +13,9 @@ import '../../domain/rules/numbers.dart';
 
 /// Everything the Goals page shows.
 class GoalsState {
-  const GoalsState({required this.goals, this.formOpen = false});
+  const GoalsState(this.goals);
 
   final List<Goal> goals;
-  final bool formOpen;
 
   /// The habit that counts [goal], or null.
   Habit? habitOf(Goal goal) =>
@@ -37,19 +36,8 @@ final goalsViewModelProvider =
     );
 
 class GoalsViewModel extends PageViewModel<GoalsState> {
-  var _formOpen = false;
-
   @override
-  GoalsState stateFor(AppData data) =>
-      GoalsState(goals: data.goals, formOpen: _formOpen);
-
-  void openForm() => _setForm(true);
-  void closeForm() => _setForm(false);
-
-  void _setForm(bool open) {
-    _formOpen = open;
-    refresh();
-  }
+  GoalsState stateFor(AppData data) => GoalsState(data.goals);
 
   /// Adds the goal from the form. [target] is what was typed; anything that is
   /// not a number above 1 counts as 1.
@@ -71,7 +59,6 @@ class GoalsViewModel extends PageViewModel<GoalsState> {
         habitId: habitId,
       ),
     );
-    closeForm();
   }
 
   void addIdea(GoalIdea idea) => _add(

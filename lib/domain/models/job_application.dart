@@ -47,7 +47,7 @@ class JobApplication {
   /// `YYYY-MM-DD`, or empty while it is not sent.
   final String appliedOn;
 
-  /// `YYYY-MM-DD`, or empty. Also shown on the Week page.
+  /// `YYYY-MM-DD`, or empty. Also shown on the calendar.
   final String interviewDate;
   final String link;
   final String notes;

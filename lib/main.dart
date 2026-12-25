@@ -9,7 +9,6 @@ import 'data/local/browser_store.dart';
 import 'data/local/local_app_data_repository.dart';
 import 'data/sync/cloud_sync_repository.dart';
 import 'data/sync/firebase_cloud.dart';
-import 'data/sync/firebase_config.dart';
 import 'domain/rules/dates.dart';
 
 Future<void> main() async {
@@ -26,12 +25,7 @@ Future<void> main() async {
         appDataRepositoryProvider.overrideWithValue(repository),
         savedDataProvider.overrideWithValue(savedData),
         syncRepositoryProvider.overrideWithValue(
-          CloudSyncRepository(
-            store: store,
-            cloud: firebaseOptions == null
-                ? null
-                : FirebaseCloud(firebaseOptions!),
-          ),
+          CloudSyncRepository(store: store, cloud: FirebaseCloud()),
         ),
       ],
       child: const SriOsApp(),
