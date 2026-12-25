@@ -24,11 +24,11 @@ class GoalsView extends ConsumerWidget {
     final ideas = state.ideas;
 
     return AppPage(
-      title: '🎯 2027 Goals',
+      title: '2027 Goals',
       subtitle: goals.isEmpty
           ? 'Pick 3 to 5. Fewer goals get finished.'
           : '${state.reachedCount} of ${goals.length} reached',
-      children: [
+      firstColumn: [
         if (goals.isEmpty && !state.formOpen)
           const EmptyState(
             emoji: '🎯',
@@ -108,7 +108,7 @@ class _GoalCard extends StatelessWidget {
               ProgressRing(
                 percent: goal.percent,
                 done: goal.isReached,
-                color: goal.isReached ? AppColors.green : AppColors.purple,
+                color: goal.isReached ? AppColors.green : AppColors.accent,
               ),
               const SizedBox(width: 4),
               Expanded(

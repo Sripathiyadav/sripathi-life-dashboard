@@ -34,7 +34,7 @@ class HabitTile extends StatelessWidget {
             color: done ? Color(mode.accentBackground) : AppColors.raised,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.box),
               side: BorderSide(
                 color: done
                     ? accent.withValues(alpha: 0.33)
@@ -100,6 +100,8 @@ class _TickBox extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       border: Border.all(color: done ? color : AppColors.textFaint, width: 1.5),
     ),
-    child: done ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+    child: done
+        ? const Icon(Icons.check, size: 14, color: AppColors.onAccent)
+        : null,
   );
 }

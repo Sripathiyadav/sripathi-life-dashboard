@@ -23,9 +23,9 @@ class HabitsView extends ConsumerWidget {
     final bestMode = state.bestMode;
 
     return AppPage(
-      title: '🏆 Habit Tracker',
+      title: 'Habit Tracker',
       subtitle: 'XP system · streaks · level progression',
-      children: [
+      firstColumn: [
         _LevelCard(state),
         EqualRow(
           children: [
@@ -47,6 +47,8 @@ class HabitsView extends ConsumerWidget {
           ],
         ),
         const _XpByModeCard(),
+      ],
+      secondColumn: [
         AppCard(
           label: 'Level progression',
           child: Column(
@@ -94,7 +96,7 @@ class _LevelCard extends StatelessWidget {
     final level = state.level;
     final next = state.nextLevel;
     return AppCard(
-      color: const Color(0xFF16162A),
+      tint: AppColors.accent.withValues(alpha: 0.12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
@@ -123,7 +125,7 @@ class _LevelCard extends StatelessWidget {
                     '${state.totalXp}',
                     style: AppText.number.copyWith(
                       fontSize: 30,
-                      color: AppColors.purpleLight,
+                      color: AppColors.accentLight,
                     ),
                   ),
                   const Text('total XP', style: AppText.small),
@@ -134,13 +136,13 @@ class _LevelCard extends StatelessWidget {
           if (next == null)
             Text(
               '${level.emoji} Maximum level reached. ${level.badge}.',
-              style: AppText.small.copyWith(color: AppColors.purpleLight),
+              style: AppText.small.copyWith(color: AppColors.accentLight),
             )
           else ...[
             XpBar(
               current: state.totalXp - level.minXp,
               max: next.minXp - level.minXp,
-              color: AppColors.purple,
+              color: AppColors.accent,
             ),
             Text(
               '${next.minXp - state.totalXp} XP to ${next.emoji} ${next.badge}',
@@ -250,7 +252,7 @@ class _HabitRow extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: done ? AppColors.greenBackground : AppColors.raised,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Row(
         spacing: 12,

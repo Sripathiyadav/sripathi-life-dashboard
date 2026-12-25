@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,54 +56,239 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   Widget build(BuildContext context) {
-    final inMore = moreDestinations.any((page) => page.path == widget.path);
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          widget.child,
-          // A tap next to the open menu closes it.
-          if (_moreOpen)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _moreOpen = false),
-            ),
-        ],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          border: Border(top: BorderSide(color: AppColors.cardLine)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppPage.maxWidth),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_moreOpen) _MoreMenu(onOpen: _open),
-                  Row(
-                    children: [
-                      for (final page in mainDestinations)
-                        _Tab(
-                          icon: page.icon,
-                          label: page.label,
-                          active: page.path == widget.path,
-                          onTap: () => _open(page),
-                        ),
-                      _Tab(
-                        icon: '➕',
-                        label: 'More',
-                        active: _moreOpen || inMore,
-                        onTap: () => setState(() => _moreOpen = !_moreOpen),
+    final isWide = AppPage.isWide(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const _ForestBackground(),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          extendBody: true,
+          body: isWide
+              ? Row(
+                  children: [
+                    _SideMenu(path: widget.path, onOpen: _open),
+                    Expanded(
+                      // Its own container, or the page would hide the menu
+                      // from screen readers.
+                      child: Semantics(container: true, child: widget.child),
+                    ),
+                  ],
+                )
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    widget.child,
+                    // A tap next to the open menu closes it.
+                    if (_moreOpen)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() => _moreOpen = false),
                       ),
-                    ],
+                  ],
+                ),
+          bottomNavigationBar: isWide ? null : _bottomBar(),
+        ),
+      ],
+    );
+  }
+
+  Widget _bottomBar() {
+    final inMore = moreDestinations.any((page) => page.path == widget.path);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppPage.maxWidth),
+          child: _GlassPanel(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_moreOpen) _MoreMenu(onOpen: _open),
+                Row(
+                  children: [
+                    for (final page in mainDestinations)
+                      _Tab(
+                        icon: page.icon,
+                        label: page.label,
+                        active: page.path == widget.path,
+                        onTap: () => _open(page),
+                      ),
+                    _Tab(
+                      icon: Icons.more_horiz,
+                      label: 'More',
+                      active: _moreOpen || inMore,
+                      onTap: () => setState(() => _moreOpen = !_moreOpen),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The snowy forest behind every page. Made by tool/forest.py.
+class _ForestBackground extends StatelessWidget {
+  const _ForestBackground();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppColors.background,
+      image: DecorationImage(
+        image: AssetImage('assets/images/forest.jpg'),
+        fit: BoxFit.cover,
+        alignment: Alignment(0.35, 0),
+      ),
+    ),
+    // Darker towards the bottom, so the text stays easy to read.
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x260A121B), Color(0x8C0A121B)],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Frosted glass that blurs what moves behind it.
+class _GlassPanel extends StatelessWidget {
+  const _GlassPanel({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final corners = BorderRadius.circular(AppRadius.card);
+    return ClipRRect(
+      borderRadius: corners,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Material(
+          color: AppColors.cardEnd.withValues(alpha: 0.75),
+          shape: RoundedRectangleBorder(
+            borderRadius: corners,
+            side: const BorderSide(color: AppColors.cardLine),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// All pages in a menu on the left, for wide screens.
+class _SideMenu extends StatelessWidget {
+  const _SideMenu({required this.path, required this.onOpen});
+
+  final String path;
+  final ValueChanged<AppDestination> onOpen;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 8, 20),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 190,
+          child: _GlassPanel(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 2,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: AppColors.accent,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.bolt,
+                            size: 18,
+                            color: AppColors.onAccent,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            'Sri OS',
+                            style: AppText.title.copyWith(fontSize: 18),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  for (final page in [...mainDestinations, ...moreDestinations])
+                    _SideMenuItem(
+                      page: page,
+                      active: page.path == path,
+                      onTap: () => onOpen(page),
+                    ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SideMenuItem extends StatelessWidget {
+  const _SideMenuItem({
+    required this.page,
+    required this.active,
+    required this.onTap,
+  });
+
+  final AppDestination page;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? Colors.white : AppColors.textMuted;
+    return Semantics(
+      button: true,
+      selected: active,
+      label: page.label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: active ? AppColors.track : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.box),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              spacing: 12,
+              children: [
+                Icon(page.icon, size: 18, color: color),
+                Expanded(
+                  child: Text(
+                    page.label,
+                    style: AppText.body.copyWith(color: color),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -119,7 +305,7 @@ class _Tab extends StatelessWidget {
     required this.onTap,
   });
 
-  final String icon;
+  final IconData icon;
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -134,27 +320,37 @@ class _Tab extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        child: Opacity(
-          opacity: active ? 1 : 0.6,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Column(
-              spacing: 4,
-              children: [
-                Text(icon, style: const TextStyle(fontSize: 16, height: 1)),
-                FittedBox(
-                  child: Text(
-                    label,
-                    style: AppText.small.copyWith(
-                      fontWeight: active ? FontWeight.w600 : null,
-                      color: active
-                          ? AppColors.purpleLight
-                          : AppColors.textMuted,
-                    ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            spacing: 4,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: active ? AppColors.accent : Colors.transparent,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: active ? AppColors.onAccent : AppColors.textSoft,
+                ),
+              ),
+              FittedBox(
+                child: Text(
+                  label,
+                  style: AppText.small.copyWith(
+                    fontWeight: active ? FontWeight.w600 : null,
+                    color: active ? AppColors.accentLight : AppColors.textMuted,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -183,10 +379,15 @@ class _MoreMenu extends StatelessWidget {
                 onPressed: () => onOpen(page),
                 style: OutlinedButton.styleFrom(
                   alignment: Alignment.centerLeft,
-                  backgroundColor: AppColors.card,
                   padding: const EdgeInsets.all(12),
                 ),
-                child: Text('${page.icon}  ${page.label}'),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    Icon(page.icon, size: 18),
+                    Expanded(child: Text(page.label)),
+                  ],
+                ),
               ),
             ),
         ],

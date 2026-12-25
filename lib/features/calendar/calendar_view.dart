@@ -19,12 +19,12 @@ class CalendarView extends ConsumerWidget {
     final viewModel = ref.read(calendarViewModelProvider.notifier);
 
     return AppPage(
-      title: '🗓️ Week',
+      title: 'Week',
       subtitle: 'Your plans, exams and deadlines',
-      children: [
+      firstColumn: [
         Row(
           children: [
-            IconButton.outlined(
+            IconButton.filledTonal(
               onPressed: viewModel.showPreviousWeek,
               tooltip: 'Previous week',
               icon: const Icon(Icons.chevron_left),
@@ -41,7 +41,7 @@ class CalendarView extends ConsumerWidget {
                         TextSpan(
                           text: '  back to today',
                           style: AppText.small.copyWith(
-                            color: AppColors.purpleLight,
+                            color: AppColors.accentLight,
                           ),
                         ),
                     ],
@@ -50,14 +50,18 @@ class CalendarView extends ConsumerWidget {
                 ),
               ),
             ),
-            IconButton.outlined(
+            IconButton.filledTonal(
               onPressed: viewModel.showNextWeek,
               tooltip: 'Next week',
               icon: const Icon(Icons.chevron_right),
             ),
           ],
         ),
-        for (final day in state.days)
+        for (final day in state.days.take(4))
+          _DayCard(state: state, viewModel: viewModel, day: day),
+      ],
+      secondColumn: [
+        for (final day in state.days.skip(4))
           _DayCard(state: state, viewModel: viewModel, day: day),
       ],
     );
@@ -81,7 +85,7 @@ class _DayCard extends StatelessWidget {
     final name = '${weekdayNames[weekdayOf(day)]} ${dayOfMonth(day)}';
     final editing = state.editing;
     return AppCard(
-      lineColor: isToday ? AppColors.purple : AppColors.cardLine,
+      lineColor: isToday ? AppColors.accent : AppColors.cardLine,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
@@ -94,7 +98,7 @@ class _DayCard extends StatelessWidget {
                   style: AppText.small.copyWith(
                     fontWeight: FontWeight.w500,
                     color: isToday
-                        ? AppColors.purpleLight
+                        ? AppColors.accentLight
                         : AppColors.textMuted,
                   ),
                 ),
@@ -141,7 +145,7 @@ class _FixedDateRow extends StatelessWidget {
     padding: const EdgeInsets.all(8),
     decoration: BoxDecoration(
       color: Color(date.color).withValues(alpha: 0.13),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.box),
     ),
     child: Text(
       date.title,
@@ -166,8 +170,8 @@ class _PlanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.purple.withValues(alpha: 0.11),
-    borderRadius: BorderRadius.circular(8),
+    color: AppColors.accent.withValues(alpha: 0.11),
+    borderRadius: BorderRadius.circular(AppRadius.box),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
@@ -179,7 +183,7 @@ class _PlanRow extends StatelessWidget {
             if (plan.time.isNotEmpty)
               Text(
                 plan.time,
-                style: AppText.small.copyWith(color: AppColors.purpleLight),
+                style: AppText.small.copyWith(color: AppColors.accentLight),
               ),
             Expanded(
               child: Text(

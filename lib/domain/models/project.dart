@@ -1,9 +1,9 @@
 enum ProjectStatus {
-  notStarted('🔴 Not started', 0xFFE24B4A),
-  inProgress('🟡 In progress', 0xFFBA7517),
-  onTrack('🟢 On track', 0xFF639922),
-  paused('⏸️ Paused', 0xFF777777),
-  done('✅ Done', 0xFF7F77DD);
+  notStarted('🔴 Not started', 0xFFE5838C),
+  inProgress('🟡 In progress', 0xFFDDB273),
+  onTrack('🟢 On track', 0xFF6CC5A6),
+  paused('⏸️ Paused', 0xFF94A6B6),
+  done('✅ Done', 0xFF8ACBFF);
 
   const ProjectStatus(this.label, this.color);
 

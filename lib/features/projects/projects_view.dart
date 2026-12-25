@@ -25,9 +25,9 @@ class ProjectsView extends ConsumerWidget {
     final viewModel = ref.read(projectsViewModelProvider.notifier);
 
     return AppPage(
-      title: '📦 Project Board',
+      title: 'Project Board',
       subtitle: 'All ${projectInfos.length} streams — no hiding from reality',
-      children: [
+      firstColumn: [
         const NotionLink(
           url: NotionLinks.projects,
           label: 'Open Project Board in Notion',

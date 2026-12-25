@@ -23,9 +23,9 @@ class ContentView extends ConsumerWidget {
     final viewModel = ref.read(contentViewModelProvider.notifier);
 
     return AppPage(
-      title: '📱 Content Pipeline',
+      title: 'Content Pipeline',
       subtitle: 'New IG + YT — Tech & Life abroad angle',
-      children: [
+      firstColumn: [
         const NotionLink(
           url: NotionLinks.content,
           label: 'Open Content Strategy in Notion',
@@ -45,12 +45,12 @@ class ContentView extends ConsumerWidget {
             NumberCard(
               value: '${state.ideas}',
               caption: 'Ideas banked',
-              color: AppColors.purpleLight,
+              color: AppColors.accentLight,
             ),
           ],
         ),
         AppCard(
-          lineColor: const Color(0x551D9E75),
+          lineColor: const Color(0x557FD6D9),
           child: Text(
             '🎯 Weekly target: 2× IG posts + 1× YT Short · Batch film on free '
             'days · 3 pillars: Tech, Life in 🇩🇪, Career',

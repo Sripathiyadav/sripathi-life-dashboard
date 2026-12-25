@@ -9,18 +9,18 @@ enum DayMode {
     note:
         'Every work day you still hit the non-negotiables is a point for '
         'Saturn. Commute = German time.',
-    accent: 0xFFE24B4A,
-    accentBackground: 0xFF1E1212,
-    accentLight: 0xFFF87171,
+    accent: 0xFFE5838C,
+    accentBackground: 0x29E5838C,
+    accentLight: 0xFFF7AAB0,
   ),
   free(
     label: 'Free Day',
     emoji: '🟢',
     tagline: 'Execute. No excuses.',
     note: 'Jupiter likes momentum. Batch cook, batch film, batch apply.',
-    accent: 0xFF639922,
-    accentBackground: 0xFF0D1A06,
-    accentLight: 0xFF86C144,
+    accent: 0xFF6CC5A6,
+    accentBackground: 0x296CC5A6,
+    accentLight: 0xFF9BE0C8,
   ),
   exam(
     label: 'Exam Day',
@@ -29,9 +29,9 @@ enum DayMode {
     note:
         'Saturn rewards steady prep. Past papers beat passive reading. '
         'Hardest subject first.',
-    accent: 0xFFBA7517,
-    accentBackground: 0xFF1A1200,
-    accentLight: 0xFFF5A623,
+    accent: 0xFFDDB273,
+    accentBackground: 0x29DDB273,
+    accentLight: 0xFFF1CF9C,
   );
 
   const DayMode({

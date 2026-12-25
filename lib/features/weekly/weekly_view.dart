@@ -24,11 +24,11 @@ class WeeklyView extends ConsumerWidget {
     final question = state.question;
 
     return AppPage(
-      title: '🌙 Weekly Review',
+      title: 'Weekly Review',
       subtitle: 'Every Sunday · 20 min · Non-negotiable',
-      children: [
+      firstColumn: [
         AppCard(
-          barColor: AppColors.purple,
+          barColor: AppColors.accent,
           child: Text(
             '"Rahu rewards movement. Saturn rewards discipline. Mercury '
             'rewards visibility. Pick the one most relevant to this week."',
@@ -66,7 +66,7 @@ class _XpCard extends StatelessWidget {
   static const _fullWeek = 800;
 
   static const _gradeColors = {
-    'S': AppColors.purpleLight,
+    'S': AppColors.accentLight,
     'A': AppColors.greenLight,
     'B': AppColors.amberLight,
     'C': AppColors.redLight,
@@ -87,7 +87,7 @@ class _XpCard extends StatelessWidget {
                 '$xp',
                 style: AppText.number.copyWith(
                   fontSize: 36,
-                  color: AppColors.purpleLight,
+                  color: AppColors.accentLight,
                 ),
               ),
               const Text(
@@ -96,7 +96,7 @@ class _XpCard extends StatelessWidget {
               ),
               ProgressBar(
                 percent: percentOf(xp, _fullWeek),
-                color: AppColors.purple,
+                color: AppColors.accent,
               ),
             ],
           ),
@@ -143,7 +143,7 @@ class _PastReviewCard extends StatelessWidget {
               Text(review.badge, style: AppText.small),
             Text(
               '${review.xpEarned} XP',
-              style: AppText.small.copyWith(color: AppColors.purpleLight),
+              style: AppText.small.copyWith(color: AppColors.accentLight),
             ),
           ],
         ),

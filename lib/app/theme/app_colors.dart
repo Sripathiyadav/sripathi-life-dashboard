@@ -1,31 +1,44 @@
 import 'package:flutter/material.dart';
 
-/// Every colour the screens share. The colours of modes, projects and pillars
-/// sit next to their data in `domain/`.
+/// Every colour the screens share: smoked glass over a snowy forest, with one
+/// ice blue accent. The colours of modes, projects and pillars sit next to
+/// their data in `domain/`.
 abstract final class AppColors {
-  static const background = Color(0xFF0A0A0A);
-  static const card = Color(0xFF111111);
-  static const cardLine = Color(0xFF222222);
-  static const raised = Color(0xFF1A1A1A);
-  static const raisedLine = Color(0xFF2A2A2A);
-  static const field = Color(0xFF111827);
-  static const track = Color(0xFF1F2937);
+  static const background = Color(0xFF0A121B);
 
-  static const text = Color(0xFFF0F0F0);
-  static const textSoft = Color(0xFFD1D5DB);
-  static const textMuted = Color(0xFF9CA3AF);
-  static const textFaint = Color(0xFF7C8493);
-  static const label = Color(0xFF858585);
+  /// The glass of a card, from its top left to its bottom right corner.
+  static const card = Color(0xE6223040);
+  static const cardEnd = Color(0xEB121B26);
+  static const cardLine = Color(0x1FBFDDF5);
 
-  static const purple = Color(0xFF7F77DD);
-  static const purpleLight = Color(0xFFA9A3EE);
-  static const green = Color(0xFF639922);
-  static const greenLight = Color(0xFF86C144);
-  static const greenBackground = Color(0xFF0D1A06);
-  static const amber = Color(0xFFBA7517);
-  static const amberLight = Color(0xFFF5A623);
-  static const amberBackground = Color(0xFF1A1200);
-  static const red = Color(0xFFE24B4A);
-  static const redLight = Color(0xFFF87171);
-  static const redBackground = Color(0xFF1E1212);
+  /// Lighter boxes inside a card.
+  static const raised = Color(0x14CFE6FA);
+  static const raisedLine = Color(0x1ACFE6FA);
+  static const field = Color(0x4D060C13);
+  static const track = Color(0x24CFE6FA);
+
+  /// Menus and dialogs, which need a solid colour.
+  static const menu = Color(0xFF1B2733);
+
+  static const text = Color(0xFFF2F7FB);
+  static const textSoft = Color(0xFFD3DEE8);
+  static const textMuted = Color(0xFFAABAC8);
+  static const textFaint = Color(0xFF94A6B6);
+  static const label = Color(0xFFB4C3D0);
+
+  static const accent = Color(0xFF8ACBFF);
+  static const accentLight = Color(0xFFB9DFFF);
+
+  /// Text and ticks on top of [accent] and the other bright colours.
+  static const onAccent = Color(0xFF0B1A28);
+
+  static const green = Color(0xFF6CC5A6);
+  static const greenLight = Color(0xFF9BE0C8);
+  static const greenBackground = Color(0x296CC5A6);
+  static const amber = Color(0xFFDDB273);
+  static const amberLight = Color(0xFFF1CF9C);
+  static const amberBackground = Color(0x29DDB273);
+  static const red = Color(0xFFE5838C);
+  static const redLight = Color(0xFFF7AAB0);
+  static const redBackground = Color(0x29E5838C);
 }

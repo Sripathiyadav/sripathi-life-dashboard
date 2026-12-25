@@ -9,13 +9,13 @@ const contentPillars = [
   ContentPillar(
     id: 'tech',
     label: '💻 Tech',
-    color: 0xFF7F77DD,
+    color: 0xFF8ACBFF,
     examples: ['Flutter tip in 60s', 'How I built the job automator'],
   ),
   ContentPillar(
     id: 'life',
     label: '🇩🇪 Life in Germany',
-    color: 0xFF1D9E75,
+    color: 0xFF7FD6D9,
     examples: [
       'A day in my life: job + masters + side project',
       'Cooking Indian food with German ingredients',
@@ -25,7 +25,7 @@ const contentPillars = [
   ContentPillar(
     id: 'career',
     label: '🚀 Career',
-    color: 0xFFBA7517,
+    color: 0xFFDDB273,
     examples: [
       'My CV before vs after',
       'Job rejection — what I learned',

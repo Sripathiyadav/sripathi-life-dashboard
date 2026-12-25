@@ -27,7 +27,7 @@ class TodayView extends ConsumerWidget {
     final newLevel = state.newLevel;
 
     return AppPage(
-      children: [
+      firstColumn: [
         if (newLevel != null) _LevelUpCard(newLevel),
         _HeaderCard(state),
         AstroNote(state.moonText),
@@ -41,6 +41,8 @@ class TodayView extends ConsumerWidget {
             onPlanDone: viewModel.finishPlan,
             onPlanToToday: viewModel.movePlanToToday,
           ),
+      ],
+      secondColumn: [
         if (mode == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 40),
@@ -90,7 +92,7 @@ class _LevelUpCard extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     child: AppCard(
-      lineColor: AppColors.purple.withValues(alpha: 0.4),
+      lineColor: AppColors.accent.withValues(alpha: 0.4),
       child: Row(
         spacing: 12,
         children: [
@@ -142,7 +144,7 @@ class _HeaderCard extends StatelessWidget {
                     Text(state.dateText, style: AppText.small),
                     Text(
                       state.greetingText,
-                      style: AppText.title.copyWith(fontSize: 20),
+                      style: AppText.title.copyWith(fontSize: 22),
                     ),
                   ],
                 ),
@@ -177,24 +179,30 @@ class _HeaderCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Text.rich(
-            TextSpan(
-              text: '${state.totalXp}',
-              style: AppText.number.copyWith(fontSize: 30),
-              children: [
-                TextSpan(
-                  text: '  / $goalXp XP to ${levels.last.badge}',
-                  style: AppText.small,
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    text: '${state.totalXp}',
+                    style: AppText.number.copyWith(fontSize: 40),
+                    children: [
+                      TextSpan(
+                        text: ' XP\nof $goalXp to ${levels.last.badge}',
+                        style: AppText.small,
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+              ArcGauge(
+                percent: percentOf(state.totalXp, goalXp),
+                caption: 'to the top',
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          ProgressBar(
-            percent: percentOf(state.totalXp, goalXp),
-            color: AppColors.purple,
-          ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           ExcludeSemantics(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -243,14 +251,14 @@ class _ModeCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: Color(selected.accentBackground),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.box),
               ),
               child: Row(
                 spacing: 8,
                 children: [
                   Expanded(
                     child: Text(
-                      '${selected.emoji} ${selected.tagline}',
+                      selected.tagline,
                       style: AppText.small.copyWith(
                         color: Color(selected.accentLight),
                       ),
@@ -277,6 +285,12 @@ class _ModeButton extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  IconData get _icon => switch (mode) {
+    DayMode.work => Icons.work_outline,
+    DayMode.free => Icons.wb_sunny_outlined,
+    DayMode.exam => Icons.school_outlined,
+  };
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
@@ -285,7 +299,7 @@ class _ModeButton extends StatelessWidget {
       color: selected ? Color(mode.accentBackground) : AppColors.raised,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.box),
         side: BorderSide(
           color: selected ? Color(mode.accent) : AppColors.raisedLine,
           width: selected ? 1.5 : 1,
@@ -298,7 +312,11 @@ class _ModeButton extends StatelessWidget {
           child: Column(
             spacing: 8,
             children: [
-              Text(mode.emoji, style: const TextStyle(fontSize: 20)),
+              Icon(
+                _icon,
+                size: 22,
+                color: selected ? Color(mode.accentLight) : AppColors.textMuted,
+              ),
               Text(
                 mode.label,
                 textAlign: TextAlign.center,
@@ -334,6 +352,11 @@ class _HabitsCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
+        SegmentBar(
+          filled: state.doneCount,
+          total: state.habits.length,
+          color: Color(mode.accent),
+        ),
         if (state.allDone) const _AllDoneNote(),
         for (final habit in state.habits)
           HabitTile(
@@ -361,7 +384,7 @@ class _AllDoneNote extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: AppColors.greenBackground,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.box),
       border: Border.all(color: AppColors.green.withValues(alpha: 0.67)),
     ),
     child: Row(

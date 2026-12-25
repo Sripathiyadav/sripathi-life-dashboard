@@ -39,10 +39,11 @@ class StatBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final note = this.note;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.field,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.cardLine),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +95,7 @@ class NumberCard extends StatelessWidget {
 
 /// A small coloured pill.
 class Pill extends StatelessWidget {
-  const Pill(this.text, {super.key, this.color = AppColors.purple});
+  const Pill(this.text, {super.key, this.color = AppColors.accent});
 
   final String text;
   final Color color;
@@ -103,7 +104,7 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.13),
+      color: color.withValues(alpha: 0.18),
       borderRadius: BorderRadius.circular(99),
     ),
     child: Text(
@@ -113,7 +114,7 @@ class Pill extends StatelessWidget {
   );
 }
 
-/// The purple note with the stars.
+/// The blue note with the stars.
 class AstroNote extends StatelessWidget {
   const AstroNote(this.text, {super.key});
 
@@ -121,21 +122,21 @@ class AstroNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(AppRadius.box),
     child: Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.purple.withValues(alpha: 0.07),
+        color: AppColors.card,
         border: Border(
           left: BorderSide(
-            color: AppColors.purple.withValues(alpha: 0.4),
+            color: AppColors.accent.withValues(alpha: 0.4),
             width: 3,
           ),
         ),
       ),
       child: Text(
         '✨ $text',
-        style: AppText.small.copyWith(color: AppColors.textMuted, height: 1.6),
+        style: AppText.small.copyWith(color: AppColors.textSoft, height: 1.6),
       ),
     ),
   );

@@ -14,21 +14,28 @@ abstract final class AppText {
     fontWeight: FontWeight.w600,
   );
   static const title = TextStyle(
-    fontSize: 18,
+    fontSize: 24,
     color: Colors.white,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500,
+    letterSpacing: -0.3,
   );
   static const number = TextStyle(
-    fontSize: 24,
+    fontSize: 26,
     color: AppColors.text,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w400,
+    letterSpacing: -0.5,
   );
   static const label = TextStyle(
-    fontSize: 10,
+    fontSize: 13,
     color: AppColors.label,
     fontWeight: FontWeight.w500,
-    letterSpacing: 0.8,
   );
+}
+
+/// How round the corners are.
+abstract final class AppRadius {
+  static const card = 22.0;
+  static const box = 14.0;
 }
 
 abstract final class AppTheme {
@@ -37,9 +44,7 @@ abstract final class AppTheme {
 
   /// The app is always dark.
   static ThemeData get dark {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
-    );
+    const shape = StadiumBorder();
     const buttonText = TextStyle(
       fontFamily: 'Figtree',
       fontFamilyFallback: emojiFont,
@@ -48,7 +53,7 @@ abstract final class AppTheme {
     );
     const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.box),
       borderSide: BorderSide(color: color),
     );
 
@@ -58,11 +63,11 @@ abstract final class AppTheme {
       fontFamilyFallback: emojiFont,
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.purple,
+        seedColor: AppColors.accent,
         brightness: Brightness.dark,
-        primary: AppColors.purple,
-        onPrimary: Colors.white,
-        surface: AppColors.card,
+        primary: AppColors.accent,
+        onPrimary: AppColors.onAccent,
+        surface: AppColors.menu,
         error: AppColors.red,
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -75,13 +80,17 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textMuted,
+          foregroundColor: AppColors.textSoft,
+          backgroundColor: AppColors.raised,
           side: const BorderSide(color: AppColors.raisedLine),
           shape: shape,
           textStyle: buttonText,
           padding: buttonPadding,
           minimumSize: const Size(40, 40),
         ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(foregroundColor: AppColors.textSoft),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -95,12 +104,12 @@ abstract final class AppTheme {
         filled: true,
         fillColor: AppColors.field,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 10,
+          horizontal: 12,
           vertical: 12,
         ),
         hintStyle: AppText.small,
         enabledBorder: border(AppColors.track),
-        focusedBorder: border(AppColors.purple),
+        focusedBorder: border(AppColors.accent),
       ),
       sliderTheme: const SliderThemeData(trackHeight: 4),
     );

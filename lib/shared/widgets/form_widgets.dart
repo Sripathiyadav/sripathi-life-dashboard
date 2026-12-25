@@ -171,7 +171,7 @@ class _PickerField extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: AppColors.field,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.box),
       side: const BorderSide(color: AppColors.track),
     ),
     clipBehavior: Clip.antiAlias,
@@ -238,7 +238,7 @@ class AppDropdown<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: AppColors.field,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.box),
         border: Border.all(color: AppColors.track),
       ),
       child: DropdownButtonHideUnderline(
@@ -247,7 +247,7 @@ class AppDropdown<T> extends StatelessWidget {
           isExpanded: true,
           isDense: true,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          dropdownColor: AppColors.field,
+          dropdownColor: AppColors.menu,
           style: AppText.small.copyWith(
             fontFamily: 'Figtree',
             fontFamilyFallback: AppTheme.emojiFont,
@@ -276,7 +276,7 @@ class ChoicePill extends StatelessWidget {
     required this.text,
     required this.selected,
     required this.onTap,
-    this.color = AppColors.purple,
+    this.color = AppColors.accent,
   });
 
   final String text;
@@ -289,7 +289,7 @@ class ChoicePill extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? color.withValues(alpha: 0.2) : AppColors.raised,
+      color: selected ? color : AppColors.raised,
       clipBehavior: Clip.antiAlias,
       shape: StadiumBorder(
         side: BorderSide(color: selected ? color : AppColors.raisedLine),
@@ -300,7 +300,10 @@ class ChoicePill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           child: Text(
             text,
-            style: AppText.small.copyWith(color: selected ? color : null),
+            style: AppText.small.copyWith(
+              color: selected ? AppColors.onAccent : AppColors.textSoft,
+              fontWeight: selected ? FontWeight.w600 : null,
+            ),
           ),
         ),
       ),

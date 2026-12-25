@@ -25,11 +25,11 @@ class ExamsView extends ConsumerWidget {
     final daysToNext = state.daysToNext;
 
     return AppPage(
-      title: '📚 Exam War Room',
+      title: 'Exam War Room',
       subtitle:
           '${state.exams.map((e) => e.name).join(' · ')}'
           ' — Winter exams 2027',
-      children: [
+      firstColumn: [
         EqualRow(
           children: [
             NumberCard(
@@ -80,6 +80,8 @@ class ExamsView extends ConsumerWidget {
               viewModel: viewModel,
             ),
           ),
+      ],
+      secondColumn: [
         const _RecallRulesCard(),
         const NotionLink(
           url: NotionLinks.exams,
@@ -107,7 +109,7 @@ class _NoDatesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppCard(
     lineColor: AppColors.red.withValues(alpha: 0.5),
-    color: AppColors.redBackground,
+    tint: AppColors.redBackground,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,

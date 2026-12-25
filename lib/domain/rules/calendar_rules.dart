@@ -22,7 +22,7 @@ List<FixedDate> fixedDatesOf(AppData data) => [
       FixedDate(
         date: exam.date,
         title: '📚 ${exam.name} exam',
-        color: 0xFFE24B4A,
+        color: 0xFFE5838C,
       ),
   for (final project in projectsOf(data))
     if (project.info.id != examsProjectId &&

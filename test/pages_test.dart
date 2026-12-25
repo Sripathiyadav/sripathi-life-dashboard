@@ -77,12 +77,12 @@ void main() {
     await openPage(tester, 'Projects');
     await tester.tap(find.textContaining('Werkstudent Job'));
     await tester.pumpAndSettle();
-    expect(find.text('NEXT ACTION'), findsOneWidget);
+    expect(find.text('Next action'), findsOneWidget);
     await openPage(tester, 'Content');
     await tester.ensureVisible(find.text('+ Add content piece'));
     await tester.tap(find.text('+ Add content piece'));
     await tester.pumpAndSettle();
-    expect(find.text('NEW PIECE'), findsOneWidget);
+    expect(find.text('New piece'), findsOneWidget);
   });
 
   testWidgets('the late card and the review fit a small phone', (tester) async {

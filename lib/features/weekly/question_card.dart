@@ -35,7 +35,7 @@ class QuestionCard extends StatelessWidget {
         children: [
           ProgressBar(
             percent: percentOf(number, count),
-            color: AppColors.purple,
+            color: AppColors.accent,
           ),
           Text(question.text, style: AppText.title),
           // A new key gives every question its own fresh field.

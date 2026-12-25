@@ -18,11 +18,11 @@ class SettingsView extends ConsumerWidget {
     final viewModel = ref.read(settingsViewModelProvider.notifier);
 
     return AppPage(
-      title: '⚙️ Settings',
+      title: 'Settings',
       subtitle: 'Backup · restore · data',
-      children: [
+      firstColumn: [
         AppCard(
-          barColor: AppColors.purple,
+          barColor: AppColors.accent,
           child: Text(
             'Why backup matters: all your data lives in this browser. If you '
             "clear browser data or switch devices, it's gone. Export weekly "
@@ -38,7 +38,7 @@ class SettingsView extends ConsumerWidget {
             NumberCard(
               value: '${state.totalXp}',
               caption: 'total XP',
-              color: AppColors.purpleLight,
+              color: AppColors.accentLight,
             ),
             NumberCard(
               value: '${state.streak}🔥',

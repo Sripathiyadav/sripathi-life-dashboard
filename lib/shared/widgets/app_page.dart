@@ -2,28 +2,52 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 
-/// The frame of every page: a scrolling column, as wide as a phone.
+/// The frame of every page: a scrolling column, as wide as a phone. On a wide
+/// screen [secondColumn] moves next to [firstColumn] instead of below it.
 class AppPage extends StatelessWidget {
-  const AppPage({super.key, this.title, this.subtitle, required this.children});
+  const AppPage({
+    super.key,
+    this.title,
+    this.subtitle,
+    required this.firstColumn,
+    this.secondColumn = const [],
+  });
 
   final String? title;
   final String? subtitle;
-  final List<Widget> children;
+  final List<Widget> firstColumn;
+  final List<Widget> secondColumn;
 
   static const maxWidth = 512.0;
+  static const _wideMaxWidth = 1080.0;
+
+  /// From this width on, pages have two columns and the menu is on the left.
+  static const wideFrom = 1000.0;
+
+  static bool isWide(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= wideFrom;
 
   @override
   Widget build(BuildContext context) {
     final title = this.title;
     final subtitle = this.subtitle;
+    final twoColumns = secondColumn.isNotEmpty && isWide(context);
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxWidth),
+            constraints: BoxConstraints(
+              maxWidth: twoColumns ? _wideMaxWidth : maxWidth,
+            ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
+              padding: EdgeInsets.fromLTRB(
+                12,
+                20,
+                12,
+                // The bar at the bottom floats over the page.
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
@@ -37,10 +61,27 @@ class AppPage extends StatelessWidget {
                           child: Text(title, style: AppText.title),
                         ),
                         if (subtitle != null)
-                          Text(subtitle, style: AppText.small),
+                          Text(
+                            subtitle,
+                            style: AppText.small.copyWith(
+                              color: AppColors.textSoft,
+                            ),
+                          ),
                       ],
                     ),
-                  ...children,
+                  if (twoColumns)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 12,
+                      children: [
+                        Expanded(child: _Column(firstColumn)),
+                        Expanded(child: _Column(secondColumn)),
+                      ],
+                    )
+                  else ...[
+                    ...firstColumn,
+                    ...secondColumn,
+                  ],
                 ],
               ),
             ),
@@ -49,4 +90,17 @@ class AppPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Column extends StatelessWidget {
+  const _Column(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: children,
+  );
 }

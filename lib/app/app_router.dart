@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/calendar/calendar_view.dart';
@@ -17,26 +17,51 @@ class AppDestination {
   const AppDestination(this.path, this.icon, this.label, this.view);
 
   final String path;
-  final String icon;
+  final IconData icon;
   final String label;
   final Widget view;
 }
 
 /// The tabs in the bar at the bottom.
 const mainDestinations = [
-  AppDestination('/', '⚡', 'Today', TodayView()),
-  AppDestination('/calendar', '🗓️', 'Week', CalendarView()),
-  AppDestination('/goals', '🎯', 'Goals', GoalsView()),
-  AppDestination('/projects', '📦', 'Projects', ProjectsView()),
-  AppDestination('/exams', '📚', 'Exams', ExamsView()),
+  AppDestination('/', Icons.bolt_outlined, 'Today', TodayView()),
+  AppDestination(
+    '/calendar',
+    Icons.calendar_today_outlined,
+    'Week',
+    CalendarView(),
+  ),
+  AppDestination('/goals', Icons.flag_outlined, 'Goals', GoalsView()),
+  AppDestination(
+    '/projects',
+    Icons.layers_outlined,
+    'Projects',
+    ProjectsView(),
+  ),
+  AppDestination('/exams', Icons.school_outlined, 'Exams', ExamsView()),
 ];
 
 /// The pages behind "More".
 const moreDestinations = [
-  AppDestination('/habits', '🏆', 'Habits', HabitsView()),
-  AppDestination('/content', '📱', 'Content', ContentView()),
-  AppDestination('/weekly', '🌙', 'Weekly review', WeeklyView()),
-  AppDestination('/settings', '⚙️', 'Settings', SettingsView()),
+  AppDestination(
+    '/habits',
+    Icons.emoji_events_outlined,
+    'Habits',
+    HabitsView(),
+  ),
+  AppDestination('/content', Icons.movie_outlined, 'Content', ContentView()),
+  AppDestination(
+    '/weekly',
+    Icons.nightlight_outlined,
+    'Weekly review',
+    WeeklyView(),
+  ),
+  AppDestination(
+    '/settings',
+    Icons.settings_outlined,
+    'Settings',
+    SettingsView(),
+  ),
 ];
 
 GoRouter createRouter() => GoRouter(

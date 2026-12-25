@@ -133,7 +133,7 @@ class _HoursPerDayBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: critical ? AppColors.redBackground : AppColors.amberBackground,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Column(
         spacing: 4,

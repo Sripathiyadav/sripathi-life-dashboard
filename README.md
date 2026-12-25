@@ -77,6 +77,7 @@ All paths are inside `lib/`.
 | The questions of the Sunday review | `ReviewQuestion` in `features/weekly/weekly_view_model.dart` |
 | Links to Notion | `domain/catalogue/notion_links.dart` |
 | Colours and text sizes | `app/theme/` |
+| The forest behind the pages | `assets/images/forest.jpg` (drawn by `tool/forest.py`) |
 
 Never change the `id` of a habit, project or exam: your progress is saved under
 it. After adding a new emoji, run `tool/emoji_font.sh`.
