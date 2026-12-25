@@ -120,6 +120,20 @@ class MoneyViewModel extends PageViewModel<MoneyState> {
     refresh();
   }
 
+  /// Opens the month of an entry with its details.
+  void showEntry(int id) {
+    final entry = data.money.entries.where((e) => e.id == id).firstOrNull;
+    if (entry == null) return;
+    _openEntryId = id;
+    _show(monthOf(entry.date));
+  }
+
+  /// Opens the shares of a person, by the name in small letters.
+  void showPerson(String name) {
+    _openPerson = name;
+    refresh();
+  }
+
   /// Adds the entry from the form and shows its month. [people] are the others
   /// you paid for; the amount is split evenly between them, and you when
   /// [withMe] is true. False when [amount] is not a number above 0.

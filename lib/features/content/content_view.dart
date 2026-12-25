@@ -117,7 +117,7 @@ class ContentView extends ConsumerWidget {
         Spot.medium(
           ItemWidget(
             key: ValueKey(item.id),
-            onTap: () => _open(context, item),
+            onTap: () => openContent(context, item.id),
             faded: item.status == ContentStatus.posted,
             leading: Text(
               item.status.label.split(' ').first,
@@ -166,24 +166,6 @@ class ContentView extends ConsumerWidget {
       ),
     ),
   );
-
-  void _open(BuildContext context, ContentItem opened) =>
-      openSheet(context, (_, ref) {
-        final item = ref
-            .watch(contentViewModelProvider)
-            .items
-            .where((item) => item.id == opened.id)
-            .firstOrNull;
-        return item == null
-            ? null
-            : SheetContent(
-                title: item.title,
-                child: _ItemDetails(
-                  item: item,
-                  viewModel: ref.read(contentViewModelProvider.notifier),
-                ),
-              );
-      });
 }
 
 Color? _pillarColor(String id) {
@@ -250,3 +232,21 @@ class _ItemDetails extends StatelessWidget {
     ],
   );
 }
+
+/// Shows one piece of content.
+void openContent(BuildContext context, int id) => openSheet(context, (_, ref) {
+  final item = ref
+      .watch(contentViewModelProvider)
+      .items
+      .where((item) => item.id == id)
+      .firstOrNull;
+  return item == null
+      ? null
+      : SheetContent(
+          title: item.title,
+          child: _ItemDetails(
+            item: item,
+            viewModel: ref.read(contentViewModelProvider.notifier),
+          ),
+        );
+});

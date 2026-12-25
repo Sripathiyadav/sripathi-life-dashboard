@@ -1,16 +1,12 @@
 /// What a habit works towards, by the ids of the habit, the exam and the
-/// project. The globe on Today draws these links. All its other links come
-/// from what you enter: the habit that counts a goal, dates on the calendar,
-/// and names that you mention in a goal or a plan.
+/// project. The graph on Today draws these links. All its other links come
+/// from what you enter, see `connection_rules.dart`.
 const examOfHabit = {'itsm': 's1'};
 const projectOfHabit = {'german': 'german', 'content': 'content'};
 
-/// The project that all job applications belong to.
+/// The projects that all job applications and all content belong to.
 const jobsProjectId = 'werkstudent';
-
-/// Money categories that belong to another area.
-const jobMoneyCategoryId = 'warehouse';
-const uniMoneyCategoryId = 'study';
+const contentProjectId = 'content';
 
 /// Words that start many names, so they do not tell which one is meant.
 const commonNameWords = {

@@ -124,13 +124,7 @@ class MoneyView extends ConsumerWidget {
           Spot.large(_PeopleWidget(state: state, onTap: openPeople)),
           Spot.large(_EntriesWidget(state: state, onTap: openEntries)),
           Spot.medium(
-            _LoanWidget(
-              state: state,
-              onTap: () => open(
-                'Loan',
-                (state) => LoanDetails(state: state, viewModel: viewModel),
-              ),
-            ),
+            _LoanWidget(state: state, onTap: () => openLoan(context)),
           ),
           Spot.small(
             NumberWidget(
@@ -141,10 +135,7 @@ class MoneyView extends ConsumerWidget {
                   : summary.hasRent
                   ? '✅ in $month'
                   : 'tap to type it once',
-              onTap: () => open(
-                'Rent',
-                (state) => _RentDetails(state: state, viewModel: viewModel),
-              ),
+              onTap: () => openRent(context),
             ),
           ),
           if (state.history.isNotEmpty)
@@ -508,3 +499,44 @@ class _HistoryDetails extends StatelessWidget {
     );
   }
 }
+
+void openLoan(BuildContext context) => _openMoney(
+  context,
+  (_) => 'Loan',
+  (state, viewModel) => LoanDetails(state: state, viewModel: viewModel),
+);
+
+void openRent(BuildContext context) => _openMoney(
+  context,
+  (_) => 'Rent',
+  (state, viewModel) => _RentDetails(state: state, viewModel: viewModel),
+);
+
+/// Shows one entry in the list of its month.
+void openEntry(BuildContext context, int id) => _openMoney(
+  context,
+  (state) => 'All money in ${monthName(state.month)}',
+  (state, viewModel) => EntryList(state: state, viewModel: viewModel),
+  before: (viewModel) => viewModel.showEntry(id),
+);
+
+/// Shows what one person owes you. [name] is in small letters.
+void openPerson(BuildContext context, String name) => _openMoney(
+  context,
+  (_) => 'Who owes you',
+  (state, viewModel) => PeopleList(state: state, viewModel: viewModel),
+  before: (viewModel) => viewModel.showPerson(name),
+);
+
+void _openMoney(
+  BuildContext context,
+  String Function(MoneyState state) title,
+  Widget Function(MoneyState state, MoneyViewModel viewModel) child, {
+  void Function(MoneyViewModel viewModel)? before,
+}) => openSheetOf(context, moneyViewModelProvider, (ref) {
+  final state = ref.watch(moneyViewModelProvider);
+  return SheetContent(
+    title: title(state),
+    child: child(state, ref.read(moneyViewModelProvider.notifier)),
+  );
+}, before: before ?? (_) {});

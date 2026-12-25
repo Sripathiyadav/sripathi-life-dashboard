@@ -54,6 +54,30 @@ Future<void> openSheet(
         );
 }
 
+/// [openSheet] for one item of a page that may not be on screen: [before] tells
+/// the view model of [provider] which one, and [after] runs when it is closed.
+Future<void> openSheetOf<V extends AutoDisposeNotifier<S>, S>(
+  BuildContext context,
+  AutoDisposeNotifierProvider<V, S> provider,
+  SheetContent? Function(WidgetRef ref) content, {
+  required void Function(V viewModel) before,
+  void Function(V viewModel)? after,
+}) async {
+  // Keeps the view model, which else goes away together with its page.
+  final page = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).listen(provider, (_, _) {});
+  final viewModel = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(provider.notifier);
+  before(viewModel);
+  await openSheet(context, (_, ref) => content(ref));
+  after?.call(viewModel);
+  page.close();
+}
+
 class _Sheet extends ConsumerStatefulWidget {
   const _Sheet(this.content);
 

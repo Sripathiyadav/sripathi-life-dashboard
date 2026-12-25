@@ -37,7 +37,7 @@ class GoalsView extends ConsumerWidget {
                 habit: state.habitOf(goal),
                 onRaise: () => viewModel.raise(goal),
                 onLower: () => viewModel.lower(goal),
-                onTap: () => _open(context, goal),
+                onTap: () => openGoal(context, goal.id),
               ),
             ),
           Spot.medium(
@@ -105,50 +105,51 @@ class GoalsView extends ConsumerWidget {
           ),
         );
       });
-
-  void _open(BuildContext context, Goal opened) => openSheet(context, (
-    context,
-    ref,
-  ) {
-    final state = ref.watch(goalsViewModelProvider);
-    final goal = state.goals.where((goal) => goal.id == opened.id).firstOrNull;
-    if (goal == null) return null;
-    final habit = state.habitOf(goal);
-    return SheetContent(
-      title: goal.title,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          XpBar(
-            current: goal.current,
-            max: goal.target,
-            unit: goal.unit,
-            color: goal.isReached ? AppColors.green : AppColors.accent,
-          ),
-          if (habit != null)
-            Text(
-              '${habit.icon} counts itself from ${habit.label}',
-              style: AppText.small.copyWith(color: AppColors.greenLight),
-            ),
-          if (goal.why.isNotEmpty) Text(goal.why, style: AppText.body),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () async {
-                if (await confirmDelete(context, 'Delete "${goal.title}"?')) {
-                  ref.read(goalsViewModelProvider.notifier).delete(goal);
-                }
-              },
-              style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
-              child: const Text('Delete'),
-            ),
-          ),
-        ],
-      ),
-    );
-  });
 }
+
+/// Shows one goal.
+void openGoal(BuildContext context, int id) => openSheet(context, (
+  context,
+  ref,
+) {
+  final state = ref.watch(goalsViewModelProvider);
+  final goal = state.goals.where((goal) => goal.id == id).firstOrNull;
+  if (goal == null) return null;
+  final habit = state.habitOf(goal);
+  return SheetContent(
+    title: goal.title,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        XpBar(
+          current: goal.current,
+          max: goal.target,
+          unit: goal.unit,
+          color: goal.isReached ? AppColors.green : AppColors.accent,
+        ),
+        if (habit != null)
+          Text(
+            '${habit.icon} counts itself from ${habit.label}',
+            style: AppText.small.copyWith(color: AppColors.greenLight),
+          ),
+        if (goal.why.isNotEmpty) Text(goal.why, style: AppText.body),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () async {
+              if (await confirmDelete(context, 'Delete "${goal.title}"?')) {
+                ref.read(goalsViewModelProvider.notifier).delete(goal);
+              }
+            },
+            style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
+            child: const Text('Delete'),
+          ),
+        ),
+      ],
+    ),
+  );
+});
 
 class _GoalWidget extends StatelessWidget {
   const _GoalWidget({

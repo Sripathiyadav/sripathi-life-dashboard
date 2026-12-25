@@ -48,7 +48,7 @@ class JobsView extends ConsumerWidget {
               hint: 'Add a company...',
               onAdd: (name) {
                 final id = viewModel.add(name);
-                if (id != null) _open(context, id);
+                if (id != null) openJob(context, id);
               },
             ),
           ),
@@ -73,7 +73,7 @@ class JobsView extends ConsumerWidget {
                 _JobWidget(
                   key: ValueKey(job.id),
                   job: job,
-                  onTap: () => _open(context, job.id),
+                  onTap: () => openJob(context, job.id),
                 ),
               ),
           Spot.large(
@@ -89,21 +89,6 @@ class JobsView extends ConsumerWidget {
       ],
     );
   }
-
-  void _open(BuildContext context, int id) => openSheet(context, (_, ref) {
-    final state = ref.watch(jobsViewModelProvider);
-    final job = state.data.jobs.where((job) => job.id == id).firstOrNull;
-    return job == null
-        ? null
-        : SheetContent(
-            title: job.company,
-            child: JobDetails(
-              job: job,
-              today: state.today,
-              viewModel: ref.read(jobsViewModelProvider.notifier),
-            ),
-          );
-  });
 }
 
 class _JobWidget extends StatelessWidget {
@@ -132,3 +117,19 @@ class _JobWidget extends StatelessWidget {
     ],
   );
 }
+
+/// Shows one application.
+void openJob(BuildContext context, int id) => openSheet(context, (_, ref) {
+  final state = ref.watch(jobsViewModelProvider);
+  final job = state.data.jobs.where((job) => job.id == id).firstOrNull;
+  return job == null
+      ? null
+      : SheetContent(
+          title: job.company,
+          child: JobDetails(
+            job: job,
+            today: state.today,
+            viewModel: ref.read(jobsViewModelProvider.notifier),
+          ),
+        );
+});

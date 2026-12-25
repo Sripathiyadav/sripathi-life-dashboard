@@ -34,7 +34,7 @@ class ProjectsView extends ConsumerWidget {
                 stale: state.isStale(project),
                 urgent: state.isUrgent(project),
                 daysLeft: state.daysLeft(project),
-                onTap: () => _open(context, project),
+                onTap: () => openProject(context, project.info.id),
               ),
             ),
           if (state.earlier.isNotEmpty)
@@ -47,22 +47,6 @@ class ProjectsView extends ConsumerWidget {
       ],
     );
   }
-
-  void _open(BuildContext context, Project opened) =>
-      openSheet(context, (_, ref) {
-        final state = ref.watch(projectsViewModelProvider);
-        final project = state.projects.firstWhere(
-          (project) => project.info.id == opened.info.id,
-        );
-        return SheetContent(
-          title: '${project.info.icon} ${project.name}',
-          child: ProjectDetails(
-            project: project,
-            today: state.today,
-            viewModel: ref.read(projectsViewModelProvider.notifier),
-          ),
-        );
-      });
 }
 
 class _ProjectWidget extends StatelessWidget {
@@ -158,3 +142,20 @@ class _EarlierWidget extends StatelessWidget {
     ],
   );
 }
+
+/// Shows one project, by the id of its info.
+void openProject(BuildContext context, String id) => openSheet(context, (
+  _,
+  ref,
+) {
+  final state = ref.watch(projectsViewModelProvider);
+  final project = state.projects.firstWhere((project) => project.info.id == id);
+  return SheetContent(
+    title: '${project.info.icon} ${project.name}',
+    child: ProjectDetails(
+      project: project,
+      today: state.today,
+      viewModel: ref.read(projectsViewModelProvider.notifier),
+    ),
+  );
+});

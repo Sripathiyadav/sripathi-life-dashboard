@@ -32,7 +32,7 @@ class UniView extends ConsumerWidget {
               hint: 'Add a university...',
               onAdd: (name) {
                 final id = viewModel.add(name);
-                if (id != null) _open(context, id);
+                if (id != null) openUni(context, id);
               },
             ),
           ),
@@ -42,28 +42,13 @@ class UniView extends ConsumerWidget {
                 key: ValueKey(uni.id),
                 uni: uni,
                 daysLeft: state.daysLeft(uni),
-                onTap: () => _open(context, uni.id),
+                onTap: () => openUni(context, uni.id),
               ),
             ),
         ]),
       ],
     );
   }
-
-  void _open(BuildContext context, int id) => openSheet(context, (_, ref) {
-    final state = ref.watch(uniViewModelProvider);
-    final uni = state.unis.where((uni) => uni.id == id).firstOrNull;
-    return uni == null
-        ? null
-        : SheetContent(
-            title: uni.university,
-            child: UniDetails(
-              uni: uni,
-              today: state.today,
-              viewModel: ref.read(uniViewModelProvider.notifier),
-            ),
-          );
-  });
 }
 
 class _UniWidget extends StatelessWidget {
@@ -99,3 +84,19 @@ class _UniWidget extends StatelessWidget {
     );
   }
 }
+
+/// Shows one application.
+void openUni(BuildContext context, int id) => openSheet(context, (_, ref) {
+  final state = ref.watch(uniViewModelProvider);
+  final uni = state.unis.where((uni) => uni.id == id).firstOrNull;
+  return uni == null
+      ? null
+      : SheetContent(
+          title: uni.university,
+          child: UniDetails(
+            uni: uni,
+            today: state.today,
+            viewModel: ref.read(uniViewModelProvider.notifier),
+          ),
+        );
+});

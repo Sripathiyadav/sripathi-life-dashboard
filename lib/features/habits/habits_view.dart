@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/levels.dart';
 import '../../domain/models/day_mode.dart';
+import '../../domain/catalogue/habits.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/level.dart';
 import '../../domain/rules/xp_rules.dart';
@@ -306,3 +307,17 @@ class _HabitRow extends StatelessWidget {
     ),
   );
 }
+
+/// Shows one habit with its note.
+void openHabit(BuildContext context, String id) => openSheet(context, (_, ref) {
+  final state = ref.watch(habitsViewModelProvider);
+  final habit = habits.firstWhere((habit) => habit.id == id);
+  return SheetContent(
+    title: habit.label,
+    child: _HabitRow(
+      habit: habit,
+      done: state.isDone(habit),
+      countsToday: state.countsToday(habit),
+    ),
+  );
+});

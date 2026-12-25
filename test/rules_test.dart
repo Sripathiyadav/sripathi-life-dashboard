@@ -1,3 +1,4 @@
+import 'package:sri_os/features/today/graph_layout.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/domain/catalogue/habits.dart';
@@ -403,7 +404,7 @@ void main() {
     expect(repeatText(data.events[2]), 'every Mon, Thu');
   });
 
-  test('the globe links what belongs together', () {
+  test('the graph links single items, never sections', () {
     final graph = connectionsOf(
       _on('2026-12-25').copyWith(
         goals: const [
@@ -416,23 +417,60 @@ void main() {
           PlanEvent(id: 2, title: 'Call Example', date: '2026-12-29'),
         ],
         jobs: const [JobApplication(id: 1, company: 'Example GmbH')],
+        whatIfs: const [
+          WhatIf(id: 1, text: 'What if A?'),
+          WhatIf(id: 2, parentId: 1, text: 'And then?'),
+        ],
+        money: const Money(
+          entries: [
+            MoneyEntry(
+              id: 1,
+              date: '2026-12-01',
+              category: 'food',
+              amount: 9,
+              place: 'Cafe',
+            ),
+            MoneyEntry(
+              id: 2,
+              date: '2026-12-02',
+              category: 'food',
+              amount: 9,
+              place: 'cafe',
+            ),
+          ],
+          shares: [MoneyShare(id: 1, entryId: 2, person: 'Ann', amount: 3)],
+        ),
       ),
     );
     bool linked(String a, String b) =>
         graph.links.any((link) => link.touches(a) && link.touches(b));
     expect(linked('goal:1', 'exam:s1'), isTrue);
     expect(linked('habit:itsm', 'exam:s1'), isTrue);
-    expect(linked('exam:s1', 'plans'), isTrue); // its date is ahead
     expect(linked('goal:2', 'habit:german'), isTrue);
     expect(linked('plan:1', 'project:german'), isTrue);
     expect(linked('plan:2', 'job:1'), isTrue);
     expect(linked('job:1', 'project:werkstudent'), isTrue);
+    expect(linked('whatIf:1', 'whatIf:2'), isTrue);
+    expect(linked('person:ann', 'money:2'), isTrue);
     expect(linked('goal:1', 'goal:2'), isFalse);
-    expect(graph.nodes.any((node) => node.id == 'goal:3'), isFalse);
+
     final ids = {for (final node in graph.nodes) node.id};
+    expect(ids, isNot(contains('goal:3'))); // reached
+    expect(ids, isNot(contains('money:1'))); // the same cafe
     expect(
       graph.links.every((l) => ids.contains(l.from) && ids.contains(l.to)),
       isTrue,
+    );
+    expect(graph.isJustStarted, isFalse);
+    expect(connectionsOf(_on('2026-12-25')).isJustStarted, isTrue);
+
+    final places = graphPositions(graph);
+    expect(places.keys.toSet(), ids);
+    expect(places.values.toSet(), hasLength(ids.length));
+    double apart(String a, String b) => (places[a]! - places[b]!).distance;
+    expect(
+      apart('whatIf:1', 'whatIf:2'),
+      lessThan(apart('whatIf:1', 'exam:s1')),
     );
   });
 

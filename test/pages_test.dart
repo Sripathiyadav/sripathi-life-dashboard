@@ -6,7 +6,9 @@ import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/features/calendar/day_tile.dart';
 import 'package:sri_os/features/calendar/upcoming_list.dart';
 import 'package:sri_os/features/exams/exams_view.dart';
-import 'package:sri_os/features/today/globe_widget.dart';
+import 'package:sri_os/domain/models/connection.dart';
+import 'package:sri_os/features/today/graph_painter.dart';
+import 'package:sri_os/features/today/graph_widget.dart';
 import 'package:sri_os/features/today/habits_widget.dart';
 import 'package:sri_os/features/weekly/weekly_view_model.dart';
 
@@ -175,24 +177,63 @@ void main() {
     GoRouter.of(tester.element(find.byType(ExamsView))).go('/');
     await tester.pumpAndSettle();
     expect(find.byTooltip('Close'), findsNothing);
-    expect(find.byType(GlobeWidget), findsOneWidget);
+    expect(find.byType(GraphWidget), findsOneWidget);
   });
 
-  testWidgets('the globe is top right, and in line on a phone', (tester) async {
+  testWidgets('the graph is top right, and in line on a phone', (tester) async {
     for (final (size, isWide) in const [
       (Size(390, 844), false),
       (Size(1440, 900), true),
     ]) {
       await tester.pumpWidget(const SizedBox());
       await pumpApp(tester, store: await _fullStorage(), size: size);
-      final globe = tester.getRect(find.byType(GlobeWidget));
+      final graph = tester.getRect(find.byType(GraphWidget));
       final habits = tester.getRect(find.byType(HabitsWidget));
       if (isWide) {
-        expect(globe.right, greaterThan(size.width - 40));
-        expect(globe.top, lessThan(120));
+        expect(graph.right, greaterThan(size.width - 40));
+        expect(graph.top, lessThan(120));
       } else {
-        expect(globe.top, greaterThan(habits.bottom));
+        expect(graph.top, greaterThan(habits.bottom));
       }
+    }
+  });
+
+  testWidgets('every point of the large graph opens its item', (tester) async {
+    for (final size in const [Size(390, 844), Size(1440, 900)]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, store: await _fullStorage(), size: size);
+      await tester.ensureVisible(find.byType(GraphWidget));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(GraphWidget));
+      await tester.pumpAndSettle();
+      GraphPainter painter() => tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byType(LargeGraph),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((paint) => paint.painter)
+          .whereType<GraphPainter>()
+          .single;
+      final nodes = painter().graph.nodes;
+      expect({for (final node in nodes) node.kind}, LifeKind.values.toSet());
+      for (final node in nodes) {
+        painter().onOpen!(node);
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Close'), findsNWidgets(2), reason: node.id);
+        await tester.tap(find.byTooltip('Close').last);
+        await tester.pumpAndSettle();
+      }
+      // With a finger.
+      final area = find.byType(InteractiveViewer);
+      final spot = GraphPainter.spotOf(
+        painter().places['exam:s1']!,
+        tester.getSize(area),
+      );
+      await tester.tapAt(tester.getTopLeft(area) + spot);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Close'), findsNWidgets(2));
     }
   });
 

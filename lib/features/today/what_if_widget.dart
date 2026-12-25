@@ -25,10 +25,7 @@ class WhatIfWidget extends ConsumerWidget {
     ];
     return HomeWidget(
       title: open.isEmpty ? '🌳 What if...' : '🌳 What if... · ${open.length}',
-      onTap: () => openSheet(
-        context,
-        (_, _) => const SheetContent(title: 'What if...', child: _Tree()),
-      ),
+      onTap: () => openWhatIfs(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
@@ -51,6 +48,11 @@ class WhatIfWidget extends ConsumerWidget {
     );
   }
 }
+
+void openWhatIfs(BuildContext context) => openSheet(
+  context,
+  (_, _) => const SheetContent(title: 'What if...', child: _Tree()),
+);
 
 /// All questions. Tapping + on one adds another below it, so a thought can
 /// branch out like a tree.

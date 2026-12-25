@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../domain/models/plan_event.dart';
 import '../../domain/rules/dates.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
@@ -26,27 +27,9 @@ class CalendarView extends ConsumerWidget {
     final viewModel = ref.read(calendarViewModelProvider.notifier);
     final wide = AppPage.isWide(context);
 
-    /// Shows the open day of the view model until it is closed.
-    Future<void> showOpenDay() async {
-      await openSheet(context, (_, ref) {
-        final state = ref.watch(calendarViewModelProvider);
-        final day = state.openDay;
-        return day == null
-            ? null
-            : SheetContent(
-                title: longDate(day),
-                child: DayDetails(state: state, viewModel: viewModel, day: day),
-              );
-      });
-      if (context.mounted) viewModel.closeDay();
-    }
-
     final month = _Month(
       state: state,
-      onDay: (day) {
-        viewModel.openDay(day);
-        showOpenDay();
-      },
+      onDay: (day) => _openDay(context, (viewModel) => viewModel.openDay(day)),
     );
     final upcoming = UpcomingList(
       today: state.today,
@@ -55,10 +38,7 @@ class CalendarView extends ConsumerWidget {
       maxHeight: wide
           ? math.max(320, MediaQuery.sizeOf(context).height - 248)
           : null,
-      onPlan: (item) {
-        viewModel.openForm(item.date, item.plan);
-        showOpenDay();
-      },
+      onPlan: (item) => openPlan(context, item.plan!, item.date),
       onToggleDone: viewModel.toggleDone,
       onFixed: (date) => context.go(date.page),
     );
@@ -82,10 +62,10 @@ class CalendarView extends ConsumerWidget {
                   child: const Text('Today'),
                 ),
               IconButton.filled(
-                onPressed: () {
-                  viewModel.openForm(state.today);
-                  showOpenDay();
-                },
+                onPressed: () => _openDay(
+                  context,
+                  (viewModel) => viewModel.openForm(state.today),
+                ),
                 tooltip: 'Add a plan',
                 icon: const Icon(Icons.add),
               ),
@@ -117,6 +97,35 @@ class CalendarView extends ConsumerWidget {
     );
   }
 }
+
+/// Shows [plan] on [day], ready to be changed.
+void openPlan(BuildContext context, PlanEvent plan, String day) =>
+    _openDay(context, (viewModel) => viewModel.openForm(day, plan));
+
+/// Shows the day that [choose] opens, until it is closed.
+Future<void> _openDay(
+  BuildContext context,
+  void Function(CalendarViewModel viewModel) choose,
+) => openSheetOf(
+  context,
+  calendarViewModelProvider,
+  (ref) {
+    final state = ref.watch(calendarViewModelProvider);
+    final day = state.openDay;
+    return day == null
+        ? null
+        : SheetContent(
+            title: longDate(day),
+            child: DayDetails(
+              state: state,
+              viewModel: ref.read(calendarViewModelProvider.notifier),
+              day: day,
+            ),
+          );
+  },
+  before: choose,
+  after: (viewModel) => viewModel.closeDay(),
+);
 
 /// The days of the month, 7 in a row. On a wide screen the whole month fits
 /// the height of the window.

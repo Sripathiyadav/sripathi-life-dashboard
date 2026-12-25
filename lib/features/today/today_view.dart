@@ -9,11 +9,12 @@ import '../../domain/rules/money_rules.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/sheet.dart';
-import 'globe_widget.dart';
+import 'graph_widget.dart';
 import 'habits_widget.dart';
 import 'late_list.dart';
 import 'main_task_widget.dart';
 import 'mode_widget.dart';
+import 'open_item.dart';
 import 'today_view_model.dart';
 import 'what_if_widget.dart';
 
@@ -53,9 +54,9 @@ class TodayView extends ConsumerWidget {
             HabitsWidget(state: state, onToggle: viewModel.toggleHabit),
           ),
           Spot.large(
-            GlobeWidget(
+            GraphWidget(
               graph: state.connections,
-              onOpen: (area) => context.go(area.path),
+              onTap: () => _openGraph(context),
             ),
             topRight: true,
           ),
@@ -86,6 +87,20 @@ class TodayView extends ConsumerWidget {
       ],
     );
   }
+
+  /// The graph on the whole screen, where a tap opens an item.
+  void _openGraph(BuildContext context) => showDialog(
+    context: context,
+    builder: (_) => Consumer(
+      builder: (context, ref, _) {
+        final state = ref.watch(todayViewModelProvider);
+        return LargeGraph(
+          graph: state.connections,
+          onOpen: (node) => openItem(context, state.data, node),
+        );
+      },
+    ),
+  );
 
   /// Everything late, with its buttons. Closes when nothing is left.
   void _openLate(BuildContext context) => openSheet(context, (sheet, ref) {

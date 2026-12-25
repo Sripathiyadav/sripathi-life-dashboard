@@ -179,13 +179,5 @@ class _EntryHeader extends StatelessWidget {
   }
 }
 
-/// The place, or the kind of money when there is none.
-String entryName(MoneyEntry entry) {
-  final label = categoryOf(entry).label;
-  return entry.place.isNotEmpty
-      ? entry.place
-      : label.substring(label.indexOf(' ') + 1);
-}
-
 String signedAmount(MoneyEntry entry) =>
     '${categoryOf(entry).isIncome ? '+' : '−'}${euros(entry.amount)}';

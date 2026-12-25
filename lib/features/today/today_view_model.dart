@@ -81,7 +81,7 @@ class TodayState {
   num get spentThisMonth =>
       MonthSummary(monthOf(data.today), data.money).spending;
 
-  /// What the globe shows. Kept, so that the globe only changes with the data.
+  /// What the graph shows.
   late final LifeGraph connections = connectionsOf(data);
 
   bool get hasLateTasks => lateProjects.isNotEmpty || missedPlans.isNotEmpty;

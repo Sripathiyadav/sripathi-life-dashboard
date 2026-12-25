@@ -7,6 +7,14 @@ MoneyCategory categoryOf(MoneyEntry entry) => moneyCategories.firstWhere(
   orElse: () => moneyCategories.last,
 );
 
+/// The place, or the kind of money when there is none.
+String entryName(MoneyEntry entry) {
+  final label = categoryOf(entry).label;
+  return entry.place.isNotEmpty
+      ? entry.place
+      : label.substring(label.indexOf(' ') + 1);
+}
+
 /// The shares that belong to [entry].
 List<MoneyShare> sharesOf(Money money, MoneyEntry entry) => [
   for (final share in money.shares)

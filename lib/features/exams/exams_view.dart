@@ -39,7 +39,7 @@ class ExamsView extends ConsumerWidget {
               caption: state.noDates ? '⚠️ set dates' : 'days left',
               captionColor: state.noDates ? AppColors.redLight : null,
               color: _urgencyColor(daysToNext),
-              onTap: next == null ? null : () => _open(context, next),
+              onTap: next == null ? null : () => openExam(context, next.id),
             ),
           ),
           Spot.small(
@@ -59,7 +59,7 @@ class ExamsView extends ConsumerWidget {
                 exam: exam,
                 daysLeft: state.daysLeft(exam),
                 hoursPerDay: state.hoursPerDay(exam),
-                onTap: () => _open(context, exam),
+                onTap: () => openExam(context, exam.id),
               ),
             ),
           if (state.noDates)
@@ -92,20 +92,6 @@ class ExamsView extends ConsumerWidget {
       ],
     );
   }
-
-  void _open(BuildContext context, Exam opened) => openSheet(context, (_, ref) {
-    final state = ref.watch(examsViewModelProvider);
-    final exam = state.exams.firstWhere((exam) => exam.id == opened.id);
-    return SheetContent(
-      title: exam.name,
-      child: ExamDetails(
-        exam: exam,
-        today: state.today,
-        hoursPerDay: state.hoursPerDay(exam),
-        viewModel: ref.read(examsViewModelProvider.notifier),
-      ),
-    );
-  });
 
   static Color _urgencyColor(int? days) {
     if (days == null) return AppColors.textFaint;
@@ -185,3 +171,18 @@ class _RecallRulesWidget extends StatelessWidget {
     child: GlanceText(_rules.join('\n\n')),
   );
 }
+
+/// Shows one exam.
+void openExam(BuildContext context, String id) => openSheet(context, (_, ref) {
+  final state = ref.watch(examsViewModelProvider);
+  final exam = state.exams.firstWhere((exam) => exam.id == id);
+  return SheetContent(
+    title: exam.name,
+    child: ExamDetails(
+      exam: exam,
+      today: state.today,
+      hoursPerDay: state.hoursPerDay(exam),
+      viewModel: ref.read(examsViewModelProvider.notifier),
+    ),
+  );
+});
