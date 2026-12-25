@@ -3,6 +3,8 @@
 A mobile-first personal productivity web app built with React + Vite + Tailwind CSS.
 Deployed at: **https://sripathi-os.netlify.app**
 
+> The Flutter version lives in `lib/`. See [FLUTTER.md](FLUTTER.md).
+
 ---
 
 ## What is this?

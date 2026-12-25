@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/catalogue/habits.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
 
@@ -8,6 +9,7 @@ typedef AddGoal = void Function({
   required String target,
   required String unit,
   required String why,
+  String? habitId,
 });
 
 /// The form for a new goal.
@@ -26,9 +28,17 @@ class _GoalFormState extends State<GoalForm> {
   var _target = '1';
   var _unit = '';
   var _why = '';
+  var _habitId = _byHand;
 
-  void _add() =>
-      widget.onAdd(title: _title, target: _target, unit: _unit, why: _why);
+  static const _byHand = '';
+
+  void _add() => widget.onAdd(
+    title: _title,
+    target: _target,
+    unit: _unit,
+    why: _why,
+    habitId: _habitId == _byHand ? null : _habitId,
+  );
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -76,6 +86,19 @@ class _GoalFormState extends State<GoalForm> {
               ),
             ),
           ],
+        ),
+        Labelled(
+          label: 'Counts itself when you tick',
+          child: AppDropdown(
+            name: 'Counts itself when you tick',
+            value: _habitId,
+            options: {
+              _byHand: 'Nothing, I count by hand',
+              for (final habit in habits)
+                habit.id: '${habit.icon} ${habit.label}',
+            },
+            onChanged: (id) => setState(() => _habitId = id),
+          ),
         ),
         Labelled(
           label: 'Why it matters (optional)',

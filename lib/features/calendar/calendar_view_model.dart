@@ -95,6 +95,8 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
       date: date,
       time: time,
       repeat: repeat,
+      // A plan moved to another day is open again.
+      done: old != null && old.done && old.date == date && repeat.isEmpty,
     );
     _update(
       (events) => old == null
@@ -104,6 +106,13 @@ class CalendarViewModel extends PageViewModel<CalendarState> {
     _shownDay = date;
     closeForm();
   }
+
+  /// Ticks a plan off, or opens it again.
+  void toggleDone(PlanEvent plan) => _update(
+    (events) => [
+      for (final e in events) e.id == plan.id ? e.copyWith(done: !e.done) : e,
+    ],
+  );
 
   void deletePlan() {
     final old = _editing;

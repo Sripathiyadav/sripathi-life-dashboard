@@ -110,7 +110,11 @@ class _DayCard extends StatelessWidget {
           ),
           for (final date in state.fixedDatesOn(day)) _FixedDateRow(date),
           for (final plan in state.plansOn(day))
-            _PlanRow(plan: plan, onTap: () => viewModel.openForm(day, plan)),
+            _PlanRow(
+              plan: plan,
+              onTap: () => viewModel.openForm(day, plan),
+              onToggleDone: () => viewModel.toggleDone(plan),
+            ),
           if (state.formDay == day)
             PlanForm(
               // A new key gives every plan its own fresh form.
@@ -150,10 +154,15 @@ class _FixedDateRow extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.plan, required this.onTap});
+  const _PlanRow({
+    required this.plan,
+    required this.onTap,
+    required this.onToggleDone,
+  });
 
   final PlanEvent plan;
   final VoidCallback onTap;
+  final VoidCallback onToggleDone;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -163,7 +172,7 @@ class _PlanRow extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.only(left: 8),
         child: Row(
           spacing: 8,
           children: [
@@ -175,15 +184,34 @@ class _PlanRow extends StatelessWidget {
             Expanded(
               child: Text(
                 plan.title,
-                style: AppText.small.copyWith(color: AppColors.textSoft),
+                style: AppText.small.copyWith(
+                  color: plan.done ? null : AppColors.textSoft,
+                  decoration: plan.done ? TextDecoration.lineThrough : null,
+                ),
               ),
             ),
             if (plan.repeat.isNotEmpty)
-              const Icon(
-                Icons.repeat,
-                size: 14,
-                color: AppColors.textMuted,
-                semanticLabel: 'Repeats weekly',
+              const Padding(
+                padding: EdgeInsets.all(13),
+                child: Icon(
+                  Icons.repeat,
+                  size: 14,
+                  color: AppColors.textMuted,
+                  semanticLabel: 'Repeats weekly',
+                ),
+              )
+            else
+              IconButton(
+                onPressed: onToggleDone,
+                tooltip: plan.done
+                    ? 'Open ${plan.title} again'
+                    : 'Mark ${plan.title} as done',
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  plan.done ? Icons.check_circle : Icons.radio_button_unchecked,
+                  color: plan.done ? AppColors.greenLight : AppColors.textMuted,
+                ),
               ),
           ],
         ),

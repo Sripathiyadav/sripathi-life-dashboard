@@ -9,6 +9,8 @@ class Goal {
     this.unit = '',
     this.why = '',
     this.current = 0,
+    this.habitId,
+    this.countedOn = '',
   });
 
   final int id;
@@ -20,16 +22,25 @@ class Goal {
   final String why;
   final num current;
 
+  /// The habit that counts this goal: ticking it adds 1, once a day. Null for
+  /// a goal that is only counted by hand.
+  final String? habitId;
+
+  /// The last day the habit added 1, as `YYYY-MM-DD`, or empty.
+  final String countedOn;
+
   bool get isReached => current >= target;
   int get percent => math.min(100, (current / target * 100).round());
 
-  Goal withCurrent(num current) => Goal(
+  Goal copyWith({num? current, String? countedOn}) => Goal(
     id: id,
     title: title,
     target: target,
     unit: unit,
     why: why,
-    current: current,
+    current: current ?? this.current,
+    habitId: habitId,
+    countedOn: countedOn ?? this.countedOn,
   );
 }
 
@@ -39,9 +50,13 @@ class GoalIdea {
     required this.title,
     required this.target,
     required this.unit,
+    this.habitId,
   });
 
   final String title;
   final int target;
   final String unit;
+
+  /// The habit that counts this goal, or null.
+  final String? habitId;
 }

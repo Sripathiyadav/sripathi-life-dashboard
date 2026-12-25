@@ -5,6 +5,7 @@ import '../models/day_log.dart';
 import '../models/day_mode.dart';
 import '../models/habit.dart';
 import 'dates.dart';
+import 'goal_rules.dart';
 import 'streak_rules.dart';
 
 /// Run when the app opens and at midnight. Jokers cover the days missed since
@@ -38,7 +39,8 @@ AppData chooseMode(AppData data, DayMode mode) {
   return next;
 }
 
-/// Ticks [habit] on or off and moves its XP in or out of the totals.
+/// Ticks [habit] on or off, moves its XP in or out of the totals and counts
+/// the goals that belong to it.
 AppData toggleHabit(AppData data, Habit habit) {
   final wasDone = data.day.done.contains(habit.id);
   final change = wasDone ? -habit.xp : habit.xp;
@@ -56,6 +58,12 @@ AppData toggleHabit(AppData data, Habit habit) {
       ...data.weekXp,
       week: math.max(0, (data.weekXp[week] ?? 0) + change),
     },
+    goals: countHabit(
+      data.goals,
+      habitId: habit.id,
+      today: data.today,
+      ticked: !wasDone,
+    ),
   );
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/app/app_router.dart';
+import 'package:sri_os/features/weekly/weekly_view_model.dart';
 
 import 'saved_data_test.dart' show reactStorage;
 import 'support/fakes.dart';
@@ -82,5 +83,36 @@ void main() {
     await tester.tap(find.text('+ Add content piece'));
     await tester.pumpAndSettle();
     expect(find.text('NEW PIECE'), findsOneWidget);
+  });
+
+  testWidgets('the late card and the review fit a small phone', (tester) async {
+    final store = MemoryStore({
+      'sri_events':
+          '[{"title":"Call the insurance about the letter",'
+          '"date":"2026-12-23","time":"","repeat":[],"id":2}]',
+      'sri_day_2026-12-24': '{"mode":"free","checked":{"gym":true}}',
+    });
+    await pumpApp(
+      tester,
+      store: store,
+      size: const Size(320, 640),
+      textScale: 1.3,
+    );
+    await tester.ensureVisible(find.text('Done'));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Call the insurance'), findsNothing);
+    expect(store.values['sri_events'], contains('"done":true'));
+
+    await openPage(tester, 'Weekly review');
+    for (final question in ReviewQuestion.values) {
+      expect(find.text(question.text), findsOneWidget);
+      final next = find.byType(FilledButton);
+      await tester.ensureVisible(next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('Review done'), findsOneWidget);
+    expect(store.values['sri_reviews'], contains('"gym":"1"'));
   });
 }

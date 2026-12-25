@@ -6,6 +6,7 @@ class PlanEvent {
     required this.date,
     this.time = '',
     this.repeat = const {},
+    this.done = false,
   });
 
   final int id;
@@ -19,6 +20,18 @@ class PlanEvent {
 
   /// Weekdays the plan repeats on: Monday is 0, Sunday is 6.
   final Set<int> repeat;
+
+  /// Ticked off, so it is never late. Repeating plans are not ticked off.
+  final bool done;
+
+  PlanEvent copyWith({String? date, bool? done}) => PlanEvent(
+    id: id,
+    title: title,
+    date: date ?? this.date,
+    time: time,
+    repeat: repeat,
+    done: done ?? this.done,
+  );
 }
 
 /// An exam or a project deadline, shown in the calendar but edited elsewhere.

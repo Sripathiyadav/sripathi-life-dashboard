@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app_controller.dart';
 import '../../app/page_view_model.dart';
 import '../../domain/catalogue/goal_ideas.dart';
+import '../../domain/catalogue/habits.dart';
 import '../../domain/models/app_data.dart';
 import '../../domain/models/goal.dart';
+import '../../domain/models/habit.dart';
 import '../../domain/rules/numbers.dart';
 
 /// Everything the Goals page shows.
@@ -15,6 +17,10 @@ class GoalsState {
 
   final List<Goal> goals;
   final bool formOpen;
+
+  /// The habit that counts [goal], or null.
+  Habit? habitOf(Goal goal) =>
+      habits.where((habit) => habit.id == goal.habitId).firstOrNull;
 
   int get reachedCount => goals.where((goal) => goal.isReached).length;
 
@@ -52,6 +58,7 @@ class GoalsViewModel extends PageViewModel<GoalsState> {
     required String target,
     required String unit,
     required String why,
+    String? habitId,
   }) {
     if (title.trim().isEmpty) return;
     _add(
@@ -61,6 +68,7 @@ class GoalsViewModel extends PageViewModel<GoalsState> {
         target: math.max(1, parseNumber(target) ?? 1),
         unit: unit.trim(),
         why: why.trim(),
+        habitId: habitId,
       ),
     );
     closeForm();
@@ -72,14 +80,18 @@ class GoalsViewModel extends PageViewModel<GoalsState> {
       title: idea.title,
       target: idea.target,
       unit: idea.unit,
+      habitId: idea.habitId,
     ),
   );
 
-  void raise(Goal goal) =>
-      _replace(goal.withCurrent(math.min(goal.target, goal.current + 1)));
+  /// By hand a goal stops at its target. Ticked habits may go beyond it.
+  void raise(Goal goal) {
+    if (goal.isReached) return;
+    _replace(goal.copyWith(current: math.min(goal.target, goal.current + 1)));
+  }
 
   void lower(Goal goal) =>
-      _replace(goal.withCurrent(math.max(0, goal.current - 1)));
+      _replace(goal.copyWith(current: math.max(0, goal.current - 1)));
 
   void delete(Goal goal) => _update(
     (goals) => [
@@ -88,7 +100,14 @@ class GoalsViewModel extends PageViewModel<GoalsState> {
     ],
   );
 
-  void _add(Goal goal) => _update((goals) => [...goals, goal]);
+  /// A habit already ticked today counts right away.
+  void _add(Goal goal) {
+    final habitId = goal.habitId;
+    final started = habitId == null || !data.day.done.contains(habitId)
+        ? goal
+        : goal.copyWith(current: 1, countedOn: data.today);
+    _update((goals) => [...goals, started]);
+  }
 
   void _replace(Goal goal) =>
       _update((goals) => [for (final g in goals) g.id == goal.id ? goal : g]);

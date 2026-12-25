@@ -53,3 +53,14 @@ Open URL in Safari → Share → Add to Home Screen
 - Edit files in /src/pages/ or /src/data/constants.js
 - npm run build → redeploy
 - All your data lives in localStorage — never lost on redeploy
+
+## The Flutter version
+
+Netlify still builds the React version. To switch the live site to Flutter:
+
+1. In the old app on the live site, export a backup under Settings.
+2. Run `flutter build web --release`. The site is then in `build/web`.
+3. Put that folder on the existing Netlify site (Deploys, drag and drop). Keep
+   the same address, so your progress is still there.
+4. Stop Netlify's automatic builds, or the next push puts the React version
+   back. Netlify has no Flutter installed.

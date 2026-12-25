@@ -1,4 +1,5 @@
 import '../domain/catalogue/exams.dart';
+import '../domain/catalogue/goal_ideas.dart';
 import '../domain/models/app_data.dart';
 import '../domain/models/content_item.dart';
 import '../domain/models/day_log.dart';
@@ -15,7 +16,8 @@ typedef Json = Map<String, dynamic>;
 ///
 /// The names and shapes are the ones the React version used, so its saved
 /// progress and its backup files open here, and the other way round. Keep them
-/// as they are.
+/// as they are. New here are only `done` in a plan, and `habitId` and
+/// `countedOn` in a goal.
 abstract final class AppDataCodec {
   static Json encode(AppData data) => {
     'totalXP': data.totalXp,
@@ -209,6 +211,7 @@ abstract final class AppDataCodec {
     'date': event.date,
     'time': event.time,
     'repeat': event.repeat.toList(),
+    if (event.done) 'done': true,
   };
 
   static PlanEvent _readEvent(Json json) => PlanEvent(
@@ -217,6 +220,7 @@ abstract final class AppDataCodec {
     date: _day(json['date']),
     time: _text(json['time']),
     repeat: {for (final day in (json['repeat'] ?? const []) as List) _int(day)},
+    done: json['done'] == true,
   );
 
   static Json _goal(Goal goal) => {
@@ -226,17 +230,27 @@ abstract final class AppDataCodec {
     'unit': goal.unit,
     'why': goal.why,
     'current': goal.current,
+    'habitId': goal.habitId ?? '', // empty: only counted by hand
+    if (goal.countedOn.isNotEmpty) 'countedOn': goal.countedOn,
   };
 
   static Goal _readGoal(Json json) {
     final target = _numOrNull(json['target']) ?? 1;
+    final title = _text(json['title']);
+    // The React version had no habits in goals. Its goals that came from an
+    // idea get the habit of that idea.
+    final habitId = json.containsKey('habitId')
+        ? _text(json['habitId'])
+        : goalIdeas.where((i) => i.title == title).firstOrNull?.habitId ?? '';
     return Goal(
       id: _int(json['id']),
-      title: _text(json['title']),
+      title: title,
       target: target > 0 ? target : 1,
       unit: _text(json['unit']),
       why: _text(json['why']),
       current: _numOrNull(json['current']) ?? 0,
+      habitId: habitId.isEmpty ? null : habitId,
+      countedOn: _dayOrNull(json['countedOn']) ?? '',
     );
   }
 

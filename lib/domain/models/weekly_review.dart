@@ -4,11 +4,16 @@ class WeeklyTarget {
     required this.id,
     required this.label,
     required this.target,
+    required this.countedBy,
   });
 
   final String id;
   final String label;
   final int target;
+
+  /// The habits that count towards the target, by id, and how much one tick
+  /// adds: 1 for a session, 1.5 for a study block of 90 minutes.
+  final Map<String, num> countedBy;
 }
 
 /// The Sunday review of one week.

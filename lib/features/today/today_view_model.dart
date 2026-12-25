@@ -9,8 +9,11 @@ import '../../domain/models/app_data.dart';
 import '../../domain/models/day_mode.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/level.dart';
+import '../../domain/models/plan_event.dart';
+import '../../domain/models/project.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/day_rules.dart' as rules;
+import '../../domain/rules/late_rules.dart';
 import '../../domain/rules/moon_rules.dart';
 import '../../domain/rules/streak_rules.dart';
 import '../../domain/rules/xp_rules.dart';
@@ -42,6 +45,10 @@ class TodayState {
   int get xpToday =>
       habits.where(isDone).fold(0, (sum, habit) => sum + habit.xp);
   int get maxXp => mode == null ? 0 : maxXpFor(mode!);
+
+  List<Project> get lateProjects => lateProjectsOf(data);
+  List<PlanEvent> get missedPlans => missedPlansOf(data);
+  bool get hasLateTasks => lateProjects.isNotEmpty || missedPlans.isNotEmpty;
 
   /// Before a mode is picked, only habits that count every day are suggested.
   String get moonText => dailyLine(
@@ -87,6 +94,17 @@ class TodayViewModel extends PageViewModel<TodayState> {
     final after = levelFor(data.totalXp);
     if (after.number > before.number) _celebrate(after);
   }
+
+  void finishPlan(PlanEvent plan) => _changePlan(plan.copyWith(done: true));
+
+  void movePlanToToday(PlanEvent plan) =>
+      _changePlan(plan.copyWith(date: data.today));
+
+  void _changePlan(PlanEvent plan) => update(
+    (data) => data.copyWith(
+      events: [for (final e in data.events) e.id == plan.id ? plan : e],
+    ),
+  );
 
   void resetDay() => update(rules.resetDay);
 

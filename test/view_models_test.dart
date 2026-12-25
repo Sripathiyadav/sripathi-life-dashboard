@@ -4,6 +4,7 @@ import 'package:sri_os/app/app_controller.dart';
 import 'package:sri_os/data/backup/file_backup_repository.dart';
 import 'package:sri_os/domain/catalogue/content_plan.dart';
 import 'package:sri_os/domain/catalogue/goal_ideas.dart';
+import 'package:sri_os/domain/catalogue/habits.dart';
 import 'package:sri_os/domain/catalogue/weekly_review_options.dart';
 import 'package:sri_os/domain/models/content_item.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
@@ -185,23 +186,134 @@ void main() {
     expect(state().items, isEmpty);
   });
 
-  test('Weekly review: saving twice keeps one review per week', () async {
-    final container = await testContainer(
-      store: MemoryStore({'sri_week_xp': '{"2026-12-21":420}'}),
-    );
+  test('Weekly review: counts the week and asks one question at a time', () async {
+    final store = MemoryStore({
+      'sri_week_xp': '{"2026-12-21":420}',
+      'sri_day_2026-12-20': '{"mode":"free","checked":{"german":true}}',
+      'sri_day_2026-12-22':
+          '{"mode":"exam","checked":{"german":true,"study1":true}}',
+      'sri_day_2026-12-24':
+          '{"mode":"free","checked":{"german":true,"gym":true,"study1":true}}',
+    });
+    final container = await testContainer(store: store);
     _open(container, weeklyViewModelProvider);
     WeeklyState state() => container.read(weeklyViewModelProvider);
     final viewModel = container.read(weeklyViewModelProvider.notifier);
+    String actual(String id) =>
+        state().actualText(weeklyTargets.firstWhere((t) => t.id == id));
 
+    expect(state().isLoading, isTrue);
+    await pumpEventQueue();
     expect(state().grade, 'B');
-    viewModel.setActual(weeklyTargets.first, '7');
-    expect(state().percentFor(weeklyTargets.first), 100);
-    viewModel.save();
+    expect(state().question, ReviewQuestion.numbers);
+    expect(actual('german'), '2'); // last Sunday is another week
+    expect(actual('gym'), '1');
+    expect(actual('study'), '3');
+    expect(actual('apps'), '0');
+
+    viewModel.setActual(weeklyTargets[1], '4');
+    viewModel.next();
+    expect(state().question, ReviewQuestion.whatWorked);
     viewModel.setWhatWorked('Mornings');
-    viewModel.save();
-    expect(state().pastReviews, hasLength(1));
-    expect(state().pastReviews.single.whatWorked, 'Mornings');
-    expect(state().pastReviews.single.xpEarned, 420);
+    viewModel.next();
+    viewModel.back();
+    expect(state().question, ReviewQuestion.whatWorked);
+    for (var i = 0; i < 5; i++) {
+      viewModel.next();
+    }
+    expect(state().question, isNull);
+
+    final saved = state().data.weeklyReviews.single;
+    expect(saved.whatWorked, 'Mornings');
+    expect(saved.actuals['apps'], '4');
+    expect(saved.actuals['german'], '2');
+    expect(saved.xpEarned, 420);
+    expect(state().pastReviews, isEmpty);
+
+    // Coming back goes on with the first open question.
+    final later = await testContainer(store: store);
+    _open(later, weeklyViewModelProvider);
+    expect(
+      later.read(weeklyViewModelProvider).question,
+      ReviewQuestion.whatBroke,
+    );
+    await pumpEventQueue();
+  });
+
+  test('Goals count themselves, once a day', () async {
+    final clock = FakeClock(testNow);
+    final container = await testContainer(
+      clock: clock,
+      // A goal of the React version, which knew no habits.
+      store: MemoryStore({
+        'sri_goals':
+            '[{"title":"Study German on 300 days","target":300,'
+            '"unit":"days","why":"","id":1,"current":12}]',
+      }),
+    );
+    _open(container, todayViewModelProvider);
+    _open(container, goalsViewModelProvider);
+    final today = container.read(todayViewModelProvider.notifier);
+    num count() => container.read(goalsViewModelProvider).goals.first.current;
+    final german = habits.firstWhere((h) => h.id == 'german');
+
+    today.chooseMode(DayMode.work);
+    today.toggleHabit(german);
+    expect(count(), 13);
+    today.toggleHabit(german);
+    expect(count(), 12);
+    today.toggleHabit(german);
+    today.resetDay();
+    today.chooseMode(DayMode.free);
+    today.toggleHabit(german); // ticked again after switching the mode
+    expect(count(), 13);
+
+    // A goal added after the tick still counts today.
+    container
+        .read(goalsViewModelProvider.notifier)
+        .addGoal(
+          title: 'Vocabulary',
+          target: '50',
+          unit: 'days',
+          why: '',
+          habitId: 'german',
+        );
+    expect(container.read(goalsViewModelProvider).goals.last.current, 1);
+
+    clock.now = DateTime(2026, 12, 26, 9);
+    await container.read(appControllerProvider.notifier).refreshDay();
+    today.chooseMode(DayMode.work);
+    today.toggleHabit(german);
+    expect(count(), 14);
+  });
+
+  test('Late: overdue projects and missed plans', () async {
+    final container = await testContainer(
+      store: MemoryStore({
+        'sri_projects':
+            '{"german":{"deadline":"2026-12-24"},'
+            '"werkstudent":{"deadline":"2026-12-25"}}',
+        'sri_events':
+            '[{"title":"Shift","date":"2026-12-14","time":"","repeat":[0],"id":1},'
+            '{"title":"Call","date":"2026-12-23","time":"","repeat":[],"id":2},'
+            '{"title":"Post","date":"2026-12-22","time":"","repeat":[],"id":3},'
+            '{"title":"Now","date":"2026-12-25","time":"","repeat":[],"id":4}]',
+      }),
+    );
+    _open(container, todayViewModelProvider);
+    TodayState state() => container.read(todayViewModelProvider);
+    final viewModel = container.read(todayViewModelProvider.notifier);
+
+    final late = [for (final p in state().lateProjects) p.info.id];
+    expect(late, contains('german'));
+    expect(late, isNot(contains('werkstudent'))); // due today is not late
+    expect([for (final p in state().missedPlans) p.title], ['Post', 'Call']);
+
+    viewModel.finishPlan(state().missedPlans.first);
+    viewModel.movePlanToToday(state().missedPlans.single);
+    expect(state().missedPlans, isEmpty);
+    expect(state().data.events[1].date, '2026-12-25');
+    expect(state().data.events[2].done, isTrue);
   });
 
   test('Settings: import, wrong file, reset', () async {

@@ -36,6 +36,19 @@ class LocalAppDataRepository implements AppDataRepository {
 
   @override
   Future<AppData> load(String today) async {
+    final data = _read(today);
+    _saved
+      ..clear()
+      ..addAll(_encode(data));
+    return data;
+  }
+
+  @override
+  Future<List<DayLog>> loadDays(List<String> days) async => [
+    for (final day in days) _read(day).day,
+  ];
+
+  AppData _read(String today) {
     final json = <String, dynamic>{};
     _keys(today).forEach((section, key) {
       final text = _store.read(key);
@@ -46,14 +59,10 @@ class LocalAppDataRepository implements AppDataRepository {
         // Damaged: this section starts empty.
       }
     });
-    final data = AppDataCodec.decode(
+    return AppDataCodec.decode(
       json,
       fallback: AppData(day: DayLog(date: today)),
     );
-    _saved
-      ..clear()
-      ..addAll(_encode(data));
-    return data;
   }
 
   @override

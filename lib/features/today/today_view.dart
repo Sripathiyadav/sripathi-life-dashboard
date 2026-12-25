@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/levels.dart';
@@ -11,6 +12,7 @@ import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/info_widgets.dart';
 import '../../shared/widgets/progress_widgets.dart';
 import 'habit_tile.dart';
+import 'late_card.dart';
 import 'today_view_model.dart';
 
 /// Home: pick the kind of day and tick off its habits.
@@ -30,6 +32,15 @@ class TodayView extends ConsumerWidget {
         _HeaderCard(state),
         AstroNote(state.moonText),
         _ModeCard(selected: mode, onSelect: viewModel.chooseMode),
+        if (state.hasLateTasks)
+          LateCard(
+            projects: state.lateProjects,
+            plans: state.missedPlans,
+            today: state.data.today,
+            onOpenProjects: () => context.go('/projects'),
+            onPlanDone: viewModel.finishPlan,
+            onPlanToToday: viewModel.movePlanToToday,
+          ),
         if (mode == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 40),
