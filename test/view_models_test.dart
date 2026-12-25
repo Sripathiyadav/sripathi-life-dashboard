@@ -52,7 +52,15 @@ void main() {
 
     viewModel.resetDay();
     expect(state().mode, isNull);
-    expect(state().totalXp, 140);
+    expect(state().totalXp, 95); // the XP goes back with the ticks
+    expect(store.values['sri_week_xp'], '{"2026-12-21":0}');
+
+    // Ticking again in another mode earns the XP once.
+    viewModel.chooseMode(DayMode.free);
+    viewModel.toggleHabit(state().habits.first);
+    viewModel.chooseMode(DayMode.exam);
+    viewModel.toggleHabit(state().habits.first);
+    expect(state().totalXp, 110);
   });
 
   test('a new day starts while the app is open', () async {
@@ -264,6 +272,7 @@ void main() {
     expect(count(), 12);
     today.toggleHabit(german);
     today.resetDay();
+    expect(count(), 12);
     today.chooseMode(DayMode.free);
     today.toggleHabit(german); // ticked again after switching the mode
     expect(count(), 13);

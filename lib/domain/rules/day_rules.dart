@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../catalogue/habits.dart';
 import '../models/app_data.dart';
 import '../models/day_log.dart';
 import '../models/day_mode.dart';
@@ -21,11 +22,12 @@ AppData openDay(AppData data) {
   );
 }
 
-/// Picking a mode starts the day with a fresh list and counts for the streak.
+/// Picking a mode counts for the streak. Another mode than before starts with a
+/// fresh list.
 AppData chooseMode(AppData data, DayMode mode) {
   var next = data;
   if (data.day.mode != mode) {
-    next = next.copyWith(
+    next = _untickAll(data).copyWith(
       day: DayLog(date: data.today, mode: mode),
     );
   }
@@ -67,5 +69,12 @@ AppData toggleHabit(AppData data, Habit habit) {
   );
 }
 
-/// Back to "pick your mode". XP already earned today stays.
-AppData resetDay(AppData data) => data.copyWith(day: DayLog(date: data.today));
+/// Back to "pick your mode", with a fresh list.
+AppData resetDay(AppData data) =>
+    _untickAll(data).copyWith(day: DayLog(date: data.today));
+
+/// Unticks every habit of today. Their XP and goal days go back too, so that
+/// nothing counts twice when they are ticked again.
+AppData _untickAll(AppData data) => habits
+    .where((habit) => data.day.done.contains(habit.id))
+    .fold(data, toggleHabit);
