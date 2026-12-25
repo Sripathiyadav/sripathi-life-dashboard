@@ -14,16 +14,9 @@ const WEEK_TARGETS = [
 const THEMES = ["🔴 Movement (Rahu)","🔵 Discipline (Saturn)","🟢 Visibility (Mercury)"];
 const BADGES = ["🌱 Seedling","🔥 Spark","⚡ Live Wire","🛡️ Iron Will","🚀 Launch Mode","🌌 Saturn Slayer"];
 
-function getWeekKey() {
-  const d = new Date();
-  const day = d.getDay();
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(new Date().setDate(diff)).toISOString().slice(0,10);
-}
-
 export default function Weekly({ appState }) {
   const { weeklyReviews, saveWeeklyReview, weekXPLog } = appState;
-  const weekKey = getWeekKey();
+  const weekKey = appState.getWeekKey();
   const autoXP = weekXPLog[weekKey] || 0;
   const existing = weeklyReviews.find(r => r.weekKey === weekKey) || {};
 

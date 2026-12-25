@@ -1,10 +1,12 @@
+import { dateKey, daysBetween } from "../lib/dates";
+
 export const MODES = {
   work: { id:"work", label:"Work Day", emoji:"🔴", accent:"#E24B4A", accentBg:"#1e1212", accentLight:"#f87171", tagline:"Survive + 1 micro-win", maxXP:45,
-    astro:"Rahu–Saturn tail. Every work day you still hit the non-negotiables is a point scored. Commute = German time." },
+    astro:"Every work day you still hit the non-negotiables is a point for Saturn. Commute = German time." },
   free: { id:"free", label:"Free Day", emoji:"🟢", accent:"#639922", accentBg:"#0d1a06", accentLight:"#86c144", tagline:"Execute. No excuses.", maxXP:165,
-    astro:"Jupiter in Cancer (3rd house) — tailwind active RIGHT NOW. Closes July 2026. Batch cook, batch film, batch apply." },
+    astro:"Jupiter likes momentum. Batch cook, batch film, batch apply." },
   exam: { id:"exam", label:"Exam Day", emoji:"🟡", accent:"#BA7517", accentBg:"#1a1200", accentLight:"#f5a623", tagline:"Study is the job.", maxXP:125,
-    astro:"3 exams — ITSM, DS, ES. Past papers beat passive reading. Hardest subject first. Mercury antardasha rewards those who passed." },
+    astro:"Saturn rewards steady prep. Past papers beat passive reading. Hardest subject first." },
 };
 
 export const HABITS = [
@@ -16,7 +18,7 @@ export const HABITS = [
   { id:"gym",      label:"Gym / workout",             icon:"💪", xp:20, modes:["free"],               note:"Non-negotiable. Protect body." },
   { id:"project",  label:"Side project — 45 min",    icon:"🤖", xp:25, modes:["free"],               note:"One feature. No rabbit holes." },
   { id:"study1",   label:"Study block 1 — 90 min",   icon:"📚", xp:30, modes:["free","exam"],        note:"Active recall only. No highlights." },
-  { id:"content",  label:"Content — film/edit/post",  icon:"📱", xp:20, modes:["free"],               note:"Batch 3 pieces. Locked until Aug 16." },
+  { id:"content",  label:"Content — film/edit/post",  icon:"📱", xp:20, modes:["free"],               note:"Batch 3 pieces." },
   { id:"apply",    label:"Job application sent",      icon:"📤", xp:15, modes:["free"],               note:"3/week minimum." },
   { id:"linkedin", label:"LinkedIn post/engage",      icon:"💼", xp:10, modes:["free"],               note:"Visibility compounds." },
   { id:"meal",     label:"Meal prep (2 days)",        icon:"🍳", xp:10, modes:["free"],               note:"Cook once, eat twice." },
@@ -35,17 +37,17 @@ export const LEVELS = [
 ];
 
 export const PROJECTS = [
-  { id:"werkstudent", label:"Werkstudent Job Search",     icon:"💼", color:"#7f77dd", deadline:"2026-08-31", pct:15, weeklyTarget:"3 applications + 1 LinkedIn post",  astro:"Jupiter in Cancer closes July 2026. Every week of delay = wasted tailwind." },
+  { id:"werkstudent", label:"Werkstudent Job Search",     icon:"💼", color:"#7f77dd", deadline:"2026-08-31", pct:15, weeklyTarget:"3 applications + 1 LinkedIn post",  astro:"Jupiter rewards asking. Three applications a week keeps the door open." },
   { id:"automator",   label:"Job Application Automator",  icon:"🤖", color:"#E24B4A", deadline:"2026-07-31", pct:15, weeklyTarget:"1 feature completed and tested",     astro:"This IS the Saturn antidote. Building visibility tools = fighting delayed recognition." },
-  { id:"exams",       label:"Masters Exams (July 2026)",  icon:"🎓", color:"#BA7517", deadline:"2026-08-15", pct:5,  weeklyTarget:"6 study hours + 1 past paper",       astro:"Must start NOW. Saturn rewards early prep, not last-minute panic." },
-  { id:"content",     label:"Content Creation (IG + YT)", icon:"📱", color:"#1D9E75", deadline:"2026-08-16", pct:0,  weeklyTarget:"LOCKED until Aug 16",                astro:"Mercury in Rahu rewards visible communication. Locked until after exams." },
+  { id:"exams",       label:"Masters Exams (Feb 2027)",  icon:"🎓", color:"#BA7517", deadline:"2027-02-16", pct:5,  weeklyTarget:"6 study hours + 1 past paper",       astro:"Must start NOW. Saturn rewards early prep, not last-minute panic." },
+  { id:"content",     label:"Content Creation (IG + YT)", icon:"📱", color:"#1D9E75", deadline:"",           pct:0,  weeklyTarget:"2 IG posts + 1 YT Short",             astro:"Mercury rewards visible communication. Small and regular beats perfect." },
   { id:"german",      label:"German Language (A2 → B1)",  icon:"🇩🇪", color:"#639922", deadline:"2027-01-31", pct:10, weeklyTarget:"20 min/day every single day",        astro:"Venus in Gemini = natural language talent. B1 = 3x job opportunities." },
-  { id:"fabric",      label:"Cloud Fabric Certificate",   icon:"☁️", color:"#378ADD", deadline:"2026-12-31", pct:0,  weeklyTarget:"LOCKED until Aug 15",                astro:"Start AFTER exams. Focus is finite. Don't touch before August." },
+  { id:"fabric",      label:"Cloud Fabric Certificate",   icon:"☁️", color:"#378ADD", deadline:"2026-12-31", pct:0,  weeklyTarget:"Set a target date, then 1 module a week", astro:"Focus is finite. Exams come first, then this." },
 ];
 
 export const EXAM_SUBJECTS = [
-  { id:"s1", name:"ITSM", code:"ITSM", date:"", studyHours:0, targetHours:25, notes:"IT Service Management — past papers priority" },
-  { id:"s2", name:"DS",   code:"DS",   date:"", studyHours:0, targetHours:25, notes:"Data Structures — practice problems daily" },
+  { id:"s1", name:"ITSM", code:"ITSM", date:"2027-02-16", studyHours:0, targetHours:25, notes:"IT Service Management — past papers priority" },
+  { id:"s2", name:"DS",   code:"DS",   date:"", studyHours:0, targetHours:25, notes:"Data Structures — practice problems daily", done:true },
   { id:"s3", name:"ES",   code:"ES",   date:"", studyHours:0, targetHours:25, notes:"Embedded Systems — theory + lab work" },
 ];
 
@@ -76,12 +78,11 @@ export const NOTION_LINKS = {
   projects:"https://app.notion.com/p/3809a7371119810199d8eecd4251f937",
 };
 
-export const CONTENT_UNLOCK_DATE = "2026-08-16";
 export const getLevel = (xp) => LEVELS.find(l => xp >= l.min && xp <= l.max) || LEVELS[0];
-export const todayKey = () => new Date().toISOString().slice(0,10);
+export const todayKey = () => dateKey();
 export const daysUntil = (dateStr) => {
   if (!dateStr) return null;
-  return Math.ceil((new Date(dateStr) - new Date()) / 86400000);
+  return daysBetween(todayKey(), dateStr);
 };
 export const hoursPerDayNeeded = (targetHours, studyHours, examDate) => {
   if (!examDate) return null;

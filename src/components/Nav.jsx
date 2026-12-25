@@ -6,6 +6,7 @@ const NAV = [
   { to:"/projects", icon:"📦", label:"Projects" },
   { to:"/exams",    icon:"📚", label:"Exams"    },
   { to:"/content",  icon:"📱", label:"Content"  },
+  { to:"/weekly",   icon:"🌙", label:"Review"   },
   { to:"/settings", icon:"⚙️", label:"Settings" },
 ];
 

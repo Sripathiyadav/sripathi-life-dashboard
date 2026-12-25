@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { MODES, HABITS, LEVELS, getLevel } from "../data/constants";
+import { dateKey, greeting } from "../lib/dates";
+import { jokersLeft } from "../lib/streak";
+import { dailyLine } from "../lib/astro";
 import { Card, Label, XPBar, AstroNote, StatBox } from "../components/UI";
 
 export default function Today({ appState }) {
-  const { dayData, totalXP, streak, selectMode, toggleHabit, resetDay } = appState;
+  const { dayData, totalXP, streak, jokerDays, selectMode, toggleHabit, resetDay } = appState;
   const { mode, checked } = dayData;
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [levelUpInfo, setLevelUpInfo] = useState(null);
@@ -16,6 +19,10 @@ export default function Today({ appState }) {
   const allDone = habits.length > 0 && doneCount === habits.length;
   const now = new Date();
   const dateStr = now.toLocaleDateString("en-DE", { weekday:"long", day:"numeric", month:"long" });
+
+  const jokers = jokersLeft(jokerDays, dateKey(now));
+  // before a mode is picked, only suggest habits that count every day
+  const astroLine = dailyLine(now, mode ? habits : HABITS.filter(h => h.modes.length === 3), checked);
 
   const handleToggle = (habit) => {
     const prevLvl = getLevel(totalXP).level;
@@ -48,10 +55,13 @@ export default function Today({ appState }) {
         <div className="flex justify-between items-start">
           <div>
             <div className="text-xs text-gray-500 mb-1">{dateStr}</div>
-            <div className="text-xl font-semibold">Good morning, Sri 👋</div>
+            <div className="text-xl font-semibold">{greeting(now.getHours())}, Sri 👋</div>
           </div>
           <div className="text-right">
             <div className="text-xs text-gray-500 mb-1">🔥 {streak} day streak</div>
+            <div className="text-xs text-gray-500 mb-1" title="A joker covers a missed day, so your streak survives. 2 per month.">
+              🃏 {jokers} {jokers === 1 ? "joker" : "jokers"} left
+            </div>
             <div className="text-xs font-medium px-2 py-1 rounded-full bg-gray-800 text-gray-300">
               {lvl.emoji} Lv {lvl.level} · {lvl.badge}
             </div>
@@ -76,6 +86,8 @@ export default function Today({ appState }) {
           </div>
         </div>
       </Card>
+
+      <AstroNote text={astroLine} />
 
       {/* Mode selector */}
       <Card>

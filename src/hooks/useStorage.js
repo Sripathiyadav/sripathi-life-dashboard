@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { addDays, dateKey, weekKeyOf } from "../lib/dates";
+import { coverMissedDays } from "../lib/streak";
 
 // Firebase-ready architecture — to migrate later, replace the localStorage
 // calls below with Firestore reads/writes. The hook interface stays identical.
@@ -12,6 +14,21 @@ export function normalizeIdMap(value, fallback = {}) {
     );
   }
   return value;
+}
+
+// Exam dates saved before this day belong to the July 2026 season.
+const EXAM_SEASON_START = "2026-10-01";
+
+/** Drop last season's saved exam dates, so the current ones show instead. */
+export function normalizeExams(value) {
+  return Object.fromEntries(
+    Object.entries(normalizeIdMap(value)).map(([id, exam]) => {
+      if (!exam?.date || exam.date >= EXAM_SEASON_START) return [id, exam];
+      const rest = { ...exam };
+      delete rest.date;
+      return [id, rest];
+    })
+  );
 }
 
 export function useStorage(key, defaultValue, normalize) {
@@ -37,35 +54,33 @@ export function useStorage(key, defaultValue, normalize) {
 }
 
 export function useAppState() {
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = dateKey();
 
   const [totalXP, setTotalXP]             = useStorage("sri_total_xp", 0);
   const [streak, setStreak]               = useStorage("sri_streak", 0);
   const [lastActive, setLastActive]       = useStorage("sri_last_active", "");
+  const [jokerDays, setJokerDays]         = useStorage("sri_joker_days", []);
   const [dayData, setDayData]             = useStorage(`sri_day_${todayKey}`, { mode: null, checked: {} });
   const [projects, setProjects]           = useStorage("sri_projects", {}, normalizeIdMap);
-  const [examSubjects, setExamSubjects]   = useStorage("sri_exams", {}, normalizeIdMap);
+  const [examSubjects, setExamSubjects]   = useStorage("sri_exams", {}, normalizeExams);
   const [contentItems, setContentItems]   = useStorage("sri_content", []);
   const [weeklyReviews, setWeeklyReviews] = useStorage("sri_reviews", []);
   const [weekXPLog, setWeekXPLog]         = useStorage("sri_week_xp", {});
 
-  // streak check on mount
+  // streak check on mount: jokers cover missed days, otherwise the streak resets
   useEffect(() => {
-    if (!lastActive || lastActive === todayKey) return;
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    if (lastActive < yesterday.toISOString().slice(0, 10)) {
+    if (!lastActive || streak === 0) return;
+    const covered = coverMissedDays(lastActive, todayKey, jokerDays);
+    if (covered === null) {
       setStreak(0);
+    } else if (covered.length > 0) {
+      setJokerDays(days => [...new Set([...days, ...covered])]);
+      setLastActive(addDays(todayKey, -1));
     }
-  }, [lastActive, setStreak, todayKey]);
+  }, [lastActive, streak, jokerDays, setStreak, setJokerDays, setLastActive, todayKey]);
 
   // auto-log XP per week
-  const getWeekKey = () => {
-    const d = new Date();
-    const day = d.getDay();
-    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    return new Date(new Date().setDate(diff)).toISOString().slice(0, 10);
-  };
+  const getWeekKey = () => weekKeyOf(todayKey);
 
   const selectMode = (mode) => {
     const prev = dayData.mode;
@@ -73,9 +88,7 @@ export function useAppState() {
       setDayData({ mode, checked: {} });
     }
     if (lastActive !== todayKey) {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      setStreak(s => lastActive === yesterday.toISOString().slice(0, 10) ? s + 1 : 1);
+      setStreak(s => lastActive === addDays(todayKey, -1) ? s + 1 : 1);
       setLastActive(todayKey);
     }
   };
@@ -95,7 +108,7 @@ export function useAppState() {
   const updateProject = (id, updates) => {
     setProjects(prev => ({
       ...prev,
-      [id]: { ...(prev[id] || {}), ...updates, lastUpdated: new Date().toISOString().slice(0,10) }
+      [id]: { ...(prev[id] || {}), ...updates, lastUpdated: todayKey }
     }));
   };
 
@@ -127,7 +140,7 @@ export function useAppState() {
     const data = {
       exportedAt: new Date().toISOString(),
       version: "2.0",
-      totalXP, streak, lastActive,
+      totalXP, streak, lastActive, jokerDays,
       dayData, projects, examSubjects,
       contentItems, weeklyReviews, weekXPLog,
     };
@@ -148,8 +161,10 @@ export function useAppState() {
         const data = JSON.parse(e.target.result);
         if (data.totalXP !== undefined) setTotalXP(data.totalXP);
         if (data.streak !== undefined) setStreak(data.streak);
+        if (data.lastActive) setLastActive(data.lastActive);
+        if (Array.isArray(data.jokerDays)) setJokerDays(data.jokerDays);
         if (data.projects) setProjects(normalizeIdMap(data.projects));
-        if (data.examSubjects) setExamSubjects(normalizeIdMap(data.examSubjects));
+        if (data.examSubjects) setExamSubjects(normalizeExams(data.examSubjects));
         if (data.contentItems) setContentItems(data.contentItems);
         if (data.weeklyReviews) setWeeklyReviews(data.weeklyReviews);
         if (data.weekXPLog) setWeekXPLog(data.weekXPLog);
@@ -160,7 +175,7 @@ export function useAppState() {
   };
 
   return {
-    totalXP, streak, dayData, weekXPLog,
+    totalXP, streak, jokerDays, dayData, weekXPLog,
     projects, examSubjects, contentItems, weeklyReviews,
     selectMode, toggleHabit, resetDay,
     updateProject, updateExam,

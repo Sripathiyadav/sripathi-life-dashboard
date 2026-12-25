@@ -119,7 +119,7 @@ export default function Habits({ appState }) {
         </Card>
       ))}
 
-      <AstroNote text="Chitra moon + Rohini sun = your perfectionism trap. The scatter pattern (start–dropout) is your core karmic challenge. Streaks break it. One habit maintained for 30 days beats 10 habits maintained for 3 days." />
+      <AstroNote text="Krittika sun: a sharp eye that can tip into perfectionism. Starting and dropping things is a habit, not fate, and streaks change it. One habit maintained for 30 days beats 10 habits maintained for 3 days." />
     </div>
   );
 }

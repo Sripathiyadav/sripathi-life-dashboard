@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { EXAM_SUBJECTS, NOTION_LINKS, daysUntil, hoursPerDayNeeded } from "../data/constants";
+import { deadlineLabel } from "../lib/dates";
 import { Card, Label, SectionHeader, XPBar, AstroNote, NotionLink } from "../components/UI";
 
 export default function Exams({ appState }) {
@@ -13,24 +14,25 @@ export default function Exams({ appState }) {
   };
 
   const subjects = EXAM_SUBJECTS.map(s => getSubject(s.id));
-  const totalStudied = subjects.reduce((s, sub) => s + (sub.studyHours || 0), 0);
-  const totalTarget = subjects.reduce((s, sub) => s + (sub.targetHours || 25), 0);
-  const earliestDate = subjects.filter(s => s.date).sort((a,b) => a.date.localeCompare(b.date))[0];
-  const daysToFirst = earliestDate ? daysUntil(earliestDate.date) : null;
-  const urgencyColor = daysToFirst === null ? "#555" : daysToFirst <= 7 ? "#E24B4A" : daysToFirst <= 14 ? "#BA7517" : "#639922";
-  const noDates = subjects.every(s => !s.date);
+  const open = subjects.filter(s => !s.done);
+  const totalStudied = open.reduce((s, sub) => s + (sub.studyHours || 0), 0);
+  const totalTarget = open.reduce((s, sub) => s + (sub.targetHours || 25), 0);
+  const earliestDate = open.filter(s => s.date && daysUntil(s.date) >= 0).sort((a,b) => a.date.localeCompare(b.date))[0];
+  const daysToNext = earliestDate ? daysUntil(earliestDate.date) : null;
+  const urgencyColor = daysToNext === null ? "#555" : daysToNext <= 7 ? "#E24B4A" : daysToNext <= 14 ? "#BA7517" : "#639922";
+  const noDates = open.length > 0 && open.every(s => !s.date);
 
   return (
     <div className="space-y-3 pb-6">
-      <SectionHeader title="📚 Exam War Room" sub="ITSM · DS · ES — July 2026" />
+      <SectionHeader title="📚 Exam War Room" sub="ITSM · DS · ES — Winter exams 2027" />
 
       <div className="grid grid-cols-3 gap-2">
         <Card className="text-center">
           <div className="text-2xl font-bold" style={{ color: urgencyColor }}>
-            {daysToFirst !== null ? daysToFirst : "?"}
+            {daysToNext !== null ? daysToNext : open.length === 0 ? "✓" : "?"}
           </div>
-          <div className="text-xs text-gray-500 mt-1 leading-tight">days to first</div>
-          {daysToFirst === null && <div className="text-xs text-red-400 mt-1">⚠️ set dates</div>}
+          <div className="text-xs text-gray-500 mt-1 leading-tight">days to next</div>
+          {noDates && <div className="text-xs text-red-400 mt-1">⚠️ set dates</div>}
         </Card>
         <Card className="text-center">
           <div className="text-2xl font-bold text-green-400">{totalStudied}h</div>
@@ -58,36 +60,40 @@ export default function Exams({ appState }) {
 
       {subjects.map(sub => {
         const pct = Math.min(100, Math.round(((sub.studyHours||0)/(sub.targetHours||25))*100));
-        const days = sub.date ? daysUntil(sub.date) : null;
-        const hpd = hoursPerDayNeeded(sub.targetHours||25, sub.studyHours||0, sub.date);
-        const pctColor = pct >= 80 ? "#639922" : pct >= 40 ? "#BA7517" : "#E24B4A";
+        const days = sub.date && !sub.done ? daysUntil(sub.date) : null;
+        const hpd = sub.done ? null : hoursPerDayNeeded(sub.targetHours||25, sub.studyHours||0, sub.date);
+        const pctColor = sub.done || pct >= 80 ? "#639922" : pct >= 40 ? "#BA7517" : "#E24B4A";
         const isOpen = openId === sub.id;
 
         return (
-          <Card key={sub.id}>
+          <Card key={sub.id} style={{ opacity: sub.done ? 0.55 : 1 }}>
             <div className="flex items-center gap-3 cursor-pointer" onClick={() => setOpenId(isOpen ? null : sub.id)}>
               <div className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
                 style={{ background:pctColor+"22", color:pctColor, border:`1.5px solid ${pctColor}` }}>
-                {pct}%
+                {sub.done ? "✓" : `${pct}%`}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-white">{sub.name||sub.code}</div>
                 <div className="text-xs text-gray-500 mt-0.5">
                   {sub.studyHours||0}h / {sub.targetHours||25}h
-                  {days !== null && <span className="ml-2" style={{color:days<=7?"#E24B4A":"#BA7517"}}>· {days}d left</span>}
+                  {days !== null && <span className="ml-2" style={{color:days<=7?"#E24B4A":"#BA7517"}}>· {deadlineLabel(days)}</span>}
                 </div>
                 {hpd && (
                   <div className="text-xs font-semibold mt-0.5" style={{color:parseFloat(hpd)>3?"#E24B4A":"#f5a623"}}>
                     → {hpd}h/day needed
                   </div>
                 )}
-                {!sub.date && <div className="text-xs text-red-500 mt-0.5">⚠️ No exam date</div>}
+                {sub.done && <div className="text-xs text-green-400 mt-0.5">Exam done</div>}
+                {!sub.done && !sub.date && <div className="text-xs text-red-500 mt-0.5">⚠️ No exam date</div>}
               </div>
               <span className="text-gray-600">{isOpen?"▲":"▼"}</span>
             </div>
 
             {isOpen && (
               <div className="mt-4 space-y-3 border-t border-gray-800 pt-4">
+                <button onClick={()=>updateExam(sub.id,{done:!sub.done})} className="btn-ghost w-full text-xs">
+                  {sub.done ? "↺ Reopen this exam" : "✓ Mark exam as done"}
+                </button>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <Label>Subject name</Label>
@@ -158,7 +164,7 @@ export default function Exams({ appState }) {
       </Card>
 
       <NotionLink href={NOTION_LINKS.exams} label="Open Exam War Room in Notion" />
-      <AstroNote text="34 days. Saturn test. The student who starts today has 3× the retention of the one who starts July 10. Past papers beat passive reading every time." />
+      <AstroNote text="Saturn rewards the early starter. One past paper this week beats a full weekend of re-reading later." />
     </div>
   );
 }
