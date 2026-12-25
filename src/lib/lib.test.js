@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { addDays, daysBetween, deadlineLabel, greeting, weekKeyOf } from "./dates.js";
 import { coverMissedDays, jokersLeft } from "./streak.js";
+import { eventsOn, weekDays } from "./calendar.js";
 import { dailyLine, moonLongitude, nakshatraOf } from "./astro.js";
 
 test("dates", () => {
@@ -34,4 +35,16 @@ test("daily line picks an open habit", () => {
   const habits = [{ id: "german", label: "German" }];
   assert.match(dailyLine(new Date(), habits), /Do this first: German\./);
   assert.match(dailyLine(new Date(), habits, { german: true }), /list is done/);
+});
+
+test("calendar", () => {
+  assert.deepEqual([weekDays("2027-01-03")[0], weekDays("2027-01-03")[6]], ["2026-12-28", "2027-01-03"]);
+  const events = [
+    { id: 1, date: "2026-12-29", time: "18:00", repeat: [1, 3] }, // Tuesday, repeats Tue + Thu
+    { id: 2, date: "2026-12-31", time: "09:00" },
+  ];
+  assert.deepEqual(eventsOn(events, "2026-12-22"), []); // no repeats before the first date
+  assert.deepEqual(eventsOn(events, "2026-12-31").map((e) => e.id), [2, 1]);
+  assert.deepEqual(eventsOn(events, "2027-01-05").map((e) => e.id), [1]);
+  assert.deepEqual(eventsOn(events, "2027-01-06"), []);
 });

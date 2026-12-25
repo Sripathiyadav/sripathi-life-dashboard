@@ -51,6 +51,15 @@ export const EXAM_SUBJECTS = [
   { id:"s3", name:"ES",   code:"ES",   date:"", studyHours:0, targetHours:25, notes:"Embedded Systems — theory + lab work" },
 ];
 
+export const GOAL_IDEAS = [
+  { title:"Pass ITSM",                      target:1,   unit:"exam" },
+  { title:"Reach German B1",                target:1,   unit:"certificate" },
+  { title:"Study German on 300 days",       target:300, unit:"days" },
+  { title:"Land a Werkstudent job",         target:1,   unit:"job" },
+  { title:"Get the Cloud Fabric certificate", target:1, unit:"certificate" },
+  { title:"Work out 100 times",             target:100, unit:"workouts" },
+];
+
 export const CONTENT_IDEAS = [
   { pillar:"tech",   title:"Flutter state management in 60 sec",          format:"Reel" },
   { pillar:"tech",   title:"How I built a job automator with Claude API",  format:"YT Short" },

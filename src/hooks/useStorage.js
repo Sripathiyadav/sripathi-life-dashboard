@@ -67,6 +67,9 @@ export function useAppState() {
   const [weeklyReviews, setWeeklyReviews] = useStorage("sri_reviews", []);
   const [weekXPLog, setWeekXPLog]         = useStorage("sri_week_xp", {});
 
+  const [events, setEvents]               = useStorage("sri_events", []);
+  const [goals, setGoals]                 = useStorage("sri_goals", []);
+
   // streak check on mount: jokers cover missed days, otherwise the streak resets
   useEffect(() => {
     if (!lastActive || streak === 0) return;
@@ -128,6 +131,23 @@ export function useAppState() {
     setContentItems(prev => prev.filter(i => i.id !== id));
   };
 
+  // adds a new event, or replaces the one with the same id
+  const saveEvent = (event) => {
+    setEvents(prev => event.id
+      ? prev.map(e => e.id === event.id ? event : e)
+      : [...prev, { ...event, id: Date.now() }]);
+  };
+
+  const deleteEvent = (id) => setEvents(prev => prev.filter(e => e.id !== id));
+
+  const addGoal = (goal) => setGoals(prev => [...prev, { ...goal, id: Date.now(), current: 0 }]);
+
+  const updateGoal = (id, updates) => {
+    setGoals(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
+  };
+
+  const deleteGoal = (id) => setGoals(prev => prev.filter(g => g.id !== id));
+
   const saveWeeklyReview = (review) => {
     setWeeklyReviews(prev => {
       const filtered = prev.filter(r => r.weekKey !== review.weekKey);
@@ -142,7 +162,7 @@ export function useAppState() {
       version: "2.0",
       totalXP, streak, lastActive, jokerDays,
       dayData, projects, examSubjects,
-      contentItems, weeklyReviews, weekXPLog,
+      contentItems, weeklyReviews, weekXPLog, events, goals,
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -168,6 +188,8 @@ export function useAppState() {
         if (data.contentItems) setContentItems(data.contentItems);
         if (data.weeklyReviews) setWeeklyReviews(data.weeklyReviews);
         if (data.weekXPLog) setWeekXPLog(data.weekXPLog);
+        if (data.events) setEvents(data.events);
+        if (data.goals) setGoals(data.goals);
         alert("✅ Data imported successfully!");
       } catch { alert("❌ Invalid backup file."); }
     };
@@ -180,6 +202,7 @@ export function useAppState() {
     selectMode, toggleHabit, resetDay,
     updateProject, updateExam,
     addContentItem, updateContentItem, deleteContentItem,
+    events, saveEvent, deleteEvent, goals, addGoal, updateGoal, deleteGoal,
     saveWeeklyReview, exportData, importData,
     getWeekKey,
   };

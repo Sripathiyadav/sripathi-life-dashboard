@@ -39,18 +39,20 @@ sripathi-os/
 │   ├── hooks/
 │   │   └── useStorage.js   ← localStorage persistence + all app state logic
 │   ├── components/
-│   │   ├── Auth.jsx        ← Password gate (sessionStorage based)
 │   │   ├── Nav.jsx         ← Bottom navigation bar
 │   │   └── UI.jsx          ← Shared components: Card, XPBar, Badge, ProgressRing etc.
+│   ├── lib/                ← Dates, streak jokers, calendar and Moon maths (npm test)
 │   ├── pages/
 │   │   ├── Today.jsx       ← Daily mode selector + habit checklist (home screen)
+│   │   ├── Calendar.jsx    ← Week view: plans, repeats, exams, deadlines
+│   │   ├── Goals.jsx       ← 2027 goals with progress
 │   │   ├── Habits.jsx      ← Full habit overview + XP level map
 │   │   ├── Projects.jsx    ← 6 project streams with progress + stale detection
 │   │   ├── Exams.jsx       ← 3 exam subjects with hours/day calculator
 │   │   ├── Content.jsx     ← Content pipeline (Idea→Scripted→Filmed→Edited→Posted)
 │   │   ├── Weekly.jsx      ← Sunday review with auto XP tally + history
 │   │   └── Settings.jsx    ← Export/import JSON backup + reset
-│   ├── App.jsx             ← Router + Auth wrapper
+│   ├── App.jsx             ← Router
 │   ├── main.jsx            ← React entry point
 │   └── index.css           ← Tailwind + global styles
 ├── index.html              ← PWA meta tags, theme color, viewport
@@ -74,9 +76,9 @@ All 6 active streams tracked in one place:
 - Werkstudent Job Search
 - Job Application Automator (side project)
 - Masters Exams
-- Content Creation (locked until Aug 16)
+- Content Creation
 - German Language (A2 → B1)
-- Cloud Fabric Certificate (locked until Aug 15)
+- Cloud Fabric Certificate
 
 Each card has: progress ring, status selector, next action field, notes, weekly target, last updated timestamp. Cards go red if not updated in 7+ days (stale detection).
 
@@ -103,7 +105,7 @@ Content pipeline board for new Instagram + YouTube accounts (Tech + Life in Germ
 |---|---|---|---|
 | 🔴 Work Day | Part-time job shift called | 45 XP | 4 non-negotiables + 1 micro-task |
 | 🟢 Free Day | No job, full day available | 165 XP | Deep work: gym + project + study + content |
-| 🟡 Exam Day | July exam period | 125 XP | Study blocks first, everything else secondary |
+| 🟡 Exam Day | Exam period | 125 XP | Study blocks first, everything else secondary |
 
 ---
 
@@ -217,9 +219,6 @@ Edit `src/data/constants.js` → find `HABITS` array → change `xp:` value
 { id:"reading", label:"Read 20 min", icon:"📖", xp:10, modes:["free","exam"], note:"Non-fiction only." },
 ```
 
-**Change the password:**
-Edit `src/components/Auth.jsx` → change `const PASSWORD = "sri2026"`
-
 **Change exam subjects:**
 Edit `src/data/constants.js` → find `EXAM_SUBJECTS` array
 
@@ -241,7 +240,7 @@ The app is built around Vedic astrology dasha periods:
 - **Jupiter in Cancer** (now → Jul 2026): active tailwind for job search and networking — closing soon
 - **Jupiter in Virgo** (Jul 2027 → Aug 2028): skill recognition peak — the window everything is building toward
 
-The XP system, mode structure, and locked projects (Content locked until Aug 16, Fabric until Aug 15) are all calibrated to these windows.
+The XP system and mode structure are calibrated to these windows.
 
 ---
 
