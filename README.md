@@ -1,266 +1,180 @@
-# ⚡ Sri OS — Personal Life Command Center
+# ⚡ Sri OS
 
-A mobile-first personal productivity web app built with React + Vite + Tailwind CSS.
-Deployed at: **https://sripathi-os.netlify.app**
+A personal life dashboard, built with Flutter for the web and made for the
+phone. It turns the day into habits with XP, streaks and levels, and keeps
+projects, exams, goals, plans, jobs, money and content in one place.
 
----
-
-## What is this?
-
-Sri OS is a gamified daily operating system built around one core idea: your life has too many parallel tracks running simultaneously — job search, Masters exams, side project, content creation, German learning, gym — and a generic todo app can't handle that. This app gives each track a dedicated space, ties everything to a daily habit system with XP and streaks, and adapts to whether you're having a work day, free day, or exam day.
-
-Built specifically around Vedic astrology timing (Rahu–Saturn antardasha ending Sep 2026, Rahu–Mercury starting after) and real life constraints: unpredictable part-time job shifts, 3 upcoming exams, no phone at workplace, limited time.
-
----
-
-## Tech Stack
-
-| Layer | Tech |
+| Page | What it does |
 |---|---|
-| Framework | React 18 + Vite |
-| Styling | Tailwind CSS v3 |
-| Routing | React Router v6 |
-| State | React useState + useCallback |
-| Storage | localStorage (Firebase-ready) |
-| Hosting | Netlify (free tier) |
-| Icons | Emoji (no icon library dependency) |
+| ⚡ Today | One main task, the to-dos of a work, free or exam day, and a black and white graph that connects your items to 2027 in the centre. Late things, what comes up next and "What if" questions are below. |
+| 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan, or to mark it as a work day. Counts your work days of the year against the 140 a student visa allows. |
+| 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
+| 📦 Projects | Progress, status, deadline and next action |
+| 📚 Exams | Study hours, and how many a day are still needed |
+| 💼 Jobs | Companies, status of each application, and interview prep |
+| 🏛️ Uni | Programs with deadline, requirements, link and the uni-assist status |
+| 💶 Money | What you spent, where and when. Bills you paid for a group, and who still owes you. Loan, rent and income. |
+| 🏆 Habits | All habits and the level map |
+| 📱 Content | From idea to posted. Some ideas come with finished carousel slides. |
+| 🌙 Weekly review | One question at a time, with the week's numbers filled in |
+| ⚙️ Settings | Backup, restore, daily reminder and reset |
 
----
-
-## Project Structure
-
-```
-sripathi-os/
-├── public/
-│   └── _redirects          ← Netlify SPA routing fix (/* /index.html 200)
-├── src/
-│   ├── data/
-│   │   └── constants.js    ← ALL app data: habits, modes, projects, exams, levels
-│   ├── hooks/
-│   │   └── useStorage.js   ← localStorage persistence + all app state logic
-│   ├── components/
-│   │   ├── Auth.jsx        ← Password gate (sessionStorage based)
-│   │   ├── Nav.jsx         ← Bottom navigation bar
-│   │   └── UI.jsx          ← Shared components: Card, XPBar, Badge, ProgressRing etc.
-│   ├── pages/
-│   │   ├── Today.jsx       ← Daily mode selector + habit checklist (home screen)
-│   │   ├── Habits.jsx      ← Full habit overview + XP level map
-│   │   ├── Projects.jsx    ← 6 project streams with progress + stale detection
-│   │   ├── Exams.jsx       ← 3 exam subjects with hours/day calculator
-│   │   ├── Content.jsx     ← Content pipeline (Idea→Scripted→Filmed→Edited→Posted)
-│   │   ├── Weekly.jsx      ← Sunday review with auto XP tally + history
-│   │   └── Settings.jsx    ← Export/import JSON backup + reset
-│   ├── App.jsx             ← Router + Auth wrapper
-│   ├── main.jsx            ← React entry point
-│   └── index.css           ← Tailwind + global styles
-├── index.html              ← PWA meta tags, theme color, viewport
-├── tailwind.config.js
-├── vite.config.js
-└── package.json
-```
-
----
-
-## The 6 Pages
-
-### ⚡ Today (Home)
-The first thing you see every morning. Pick your mode — Work Day, Free Day, or Exam Day — and the habit list auto-filters to show only what's relevant for that mode. Check off habits to earn XP. Streak counter increments every day you open the app. Level badge updates when you cross XP thresholds.
-
-### 🏆 Habits
-Full overview of all habits grouped by category. Shows which habits apply to which mode, XP value per habit, level progression map from Seedling (0 XP) to Saturn Slayer (1500+ XP), and current streak.
-
-### 📦 Projects
-All 6 active streams tracked in one place:
-- Werkstudent Job Search
-- Job Application Automator (side project)
-- Masters Exams
-- Content Creation (locked until Aug 16)
-- German Language (A2 → B1)
-- Cloud Fabric Certificate (locked until Aug 15)
-
-Each card has: progress ring, status selector, next action field, notes, weekly target, last updated timestamp. Cards go red if not updated in 7+ days (stale detection).
-
-### 📚 Exams
-Three subjects: ITSM, DS, ES — all starting July 22, 2026. Each subject card tracks study hours vs target hours and calculates exactly how many hours/day you need to hit your target before the exam date. Color coded: green (manageable), amber (moderate), red (critical — start immediately). Active recall rules pinned at the bottom.
-
-### 📱 Content
-Content pipeline board for new Instagram + YouTube accounts (Tech + Life in Germany angle). Three tabs:
-- **Pipeline** — Kanban-style status tracking from Idea to Posted
-- **Ideas bank** — 9 pre-loaded content ideas, tap to add to pipeline
-- **Strategy** — account setup checklist, 3 content pillars, hashtag strategy
-
-### ⚙️ Settings
-- Export all data as JSON backup file (do this every Sunday)
-- Import from backup JSON
-- Hard reset (clears all localStorage)
-- Firebase migration notes
-
----
-
-## The 3 Day Modes
-
-| Mode | When to use | Max XP | Focus |
-|---|---|---|---|
-| 🔴 Work Day | Part-time job shift called | 45 XP | 4 non-negotiables + 1 micro-task |
-| 🟢 Free Day | No job, full day available | 165 XP | Deep work: gym + project + study + content |
-| 🟡 Exam Day | July exam period | 125 XP | Study blocks first, everything else secondary |
-
----
-
-## XP Level System
-
-| XP | Level | Badge |
-|---|---|---|
-| 0–100 | 1 | 🌱 Seedling |
-| 101–300 | 2 | 🔥 Spark |
-| 301–600 | 3 | ⚡ Live Wire |
-| 601–1000 | 4 | 🛡️ Iron Will |
-| 1001–1500 | 5 | 🚀 Launch Mode |
-| 1500+ | 6 | 🌌 Saturn Slayer |
-
-Weekly target: **400+ XP**. A full free day = 165 XP max. A work day = 45 XP max.
-
----
-
-## Habit List
-
-### Every day (all modes)
-| Habit | XP | Note |
-|---|---|---|
-| 🇩🇪 German — 20 min | 15 | Commute counts |
-| 💧 2L water | 5 | Non-negotiable |
-| 🌙 In bed by midnight | 10 | Saturn armor |
-| ✍️ 1 sentence journal | 5 | One honest line |
-
-### Work Day only
-| Habit | XP | Note |
-|---|---|---|
-| ⚡ 1 micro-task (30 min max) | 10 | Project / app / script |
-
-### Free Day
-| Habit | XP | Note |
-|---|---|---|
-| 💪 Gym / workout | 20 | Non-negotiable |
-| 🤖 Side project — 45 min | 25 | One feature, no rabbit holes |
-| 📚 Study block 1 — 90 min | 30 | Active recall only |
-| 📱 Content — film/edit/post | 20 | Batch 3 pieces |
-| 📤 Job application sent | 15 | 3/week minimum |
-| 💼 LinkedIn post/engage | 10 | Visibility compounds |
-| 🍳 Meal prep (2 days) | 10 | Cook once, eat twice |
-
-### Exam Day
-| Habit | XP | Note |
-|---|---|---|
-| 📚 Study block 1 — 90 min | 30 | Hardest subject first |
-| 📖 Study block 2 — 90 min | 30 | Past paper > notes |
-| 📝 Study block 3 — revision | 20 | Weak subject focus |
-| 🚶 Movement — 30 min | 15 | Clears cortisol |
-
----
-
-## Data & Storage
-
-All data lives in `localStorage` under these keys:
-
-| Key | Contents |
-|---|---|
-| `sri_xp` | Total XP earned |
-| `sri_streak` | Current day streak |
-| `sri_last` | Last active date |
-| `sri_days` | All day data (mode + checked habits) keyed by date |
-| `sri_projects` | Project progress, status, notes, next actions |
-| `sri_exams` | Exam subject data (dates, hours, notes) |
-| `sri_content` | Content pipeline items |
-| `sri_reviews` | Weekly review history (last 12 weeks) |
-| `sri_weekxp` | XP earned per week (for auto weekly tally) |
-
-**Important:** localStorage is per-browser per-device. Data is not synced across devices. Export a JSON backup every Sunday from Settings. Future plan: migrate to Firebase Firestore (only requires rewriting `src/hooks/useStorage.js`).
-
----
-
-## How to Run Locally
+## Run it
 
 ```bash
-# Install dependencies (one time only)
-npm install
-
-# Start dev server with hot reload
-npm run dev
-# Opens at http://localhost:5173
-
-# Access from phone on same WiFi
-npm run dev -- --host
-# Use the Network: URL shown in terminal
+flutter run -d web-server --web-port 5173
 ```
 
-## How to Build & Deploy
+Open http://localhost:5173 in your own browser. Always use the same port, since
+the browser keeps your progress per address.
+
+Check your changes before you save them to git:
 
 ```bash
-# Build production version
-npm run build
-# Creates /dist folder
-
-# Deploy to Netlify
-# Drag /dist folder to netlify.com/drop
-# OR if connected to GitHub: auto-deploys on push
+flutter analyze && flutter test
 ```
 
----
+## Where things are
 
-## How to Make Changes
+The folders are the ones from Sprichst. Inside `features/`, every page follows
+MVVM.
 
-**Change a habit XP value:**
-Edit `src/data/constants.js` → find `HABITS` array → change `xp:` value
-
-**Add a new habit:**
-```js
-{ id:"reading", label:"Read 20 min", icon:"📖", xp:10, modes:["free","exam"], note:"Non-fiction only." },
+```
+lib/
+├── app/        start, routes, theme, and AppController (holds and saves the data)
+├── domain/     what the app is about, without any screen
+│   ├── catalogue/     your lists: habits, projects, exams, content ideas...
+│   ├── models/        what a habit, a goal, a plan... is
+│   ├── rules/         your rules: XP, streak, late, goals, money...
+│   └── repositories/  what the storage must be able to do
+├── data/       the browser (storage, backup file, notifications) and sync
+├── features/   one folder per page: *_view.dart and *_view_model.dart
+└── shared/     widgets that several pages use
 ```
 
-**Change the password:**
-Edit `src/components/Auth.jsx` → change `const PASSWORD = "sri2026"`
+### The widgets
 
-**Change exam subjects:**
-Edit `src/data/constants.js` → find `EXAM_SUBJECTS` array
+Every page is a grid of widgets like on an iPhone home screen, in three sizes:
+`Spot.small`, `Spot.medium` and `Spot.large`. `WidgetGrid` in
+`shared/widgets/home_widget.dart` puts each one in the first free place, so they
+arrange themselves on every screen. A widget only shows the essentials; a tap
+opens the rest with `openSheet` from `shared/widgets/sheet.dart`.
 
-**Change accent colors:**
-Edit `src/data/constants.js` → find `MODES` object → change `accent`, `accentBg`, `accentLight`
+### How a tap travels (MVVM)
 
-**Add a new page:**
-1. Create `src/pages/NewPage.jsx`
-2. Add route in `src/App.jsx`
-3. Add nav item in `src/components/Nav.jsx`
+1. **View**, `today_view.dart`: draws the page. A tap calls the view model.
+2. **ViewModel**, `today_view_model.dart`: decides what the tap means and
+   prepares what the page shows. It knows no widgets.
+3. **Model**, `domain/`: `toggleHabit` in `day_rules.dart` works out the new XP.
+4. `AppController` keeps the result and saves it. Every page updates by itself.
 
----
+## Change your rules
 
-## Astrological Context (why the timing matters)
+All paths are inside `lib/`.
 
-The app is built around Vedic astrology dasha periods:
-- **Rahu–Saturn antardasha** (now → Sep 2026): grind period, delayed recognition, discipline required
-- **Rahu–Mercury antardasha** (Sep 2026 → Mar 2028): tech visibility, communication sharpens, best career window
-- **Jupiter in Cancer** (now → Jul 2026): active tailwind for job search and networking — closing soon
-- **Jupiter in Virgo** (Jul 2027 → Aug 2028): skill recognition peak — the window everything is building toward
+| I want to change | Open |
+|---|---|
+| Habits and their XP | `domain/catalogue/habits.dart` |
+| Levels and badges | `domain/catalogue/levels.dart` |
+| Projects and deadlines | `domain/catalogue/projects.dart` |
+| Exams | `domain/catalogue/exams.dart` |
+| Goal ideas, and the habit that counts them | `domain/catalogue/goal_ideas.dart` |
+| Weekly targets, and the habits that fill them in | `domain/catalogue/weekly_review_options.dart` |
+| What ticking a habit or picking a mode does | `domain/rules/day_rules.dart` |
+| Streak, freeze days and skip passes | `domain/rules/streak_rules.dart` |
+| Content ideas and their slides | `domain/catalogue/content_plan.dart` |
+| Kinds of income and spending | `domain/catalogue/money_categories.dart` |
+| What the graph connects | `domain/rules/connection_rules.dart` and `domain/catalogue/connections.dart`, also the name in the centre |
+| Order and sizes of the widgets on Today | `features/today/today_view.dart` |
+| Work days: the limit, and the month the year starts | `domain/rules/work_day_rules.dart` |
+| Interview prep | `domain/catalogue/interview_prep.dart` |
+| When the daily reminder comes | `domain/rules/reminder_rules.dart` |
+| When a project is stale or urgent | `domain/rules/project_rules.dart` |
+| What counts as late | `domain/rules/late_rules.dart` |
+| When a goal counts itself | `domain/rules/goal_rules.dart` |
+| The questions of the Sunday review | `ReviewQuestion` in `features/weekly/weekly_view_model.dart` |
+| Links to Notion | `domain/catalogue/notion_links.dart` |
+| Colours and text sizes | `app/theme/`. Greys and one blue; green, amber and red only when they mean something |
+| Icons of habits and money kinds | `shared/widgets/item_icons.dart` |
+| The forest behind the pages | `assets/images/forest.jpg` (drawn by `tool/forest.py`) |
 
-The XP system, mode structure, and locked projects (Content locked until Aug 16, Fabric until Aug 15) are all calibrated to these windows.
+Never change the `id` of a habit, project or exam: your progress is saved under
+it. To take a project off the board, set `isRetired: true` instead of deleting
+it; its notes stay readable below the board. After adding a new emoji, run `tool/emoji_font.sh`.
 
----
+A new page needs a view and a view model in `features/`, and one line in
+`app/app_router.dart`.
 
-## Notion Integration
+## The streak
 
-The app links to a Notion workspace for long-form notes. Links are in `src/data/constants.js` under `NOTION_LINKS`. Each section has a "Open in Notion ↗" button that opens the corresponding Notion page. Data does not sync — Notion is for notes, the app is for tracking.
+- Ticking a habit or the main task, or picking a mode, counts the day.
+- A missed day uses one of the 2 freeze days of the month, then a skip pass.
+  Seven active days earn a pass.
+- Without either, a missed day takes 1 off the streak. It never goes back to 0.
 
----
+## Your progress
 
-## Planned Improvements (post-exam, after Aug 2026)
+Everything is saved in the browser first, so the app also works without
+internet. After you sign in with Google under Settings, it is also kept in your
+Firebase account and shared with your other devices. Export a backup every
+Sunday under Settings.
 
-- [ ] Firebase Firestore backend (cross-device sync)
-- [ ] Push notifications (daily 8am mode reminder)
-- [ ] GitHub auto-deploy on push
-- [ ] Content posting date + overdue flagging
-- [ ] German vocabulary mini-tracker
-- [ ] Werkstudent application log with company + status
-- [ ] Weekly XP chart (last 8 weeks trend)
+This repository is public. Amounts, people, universities and companies are typed in the
+app and never belong in the code. A backup file has them all, so keep it out of
+this folder.
 
----
+A file with `"adds": true` at the top and items for a list, such as `unis`, only
+adds them when you import it under Settings. Items you already have are left out.
 
-*Built June 2026. Stack: React + Vite + Tailwind + React Router. Hosted on Netlify.*
+The app reads the storage and the backup files of the old React version. On an
+address where that version ran, it finds your progress by itself. On a new
+address, import a backup.
+
+## Sync
+
+- **What is shared:** everything except the daily reminder, which every device
+  has for itself.
+- **How:** the saved data is cut into small records, such as one plan or one
+  day. For each one the app remembers what the device and the account had in
+  common last, so it knows who changed what.
+- **Changed on two devices at once:** XP adds up, an edit beats a deletion, and
+  otherwise the newer change wins. One thing to know: the same habit ticked on
+  two devices that are both offline counts its XP twice.
+- **Where:** `data/sync/`. The rules for joining are in `json_merge.dart`.
+- **A new list of items** only needs a line in `data/local/saved_sections.dart`.
+- **Who can open it:** only your Google account, see `firestore.rules`.
+
+To try sync without the real project, start the Firebase emulators (they need
+Java) with the rules open to `demo@example.com`, and run the app with
+`--dart-define=FIREBASE_EMULATOR=localhost`:
+
+```bash
+firebase emulators:start --project life-os-d30c0 --only auth,firestore
+```
+
+## The iPhone widget
+
+It runs in the free app Scriptable, with the script in `assets/phone_widget/`.
+Set it up under Settings, which copies the script with its secret key.
+
+- **What it shows:** `domain/rules/phone_widget_rules.dart` picks it. Money,
+  jobs and universities stay out.
+- **How it gets there:** the app saves that summary in Firebase whenever it has
+  synced. The widget can't sign in, so it reads the summary by its key. It can
+  read nothing else and change nothing.
+- **How fresh it is:** iOS decides when a widget reloads, usually every 15
+  minutes or later.
+- **On the Mac:** turn on iPhone Widgets in System Settings, then add it to the
+  desktop with Edit Widgets.
+
+After a change of the script, copy it to Scriptable again.
+
+## The old React version
+
+It is in the git history, under the tag `react-version`. To look at it:
+
+```bash
+git checkout react-version
+```
+
+To put the website online, see [DEPLOY.md](DEPLOY.md).

@@ -1,0 +1,92 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/backup/file_backup_repository.dart';
+import '../data/notifications/browser_notifier.dart';
+import '../domain/models/app_data.dart';
+import '../domain/repositories/app_data_repository.dart';
+import '../domain/repositories/backup_repository.dart';
+import '../domain/repositories/notifier.dart' as domain;
+import '../domain/rules/dates.dart';
+import '../domain/rules/day_rules.dart';
+import '../domain/rules/reminder_rules.dart';
+import '../domain/rules/streak_rules.dart';
+
+/// The device's clock. Tests replace it with a fixed time.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Set in `main.dart`, and by the tests.
+final appDataRepositoryProvider = Provider<AppDataRepository>(
+  (ref) => throw UnimplementedError('Set in main.dart'),
+);
+
+/// What was saved when the app opened. Set in `main.dart`, and by the tests.
+final savedDataProvider = Provider<AppData>(
+  (ref) => throw UnimplementedError('Set in main.dart'),
+);
+
+final backupRepositoryProvider = Provider<BackupRepository>(
+  (ref) => const FileBackupRepository(),
+);
+
+final notifierProvider = Provider<domain.Notifier>(
+  (ref) => const BrowserNotifier(),
+);
+
+final appControllerProvider = NotifierProvider<AppController, AppData>(
+  AppController.new,
+);
+
+/// The one place that holds the app's data and saves it.
+///
+/// Every view model reads from here and changes data through [update], so all
+/// pages always show the same numbers.
+class AppController extends Notifier<AppData> {
+  @override
+  AppData build() => openDay(ref.read(savedDataProvider));
+
+  AppDataRepository get _repository => ref.read(appDataRepositoryProvider);
+
+  /// Applies [change] and saves the result.
+  void update(AppData Function(AppData data) change) {
+    final next = change(state);
+    _repository.save(next); // first, because syncing reads what is saved
+    state = next;
+  }
+
+  /// Starts a new day when the date has changed while the app was open.
+  Future<void> refreshDay() async {
+    final today = dateKey(ref.read(clockProvider)());
+    if (today == state.today) return;
+    state = openDay(await _repository.load(today));
+  }
+
+  /// Shows what another device changed, once it is saved on this one.
+  Future<void> reload() async {
+    final saved = await _repository.load(state.today);
+    final days = await _repository.loadDays(daysSinceLastActive(saved));
+    final next = continueStreak(saved, days);
+    if (!identical(next, saved)) await _repository.save(next);
+    state = openDay(next);
+  }
+
+  /// Shows the daily reminder once its time has come.
+  void remind() {
+    final text = dueReminder(state, ref.read(clockProvider)());
+    if (text == null) return;
+    if (!ref.read(notifierProvider).show('⚡ Sri OS', text)) return;
+    update(
+      (data) => data.copyWith(
+        reminder: data.reminder.copyWith(lastShown: data.today),
+      ),
+    );
+  }
+
+  /// Deletes everything and starts again.
+  Future<void> reset() async {
+    await _repository.clear();
+    state = await _repository.load(state.today);
+  }
+}
+
+/// Ids for new items: the time in milliseconds, as in the React version.
+int newId(Ref ref) => ref.read(clockProvider)().millisecondsSinceEpoch;

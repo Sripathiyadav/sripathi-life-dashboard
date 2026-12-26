@@ -1,55 +1,39 @@
-# Sri OS — Deploy Guide
+# Putting Sri OS online
 
-## Option A: Firebase Hosting (recommended — works on phone + laptop)
+The live site is https://sripathi-os.netlify.app. Netlify builds it from `main`
+with `tool/netlify_build.sh` after every push. If a build fails, the version
+before it stays online.
 
-```bash
-# 1. Install Firebase CLI
-npm install -g firebase-tools
+- **Go back to an older version:** in Netlify, open Deploys, choose it, and
+  press "Publish deploy".
+- **New Flutter version:** change it in `tool/netlify_build.sh` too.
+- **Progress in the browser** belongs to the address. What you entered on
+  `localhost` only reaches the live site through sync.
 
-# 2. Login
-firebase login
+## Sync
 
-# 3. Init (from project root)
-firebase init hosting
-# select: use existing project OR create new
-# public directory: dist
-# single-page app: YES
-# overwrite dist/index.html: NO
+The Firebase project is "Life-OS" (`life-os-d30c0`), on the free plan and with
+its database in Frankfurt. Signing in only works at the addresses listed in the
+[Firebase console](https://console.firebase.google.com) under
+**Authentication > Settings > Authorized domains**.
 
-# 4. Build + deploy
-npm run build
-firebase deploy
+To set it up again in another project:
 
-# Your URL: https://your-project.web.app
-# Works on phone, laptop, anywhere
-```
+1. Create a project for Sri OS only, and add no card.
+2. **Firestore Database:** create it in `europe-west3` (Frankfurt), in
+   production mode. The place can't be changed later.
+3. **Firestore Database > Rules:** paste `firestore.rules`, put your Google
+   address in place of `OWNER_EMAIL`, and publish. Don't save the address in
+   this folder.
+4. **Authentication > Sign-in method:** turn on Google.
+5. **Authentication > Settings > Authorized domains:** add the address of the
+   site. `localhost` has to be there too for trying it on the Mac.
+6. **Project settings > Your apps:** add a web app, and copy its values into
+   `lib/firebase_options.dart`.
 
-## Option B: Netlify (drag and drop, 2 minutes)
+## On the phone
 
-```bash
-npm run build
-# Go to netlify.com/drop
-# Drag the /dist folder into the browser
-# Get instant live URL
-```
-
-## Option C: Local network only
-
-```bash
-npm run build
-npm install -g serve
-serve -s dist -l 5000
-# Access from phone on same WiFi: http://YOUR_PC_IP:5000
-# Find your IP: ip addr show (Linux) or ipconfig (Windows)
-```
-
-## Home screen (Android)
-Open URL in Chrome → three dots → Add to Home Screen → name it "Sri OS"
-
-## Home screen (iPhone)
-Open URL in Safari → Share → Add to Home Screen
-
-## Making changes
-- Edit files in /src/pages/ or /src/data/constants.js
-- npm run build → redeploy
-- All your data lives in localStorage — never lost on redeploy
+- **Android:** open the site in Chrome, then menu, Add to Home screen.
+- **iPhone:** open the site in Safari, then Share, Add to Home Screen. Sign in
+  after opening it from there, because the icon doesn't share its data with
+  Safari.

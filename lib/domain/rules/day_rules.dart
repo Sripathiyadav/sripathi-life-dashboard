@@ -1,0 +1,83 @@
+import 'dart:math' as math;
+
+import '../catalogue/habits.dart';
+import '../models/app_data.dart';
+import '../models/day_mode.dart';
+import '../models/habit.dart';
+import 'dates.dart';
+import 'goal_rules.dart';
+import 'streak_rules.dart';
+import 'work_day_rules.dart';
+
+/// Run when the app opens and at midnight. Covers the days that were missed,
+/// and starts the day in the mode you picked last.
+AppData openDay(AppData data) {
+  final covered = coverMissedDays(data);
+  final mode = data.day.mode ?? data.lastMode;
+  return covered.copyWith(day: data.day.withMode(mode), lastMode: mode);
+}
+
+/// Picking a mode counts for the streak. Ticks stay when the new mode has the
+/// same habit. The others are taken back with their XP and goal days, so that
+/// nothing counts twice.
+///
+/// Work also marks today as a work day, and changing it takes the mark away. A
+/// day that only starts in Work, because it was the last mode, is not marked.
+AppData chooseMode(AppData data, DayMode mode) {
+  final next = habits
+      .where((h) => data.day.done.contains(h.id) && !h.modes.contains(mode))
+      .fold(data, toggleHabit);
+  final chosen = countToday(
+    next.copyWith(day: next.day.withMode(mode), lastMode: mode),
+  );
+  if (mode == DayMode.work) {
+    return workDayOn(data, data.today) == null
+        ? markWorkDay(chosen, data.today)
+        : chosen; // it may be a half day
+  }
+  return data.day.mode == DayMode.work
+      ? removeWorkDay(chosen, data.today)
+      : chosen;
+}
+
+/// Ticks [habit] on or off, moves its XP in or out of the totals and counts
+/// the goals that belong to it. A tick counts for the streak.
+AppData toggleHabit(AppData data, Habit habit) {
+  final wasDone = data.day.done.contains(habit.id);
+  final change = wasDone ? -habit.xp : habit.xp;
+  final week = weekKeyOf(data.today);
+  final next = data.copyWith(
+    day: data.day.copyWith(
+      done: wasDone
+          ? ({...data.day.done}..remove(habit.id))
+          : {...data.day.done, habit.id},
+    ),
+    totalXp: math.max(0, data.totalXp + change),
+    weekXp: {
+      ...data.weekXp,
+      week: math.max(0, (data.weekXp[week] ?? 0) + change),
+    },
+    goals: countHabit(
+      data.goals,
+      habitId: habit.id,
+      today: data.today,
+      ticked: !wasDone,
+    ),
+  );
+  return wasDone ? next : countToday(next);
+}
+
+/// Changes the one main task of today. An empty task is never done.
+AppData setMainTask(AppData data, String task) => data.copyWith(
+  day: data.day.copyWith(
+    mainTask: task.trim(),
+    mainTaskDone: task.trim().isNotEmpty && data.day.mainTaskDone,
+  ),
+);
+
+/// Ticks the main task on or off. A tick counts for the streak.
+AppData toggleMainTask(AppData data) {
+  final done = !data.day.mainTaskDone;
+  final next = data.copyWith(day: data.day.copyWith(mainTaskDone: done));
+  return done ? countToday(next) : next;
+}
