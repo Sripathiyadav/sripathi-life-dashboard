@@ -35,7 +35,7 @@ class SyncController extends Notifier<SyncState> {
   /// Returns the message to show, or null.
   Future<String?> signIn() async => await _sync.signIn()
       ? null
-      : '❌ Not signed in. If no Google window opened, allow pop-ups for this '
+      : 'Not signed in. If no Google window opened, allow pop-ups for this '
             'page.';
 
   Future<void> signOut() => _sync.signOut();

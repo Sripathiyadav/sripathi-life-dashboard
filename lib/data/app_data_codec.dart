@@ -194,7 +194,7 @@ abstract final class AppDataCodec {
   static Json _project(ProjectProgress p) => {
     if (p.name != null) 'name': p.name,
     if (p.percent != null) 'pct': p.percent,
-    if (p.status != null) 'status': p.status!.label,
+    if (p.status != null) 'status': p.status!.saved,
     if (p.deadline != null) 'deadline': p.deadline,
     if (p.nextAction.isNotEmpty) 'nextAction': p.nextAction,
     if (p.notes.isNotEmpty) 'notes': p.notes,
@@ -206,7 +206,7 @@ abstract final class AppDataCodec {
     name: json['name'] as String?,
     percent: _numOrNull(json['pct'])?.round(),
     status: ProjectStatus.values
-        .where((status) => status.label == json['status'])
+        .where((status) => status.saved == json['status'])
         .firstOrNull,
     deadline: _dayOrNull(json['deadline']),
     nextAction: _text(json['nextAction']),
@@ -253,7 +253,7 @@ abstract final class AppDataCodec {
     'pillar': item.pillar,
     'format': item.format,
     'platform': item.platform,
-    'status': item.status.label,
+    'status': item.status.saved,
     'createdAt': item.createdAt,
     if (item.script.isNotEmpty) 'script': item.script,
   };
@@ -265,7 +265,7 @@ abstract final class AppDataCodec {
     format: _text(json['format']),
     platform: _text(json['platform']),
     status: ContentStatus.values.firstWhere(
-      (status) => status.label == json['status'],
+      (status) => status.saved == json['status'],
       orElse: () => ContentStatus.idea,
     ),
     createdAt: _text(json['createdAt']),
@@ -448,6 +448,8 @@ abstract final class AppDataCodec {
     'deadline': uni.deadline,
     'status': uni.status.name,
     'uniAssist': uni.uniAssist.name,
+    'requirements': uni.requirements,
+    'link': uni.link,
     'notes': uni.notes,
   };
 
@@ -460,6 +462,8 @@ abstract final class AppDataCodec {
     uniAssist:
         UniAssistStatus.values.asNameMap()[json['uniAssist']] ??
         UniAssistStatus.notSent,
+    requirements: _text(json['requirements']),
+    link: _text(json['link']),
     notes: _text(json['notes']),
   );
 

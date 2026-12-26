@@ -36,13 +36,13 @@ class HabitsState {
     List<Habit> where(bool Function(Habit) test) =>
         catalogue.habits.where((h) => !h.isEveryDay && test(h)).toList();
     return {
-      '🌍 Every Day': catalogue.habits.where((h) => h.isEveryDay).toList(),
-      '🔴 Work Day': where((h) => h.modes.contains(DayMode.work)),
-      '🟢 Free Day': where(
+      'Every Day': catalogue.habits.where((h) => h.isEveryDay).toList(),
+      'Work Day': where((h) => h.modes.contains(DayMode.work)),
+      'Free Day': where(
         (h) =>
             h.modes.contains(DayMode.free) && !h.modes.contains(DayMode.work),
       ),
-      '🟡 Exam Day Only': where(
+      'Exam Day Only': where(
         (h) => h.modes.length == 1 && h.modes.contains(DayMode.exam),
       ),
     };

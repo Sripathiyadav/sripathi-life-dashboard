@@ -116,13 +116,13 @@ class _FixedDateRow extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(8),
     decoration: BoxDecoration(
-      color: Color(date.color).withValues(alpha: 0.13),
+      color: AppColors.raised,
       borderRadius: BorderRadius.circular(AppRadius.box),
     ),
     child: Text(
       date.title,
       style: AppText.small.copyWith(
-        color: Color(date.color),
+        color: AppColors.text,
         fontWeight: FontWeight.w500,
       ),
     ),
@@ -142,7 +142,7 @@ class _PlanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.accent.withValues(alpha: 0.11),
+    color: AppColors.accentBackground,
     borderRadius: BorderRadius.circular(AppRadius.box),
     clipBehavior: Clip.antiAlias,
     child: InkWell(

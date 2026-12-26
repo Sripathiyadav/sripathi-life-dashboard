@@ -249,8 +249,8 @@ class AppDropdown<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           dropdownColor: AppColors.menu,
           style: AppText.small.copyWith(
-            fontFamily: 'Figtree',
-            fontFamilyFallback: AppTheme.emojiFont,
+            fontFamily: AppTheme.font,
+            fontFamilyFallback: AppTheme.fallbackFonts,
             color: AppColors.textSoft,
           ),
           items: [
@@ -276,23 +276,23 @@ class ChoicePill extends StatelessWidget {
     required this.text,
     required this.selected,
     required this.onTap,
-    this.color = AppColors.accent,
   });
 
   final String text;
   final bool selected;
   final VoidCallback onTap;
-  final Color color;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? color : AppColors.raised,
+      color: selected ? AppColors.accentFill : AppColors.raised,
       clipBehavior: Clip.antiAlias,
       shape: StadiumBorder(
-        side: BorderSide(color: selected ? color : AppColors.raisedLine),
+        side: BorderSide(
+          color: selected ? AppColors.accentFill : AppColors.raisedLine,
+        ),
       ),
       child: InkWell(
         onTap: onTap,

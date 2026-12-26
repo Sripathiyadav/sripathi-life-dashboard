@@ -148,7 +148,7 @@ void main() {
     await tester.ensureVisible(find.text('Work Day'));
     await tester.tap(find.text('Work Day'));
     await tester.pumpAndSettle();
-    expect(find.text('💼 1 / 140'), findsOneWidget);
+    expect(find.text('1 / 140 days'), findsOneWidget);
 
     await openPage(tester, 'Calendar');
     expect(find.bySemanticsLabel(RegExp('25 December.*, work day')), findsOne);
@@ -164,7 +164,7 @@ void main() {
     await tester.ensureVisible(find.text('Free Day'));
     await tester.tap(find.text('Free Day'));
     await tester.pumpAndSettle();
-    expect(find.text('💼 0.5 / 140'), findsOneWidget);
+    expect(find.text('0.5 / 140 days'), findsOneWidget);
   });
 
   testWidgets('going to another page closes the sheet', (tester) async {

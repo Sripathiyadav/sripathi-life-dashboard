@@ -13,7 +13,7 @@ const _criticalHours = 3;
 const _manageableHours = 2;
 
 Color hoursPerDayColor(double hours) =>
-    hours > _criticalHours ? AppColors.redLight : AppColors.amberLight;
+    hours > _criticalHours ? AppColors.redLight : AppColors.text;
 
 /// The open part of an exam card. Every change is saved at once.
 class ExamDetails extends StatelessWidget {
@@ -112,7 +112,7 @@ class ExamDetails extends StatelessWidget {
         XpBar(
           current: exam.studyHours,
           max: exam.targetHours,
-          color: AppColors.amber,
+          color: AppColors.accent,
           unit: 'hours',
         ),
       ],
@@ -131,7 +131,7 @@ class _HoursPerDayBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: critical ? AppColors.redBackground : AppColors.amberBackground,
+        color: critical ? AppColors.redBackground : AppColors.raised,
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Column(
@@ -147,13 +147,13 @@ class _HoursPerDayBox extends StatelessWidget {
           const Text('per day needed to hit target', style: AppText.small),
           if (critical)
             Text(
-              '⚠️ Critical — start immediately or increase daily sessions',
+              'Critical — start immediately or increase daily sessions',
               textAlign: TextAlign.center,
               style: AppText.small.copyWith(color: AppColors.redLight),
             ),
           if (hours <= _manageableHours)
             Text(
-              '✅ Manageable — stay consistent',
+              'Manageable — stay consistent',
               style: AppText.small.copyWith(color: AppColors.greenLight),
             ),
         ],

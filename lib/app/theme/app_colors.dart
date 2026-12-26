@@ -1,44 +1,60 @@
 import 'package:flutter/material.dart';
 
-/// Every colour the screens share: smoked glass over a snowy forest, with one
-/// ice blue accent. The colours of modes, projects and pillars sit next to
-/// their data in `domain/`.
-abstract final class AppColors {
-  static const background = Color(0xFF0A121B);
+import '../../domain/models/tone.dart';
 
-  /// The glass of a card, from its top left to its bottom right corner.
-  static const card = Color(0xF01E2B39);
-  static const cardEnd = Color(0xF5101923);
-  static const cardLine = Color(0x33BFDDF5);
+/// Every colour of the app, after Apple's dark design: neutral greys, one blue
+/// for what you can tap or what is going on, and green, amber and red only
+/// where they say something (reached, soon, late).
+abstract final class AppColors {
+  static const background = Color(0xFF0B0B0C);
+
+  /// The surface of a card, from its top left to its bottom right corner.
+  static const card = Color(0xF5202022);
+  static const cardEnd = Color(0xF519191B);
+  static const cardLine = Color(0x1FFFFFFF);
 
   /// Lighter boxes inside a card.
-  static const raised = Color(0x14CFE6FA);
-  static const raisedLine = Color(0x2ECFE6FA);
-  static const field = Color(0x4D060C13);
-  static const track = Color(0x24CFE6FA);
+  static const raised = Color(0x14FFFFFF);
+  static const raisedLine = Color(0x24FFFFFF);
+  static const field = Color(0x4D000000);
+  static const track = Color(0x29FFFFFF);
 
   /// Menus and dialogs, which need a solid colour.
-  static const menu = Color(0xFF1B2733);
+  static const menu = Color(0xFF2C2C2E);
 
   static const text = Color(0xFFFFFFFF);
-  static const textSoft = Color(0xFFE8EFF5);
-  static const textMuted = Color(0xFFD0DBE5);
-  static const textFaint = Color(0xFFBCCAD6);
-  static const label = Color(0xFFD6E1EB);
+  static const textSoft = Color(0xFFF2F2F7);
+  static const textMuted = Color(0xFFD1D1D6);
+  static const textFaint = Color(0xFFC7C7CC);
+  static const label = Color(0xFFE5E5EA);
 
-  static const accent = Color(0xFF8ACBFF);
-  static const accentLight = Color(0xFFB9DFFF);
+  /// The one accent: for bars, dots and ticks.
+  static const accent = Color(0xFF0A84FF);
 
-  /// Text and ticks on top of [accent] and the other bright colours.
-  static const onAccent = Color(0xFF0B1A28);
+  /// The same blue, light enough to read as text.
+  static const accentLight = Color(0xFF6CB4FF);
 
-  static const green = Color(0xFF6CC5A6);
-  static const greenLight = Color(0xFF9BE0C8);
-  static const greenBackground = Color(0x296CC5A6);
-  static const amber = Color(0xFFDDB273);
-  static const amberLight = Color(0xFFF1CF9C);
-  static const amberBackground = Color(0x29DDB273);
-  static const red = Color(0xFFE5838C);
-  static const redLight = Color(0xFFFFB9BE);
-  static const redBackground = Color(0x29E5838C);
+  /// The same blue, dark enough for white text on it.
+  static const accentFill = Color(0xFF0071E3);
+  static const accentBackground = Color(0x290A84FF);
+
+  /// Text and ticks on top of [accent] and [accentFill].
+  static const onAccent = Color(0xFFFFFFFF);
+
+  static const green = Color(0xFF30D158);
+  static const greenLight = Color(0xFF5BDD7C);
+  static const amber = Color(0xFFFF9F0A);
+  static const amberLight = Color(0xFFFFB340);
+  static const red = Color(0xFFFF453A);
+  static const redLight = Color(0xFFFF8A82);
+  static const redBackground = Color(0x29FF453A);
 }
+
+/// The text colour of a [Tone]. Null is the normal text colour.
+Color? toneColor(Tone tone) => switch (tone) {
+  Tone.neutral => null,
+  Tone.active => AppColors.accentLight,
+  Tone.good => AppColors.greenLight,
+  Tone.attention => AppColors.amberLight,
+  Tone.bad => AppColors.redLight,
+};

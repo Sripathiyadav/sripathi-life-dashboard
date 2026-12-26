@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../domain/models/day_mode.dart';
 import '../../domain/models/plan_event.dart';
 import '../../domain/models/work_day.dart';
 import '../../domain/rules/dates.dart';
@@ -43,7 +42,7 @@ class DayTile extends StatelessWidget {
     final work = this.work;
     final count = dates.length + plans.length;
     final colors = [
-      for (final date in dates) Color(date.color),
+      for (final _ in dates) AppColors.textMuted,
       for (final plan in plans)
         plan.done ? AppColors.textFaint : AppColors.accent,
     ];
@@ -67,11 +66,7 @@ class DayTile extends StatelessWidget {
             return GlassBox(
               radius: hasText ? 18 : 14,
               padding: EdgeInsets.all(hasText ? 8 : 4),
-              tint: work != null
-                  ? Color(DayMode.work.accentBackground)
-                  : isToday
-                  ? AppColors.accent.withValues(alpha: 0.2)
-                  : null,
+              tint: work == null ? null : AppColors.accentBackground,
               onTap: onTap,
               child: hasText
                   ? Column(
@@ -101,7 +96,7 @@ class DayTile extends StatelessWidget {
                                     for (final date in dates)
                                       GlanceRow(
                                         date.title,
-                                        dot: Color(date.color),
+                                        dot: AppColors.textMuted,
                                       ),
                                     for (final plan in plans)
                                       GlanceRow(
@@ -156,14 +151,14 @@ class _WorkMark extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(Icons.work, size: size, color: Color(DayMode.work.accentLight)),
+      Icon(Icons.work, size: size, color: AppColors.accentLight),
       if (isHalf)
         Text(
           ' ½',
           style: AppText.small.copyWith(
             fontSize: size,
             height: 1,
-            color: Color(DayMode.work.accentLight),
+            color: AppColors.accentLight,
           ),
         ),
     ],
@@ -180,7 +175,7 @@ class _Number extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
     decoration: BoxDecoration(
-      color: isToday ? AppColors.accent : null,
+      color: isToday ? AppColors.accentFill : null,
       borderRadius: BorderRadius.circular(99),
     ),
     child: Text(

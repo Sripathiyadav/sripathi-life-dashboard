@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../domain/models/day_mode.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/work_day_rules.dart';
 import '../../domain/rules/xp_rules.dart';
@@ -47,11 +46,7 @@ class WorkDaysWidget extends StatelessWidget {
             children: [
               for (final MapEntry(key: month, value: days)
                   in year.byMonth.entries)
-                GlanceRow(
-                  monthName(month),
-                  dot: Color(DayMode.work.accent),
-                  end: workDaysText(days),
-                ),
+                GlanceRow(monthName(month), end: workDaysText(days)),
               const Text(_help, style: AppText.body),
             ],
           ),
@@ -66,7 +61,7 @@ class WorkDaysWidget extends StatelessWidget {
             spacing: 12,
             children: [
               Text(
-                '💼 Work days ${year.name} · '
+                'Work days ${year.name} · '
                 '${workDaysText(year.used)} of $workDaysPerYear',
                 style: AppText.label.copyWith(fontSize: 13),
               ),
@@ -80,7 +75,7 @@ class WorkDaysWidget extends StatelessWidget {
           ),
           ProgressBar(
             percent: percentOf(year.used, workDaysPerYear),
-            color: Color(DayMode.work.accent),
+            color: AppColors.accent,
           ),
         ],
       ),

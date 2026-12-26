@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../domain/models/day_mode.dart';
 import '../../domain/models/habit.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/item_icons.dart';
 
 typedef HabitCallback = void Function(Habit habit);
 
@@ -12,32 +12,29 @@ class HabitTile extends StatelessWidget {
   const HabitTile({
     super.key,
     required this.habit,
-    required this.mode,
     required this.done,
     required this.onTap,
   });
 
   final Habit habit;
-  final DayMode mode;
   final bool done;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final accent = Color(mode.accent);
     return MergeSemantics(
       child: Semantics(
         checked: done,
         child: Opacity(
           opacity: done ? 0.75 : 1,
           child: Material(
-            color: done ? Color(mode.accentBackground) : AppColors.raised,
+            color: done ? AppColors.accentBackground : AppColors.raised,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.box),
               side: BorderSide(
                 color: done
-                    ? accent.withValues(alpha: 0.33)
+                    ? AppColors.accent.withValues(alpha: 0.33)
                     : AppColors.raisedLine,
               ),
             ),
@@ -48,8 +45,8 @@ class HabitTile extends StatelessWidget {
                 child: Row(
                   spacing: 12,
                   children: [
-                    TickBox(done: done, color: accent),
-                    Text(habit.icon, style: const TextStyle(fontSize: 16)),
+                    TickBox(done: done),
+                    ItemIcon(habitIcon(habit.id)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,9 +67,7 @@ class HabitTile extends StatelessWidget {
                     ),
                     Pill(
                       '+${habit.xp}',
-                      color: done
-                          ? Color(mode.accentLight)
-                          : AppColors.textMuted,
+                      color: done ? AppColors.accentLight : AppColors.textMuted,
                     ),
                   ],
                 ),
@@ -86,19 +81,21 @@ class HabitTile extends StatelessWidget {
 }
 
 class TickBox extends StatelessWidget {
-  const TickBox({super.key, required this.done, required this.color});
+  const TickBox({super.key, required this.done});
 
   final bool done;
-  final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
     width: 20,
     height: 20,
     decoration: BoxDecoration(
-      color: done ? color : null,
+      color: done ? AppColors.accent : null,
       borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: done ? color : AppColors.textFaint, width: 1.5),
+      border: Border.all(
+        color: done ? AppColors.accent : AppColors.textFaint,
+        width: 1.5,
+      ),
     ),
     child: done
         ? const Icon(Icons.check, size: 14, color: AppColors.onAccent)

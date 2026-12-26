@@ -72,7 +72,7 @@ class TodayView extends ConsumerWidget {
           Spot.small(_MoneyWidget(state)),
           Spot.medium(
             HomeWidget(
-              title: '✨ Stars',
+              title: 'Stars',
               onTap: () => openSheet(
                 context,
                 (_, _) => SheetContent(
@@ -133,7 +133,7 @@ class _LateWidget extends StatelessWidget {
     return HomeWidget(
       title: 'Late · ${state.lateProjects.length + state.missedPlans.length}',
       titleColor: AppColors.redLight,
-      tint: AppColors.red.withValues(alpha: 0.16),
+      tint: AppColors.red.withValues(alpha: 0.10),
       onTap: onTap,
       child: FitRows(
         rows: [
@@ -174,7 +174,9 @@ class _UpcomingWidget extends StatelessWidget {
                 GlanceRow(
                   item.fixed?.title ??
                       '${item.plan!.time} ${item.plan!.title}'.trim(),
-                  dot: Color(item.fixed?.color ?? 0xFF8ACBFF),
+                  dot: item.fixed == null
+                      ? AppColors.accent
+                      : AppColors.textMuted,
                   end: daysAheadText(daysBetween(state.data.today, item.date)),
                 ),
             ],
@@ -202,13 +204,12 @@ class _ExamWidget extends StatelessWidget {
     final days = daysBetween(state.data.today, exam.date);
     final hours = hoursPerDayNeeded(exam, state.data.today);
     return NumberWidget(
-      title: '🎓 ${exam.name}',
+      title: exam.name,
       value: days == 0 ? 'today' : '$days',
       caption: [
         if (days > 0) '${days == 1 ? 'day' : 'days'} to ${fullDate(exam.date)}',
         if (hours != null) '${hours}h a day',
       ].join(' · '),
-      color: AppColors.amberLight,
       onTap: open,
     );
   }
@@ -221,10 +222,10 @@ class _StreakWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NumberWidget(
-    title: '🔥 Streak',
+    title: 'Streak',
     value: '${state.streak}',
     caption:
-        '🧊 ${state.freezeDays} freeze · 🎟️ ${state.skipPasses} skip\n'
+        '${state.freezeDays} freeze · ${state.skipPasses} skip\n'
         'next pass in ${state.daysToNextPass}d',
     onTap: () => openSheet(
       context,
@@ -250,13 +251,12 @@ class _LevelWidget extends StatelessWidget {
     return Semantics(
       liveRegion: isNew,
       child: NumberWidget(
-        title: isNew ? '${level.emoji} Level up!' : '${level.emoji} Level',
+        title: isNew ? 'Level up!' : 'Level',
         value: '${level.number}',
         caption: next == null
             ? '${level.badge} · ${state.totalXp} XP'
             : '${level.badge} · ${next.minXp - state.totalXp} XP to go',
-        color: AppColors.accentLight,
-        tint: isNew ? AppColors.accent.withValues(alpha: 0.3) : null,
+        tint: isNew ? AppColors.accentBackground : null,
         onTap: () => context.go('/habits'),
       ),
     );

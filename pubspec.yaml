@@ -35,15 +35,15 @@ flutter:
 
   # Bundled, so the app does not fetch its text fonts from Google.
   fonts:
-    - family: Figtree
+    - family: Inter
       fonts:
-        - asset: assets/fonts/figtree/Figtree-Regular.ttf
+        - asset: assets/fonts/inter/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/figtree/Figtree-Medium.ttf
+        - asset: assets/fonts/inter/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/figtree/Figtree-SemiBold.ttf
+        - asset: assets/fonts/inter/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/figtree/Figtree-Bold.ttf
+        - asset: assets/fonts/inter/Inter-Bold.ttf
           weight: 700
     - family: AppEmoji # rebuilt by tool/emoji_font.sh
       fonts:

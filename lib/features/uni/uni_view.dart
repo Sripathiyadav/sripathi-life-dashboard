@@ -27,7 +27,7 @@ class UniView extends ConsumerWidget {
         WidgetGrid([
           Spot.medium(
             AddWidget(
-              title: '🎓 New university',
+              title: 'New university',
               text: 'Type the name, then fill in the details.',
               hint: 'Add a university...',
               onAdd: (name) {
@@ -68,18 +68,20 @@ class _UniWidget extends StatelessWidget {
     final daysLeft = this.daysLeft;
     return ItemWidget(
       onTap: onTap,
-      leading: const Text('🎓', style: TextStyle(fontSize: 26)),
+      faded: uni.status.isDecided,
       title: uni.university,
       lines: [
-        (uni.status.label, Color(uni.status.color)),
-        ('uni-assist: ${uni.uniAssist.label}', Color(uni.uniAssist.color)),
+        if (uni.program.isNotEmpty) (uni.program, null),
+        (uni.status.label, toneColor(uni.status.tone)),
         if (daysLeft != null)
           (
             '${fullDate(uni.deadline)} · ${deadlineLabel(daysLeft)}',
             daysLeft <= 14 ? AppColors.redLight : null,
           )
-        else if (uni.program.isNotEmpty)
-          (uni.program, null),
+        else if (uni.deadline.isNotEmpty)
+          ('Deadline ${fullDate(uni.deadline)}', null),
+        if (uni.uniAssist != UniAssistStatus.notNeeded && !uni.status.isDecided)
+          ('uni-assist: ${uni.uniAssist.label}', toneColor(uni.uniAssist.tone)),
       ],
     );
   }

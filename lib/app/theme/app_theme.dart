@@ -39,15 +39,19 @@ abstract final class AppRadius {
 }
 
 abstract final class AppTheme {
-  /// Draws the emoji, which Figtree does not have. See tool/emoji_font.sh.
-  static const emojiFont = ['AppEmoji'];
+  /// The free sans serif closest to Apple's San Francisco, whose licence does
+  /// not allow shipping it with a web app.
+  static const font = 'Inter';
+
+  /// Draws the emoji, which Inter does not have. See tool/emoji_font.sh.
+  static const fallbackFonts = ['AppEmoji'];
 
   /// The app is always dark.
   static ThemeData get dark {
     const shape = StadiumBorder();
     const buttonText = TextStyle(
-      fontFamily: 'Figtree',
-      fontFamilyFallback: emojiFont,
+      fontFamily: font,
+      fontFamilyFallback: fallbackFonts,
       fontSize: 13,
       fontWeight: FontWeight.w500,
     );
@@ -59,14 +63,16 @@ abstract final class AppTheme {
 
     return ThemeData(
       brightness: Brightness.dark,
-      fontFamily: 'Figtree',
-      fontFamilyFallback: emojiFont,
+      fontFamily: font,
+      fontFamilyFallback: fallbackFonts,
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.accent,
         brightness: Brightness.dark,
-        primary: AppColors.accent,
+        primary: AppColors.accentFill,
         onPrimary: AppColors.onAccent,
+        secondaryContainer: AppColors.menu,
+        onSecondaryContainer: AppColors.text,
         surface: AppColors.menu,
         error: AppColors.red,
       ),
@@ -94,6 +100,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          foregroundColor: AppColors.accentLight,
           textStyle: buttonText,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           minimumSize: const Size(40, 36),
@@ -111,7 +118,11 @@ abstract final class AppTheme {
         enabledBorder: border(AppColors.track),
         focusedBorder: border(AppColors.accent),
       ),
-      sliderTheme: const SliderThemeData(trackHeight: 4),
+      sliderTheme: const SliderThemeData(
+        trackHeight: 4,
+        activeTrackColor: AppColors.accent,
+        thumbColor: Colors.white,
+      ),
     );
   }
 }

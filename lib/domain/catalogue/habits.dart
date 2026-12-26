@@ -9,7 +9,6 @@ const habits = [
   Habit(
     id: 'itsm',
     label: 'ITSM — 45 min',
-    icon: '📚',
     xp: 25,
     modes: _everyDay,
     note: 'Active recall and past papers. No highlights.',
@@ -17,7 +16,6 @@ const habits = [
   Habit(
     id: 'german',
     label: 'German reading/writing — 15 min',
-    icon: '🇩🇪',
     xp: 15,
     modes: _everyDay,
     note: 'Commute counts. Non-negotiable.',
@@ -25,7 +23,6 @@ const habits = [
   Habit(
     id: 'gym',
     label: 'Calisthenics / core',
-    icon: '💪',
     xp: 20,
     modes: {DayMode.free, DayMode.exam},
     note: 'Protect the body. It also clears the head.',
@@ -33,7 +30,6 @@ const habits = [
   Habit(
     id: 'code',
     label: 'Code question',
-    icon: '🧩',
     xp: 15,
     modes: {DayMode.work, DayMode.free},
     note: 'One question, solved and understood.',
@@ -41,7 +37,6 @@ const habits = [
   Habit(
     id: 'content',
     label: 'Post content',
-    icon: '📱',
     xp: 20,
     modes: {DayMode.free},
     note: 'Take one from the Ideas tab. Done beats perfect.',
@@ -49,7 +44,6 @@ const habits = [
   Habit(
     id: 'protein',
     label: 'Protein',
-    icon: '🍗',
     xp: 10,
     modes: _everyDay,
     note: 'Some in every meal.',
@@ -57,7 +51,6 @@ const habits = [
   Habit(
     id: 'water',
     label: 'Water',
-    icon: '💧',
     xp: 5,
     modes: _everyDay,
     note: '2 litres. Track with the bottle.',
@@ -65,7 +58,6 @@ const habits = [
   Habit(
     id: 'skin',
     label: 'Skin routine',
-    icon: '🧴',
     xp: 5,
     modes: _everyDay,
     note: 'Morning and evening.',
@@ -73,7 +65,6 @@ const habits = [
   Habit(
     id: 'sleep',
     label: 'Sleep 6–7 h',
-    icon: '🌙',
     xp: 10,
     modes: _everyDay,
     note: "Saturn armor. Don't skip.",

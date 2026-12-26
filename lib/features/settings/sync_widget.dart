@@ -20,7 +20,7 @@ class SyncWidget extends ConsumerWidget {
     final controller = ref.read(syncControllerProvider.notifier);
 
     return HomeWidget(
-      title: '☁️ Sync',
+      title: 'Sync',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -101,16 +101,16 @@ class SyncWidget extends ConsumerWidget {
     SyncStatus.needsChoice =>
       'This device and your account both have progress. Choose which one to '
           'keep.',
-    SyncStatus.syncing => '🔄 Syncing · ${sync.email}',
-    SyncStatus.synced => '✅ Up to date · ${sync.email}',
+    SyncStatus.syncing => 'Syncing · ${sync.email}',
+    SyncStatus.synced => 'Up to date · ${sync.email}',
     SyncStatus.offline =>
-      '📴 No connection. Your changes are safe on this device and are sent '
+      'No connection. Your changes are safe on this device and are sent '
           'later.',
     SyncStatus.denied =>
-      '❌ ${sync.email} may not open this Sri OS. Sign out and use your own '
+      '${sync.email} may not open this Sri OS. Sign out and use your own '
           'account.',
     SyncStatus.failed =>
-      '⚠️ Sync has a problem and keeps trying. Your changes are safe on this '
+      'Sync has a problem and keeps trying. Your changes are safe on this '
           'device.',
   };
 
@@ -134,7 +134,7 @@ class SyncWidget extends ConsumerWidget {
       if (!await settings.saveBackup()) {
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('❌ Nothing changed: the backup could not be saved.'),
+            content: Text('Nothing changed: the backup could not be saved.'),
           ),
         );
         return;
@@ -142,7 +142,7 @@ class SyncWidget extends ConsumerWidget {
       messenger.showSnackBar(
         const SnackBar(
           content: Text(
-            '✅ The old progress of this device is in your downloads.',
+            'The old progress of this device is in your downloads.',
           ),
         ),
       );
@@ -176,8 +176,8 @@ class _Choice extends StatelessWidget {
             Text('${progress.totalXp} XP', style: AppText.strong),
             Text(
               progress.lastActive.isEmpty
-                  ? '${progress.streak}🔥'
-                  : '${progress.streak}🔥 · last used ${progress.lastActive}',
+                  ? 'Streak ${progress.streak}'
+                  : 'Streak ${progress.streak} · last used ${progress.lastActive}',
               style: AppText.small,
             ),
           ],

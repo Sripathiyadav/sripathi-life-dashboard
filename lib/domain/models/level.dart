@@ -10,5 +10,7 @@ class Level {
   final int number;
   final int minXp;
   final String badge;
+
+  /// Only part of the badge that a weekly review saves.
   final String emoji;
 }

@@ -39,6 +39,7 @@ class FileBackupRepository implements BackupRepository {
         !AppDataCodec.encode(current).keys.any(json.containsKey)) {
       throw const FormatException('Not a Sri OS backup');
     }
+    if (json['adds'] == true) return _add(json, current);
     // The ticked habits only fit when the backup was made today.
     final exportedAt = DateTime.tryParse('${json['exportedAt']}');
     final isFromToday =
@@ -46,4 +47,32 @@ class FileBackupRepository implements BackupRepository {
     if (!isFromToday) json.remove('dayData');
     return AppDataCodec.decode(json, fallback: current);
   }
+
+  /// A file with `"adds": true` holds new items for your lists. They join what
+  /// is there. An item that is already in the list is left out.
+  AppData _add(Json json, AppData current) {
+    final lists = <String, dynamic>{};
+    for (final MapEntry(key: section, value: saved) in AppDataCodec.encode(
+      current,
+    ).entries) {
+      final added = json[section];
+      if (saved is! List || added is! List) continue;
+      final known = {
+        for (final item in saved.whereType<Json>()) ..._keys(item),
+      };
+      lists[section] = [
+        ...saved,
+        for (final item in added.whereType<Json>())
+          if (!_keys(item).any(known.contains)) item,
+      ];
+    }
+    return AppDataCodec.decode(lists, fallback: current);
+  }
+
+  /// What an item is known by: its id, and for a uni also its program.
+  Set<String> _keys(Json item) => {
+    'id ${item['id']}',
+    if (item['university'] != null)
+      'uni ${item['university']} ${item['program']}'.toLowerCase(),
+  };
 }

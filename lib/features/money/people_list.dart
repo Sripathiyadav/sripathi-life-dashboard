@@ -5,6 +5,7 @@ import '../../domain/models/money.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/money_rules.dart';
 import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/item_icons.dart';
 import '../../shared/widgets/open_close_header.dart';
 import 'money_view_model.dart';
 import 'share_details.dart';
@@ -52,7 +53,7 @@ class PeopleList extends StatelessWidget {
                 style: AppText.small.copyWith(
                   color: person.isSettled
                       ? AppColors.greenLight
-                      : AppColors.amberLight,
+                      : AppColors.textSoft,
                 ),
               ),
             ],
@@ -142,10 +143,7 @@ class _EntryHeader extends StatelessWidget {
     return OpenCloseHeader(
       isOpen: state.openEntryId == entry.id,
       onTap: onTap,
-      leading: Text(
-        category.label.split(' ').first,
-        style: const TextStyle(fontSize: 18),
-      ),
+      leading: ItemIcon(moneyIcon(category)),
       child: Row(
         spacing: 8,
         children: [

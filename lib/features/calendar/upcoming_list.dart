@@ -44,10 +44,7 @@ class UpcomingList extends StatelessWidget {
           if (i == 0 || monthOf(items[i - 1].date) != monthOf(item.date))
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : 14, bottom: 2),
-              child: Text(
-                monthName(monthOf(item.date)),
-                style: AppText.small.copyWith(color: AppColors.accentLight),
-              ),
+              child: Text(monthName(monthOf(item.date)), style: AppText.label),
             ),
           _UpcomingRow(
             item: item,
@@ -98,7 +95,7 @@ class _UpcomingRow extends StatelessWidget {
     final plan = item.plan;
     final fixed = item.fixed;
     final title = fixed?.title ?? plan!.title;
-    final color = fixed == null ? AppColors.accent : Color(fixed.color);
+    final color = fixed == null ? AppColors.accent : AppColors.textMuted;
     final repeat = plan == null ? '' : repeatText(plan);
     return InkWell(
       onTap: onTap,

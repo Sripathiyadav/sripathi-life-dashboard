@@ -7,6 +7,7 @@ import '../../domain/models/weekly_review.dart';
 import '../../domain/rules/xp_rules.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
+import '../../shared/widgets/item_icons.dart';
 import '../../shared/widgets/progress_widgets.dart';
 import 'weekly_view_model.dart';
 
@@ -151,11 +152,7 @@ class _TargetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = percent >= 100
-        ? AppColors.greenLight
-        : percent >= 60
-        ? AppColors.amberLight
-        : AppColors.redLight;
+    final color = percent >= 100 ? AppColors.greenLight : AppColors.textSoft;
     return Row(
       spacing: 8,
       children: [
@@ -219,7 +216,7 @@ class _Choices extends StatelessWidget {
     children: [
       for (final option in options)
         ChoicePill(
-          text: option,
+          text: plainText(option),
           selected: option == selected,
           onTap: () => onSelect(option),
         ),

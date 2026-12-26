@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/interview_prep.dart';
 import '../../domain/models/job_application.dart';
+import '../../domain/rules/web_address.dart';
 import '../../shared/widgets/form_widgets.dart';
 import 'jobs_view_model.dart';
 
@@ -34,7 +35,6 @@ class JobDetails extends StatelessWidget {
             for (final status in JobStatus.values)
               ChoicePill(
                 text: status.label,
-                color: Color(status.color),
                 selected: status == job.status,
                 onTap: () => viewModel.setStatus(job, status),
               ),
@@ -94,7 +94,7 @@ class JobDetails extends StatelessWidget {
         ],
       ),
       _field('Link', job.link, (job, text) => job.copyWith(link: text)),
-      if (_webAddress(job.link) case final address?)
+      if (webAddress(job.link) case final address?)
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
@@ -158,13 +158,4 @@ class JobDetails extends StatelessWidget {
       onChanged: (text) => viewModel.edit(job, (job) => change(job, text)),
     ),
   );
-
-  /// Only web pages are opened. "https://" may be left out.
-  static Uri? _webAddress(String link) {
-    final text = link.trim();
-    if (text.isEmpty) return null;
-    final uri = Uri.tryParse(text.contains('://') ? text : 'https://$text');
-    final isWeb = uri != null && ['http', 'https'].contains(uri.scheme);
-    return isWeb && uri.host.contains('.') ? uri : null;
-  }
 }

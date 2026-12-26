@@ -72,17 +72,14 @@ class _ProjectWidget extends StatelessWidget {
       onTap: onTap,
       faded: project.status.isParked,
       tint: stale
-          ? AppColors.red.withValues(alpha: 0.14)
+          ? AppColors.red.withValues(alpha: 0.10)
           : urgent
-          ? AppColors.amber.withValues(alpha: 0.14)
+          ? AppColors.amber.withValues(alpha: 0.10)
           : null,
-      leading: ProgressRing(
-        percent: project.percent,
-        color: Color(project.info.color),
-      ),
-      title: '${project.info.icon} ${project.name}',
+      leading: ProgressRing(percent: project.percent, color: AppColors.accent),
+      title: project.name,
       lines: [
-        (project.status.label, Color(project.status.color)),
+        (project.status.label, toneColor(project.status.tone)),
         if (daysLeft != null)
           (deadlineLabel(daysLeft), urgent ? AppColors.redLight : null),
         if (stale)
@@ -110,10 +107,7 @@ class _EarlierWidget extends StatelessWidget {
     child: FitRows(
       rows: [
         for (final project in projects)
-          GlanceRow(
-            '${project.info.icon} ${project.name}',
-            end: '${project.percent}%',
-          ),
+          GlanceRow(project.name, end: '${project.percent}%'),
       ],
     ),
   );
@@ -126,10 +120,7 @@ class _EarlierWidget extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${project.info.icon} ${project.name} · ${project.percent}%',
-              style: AppText.body,
-            ),
+            Text('${project.name} · ${project.percent}%', style: AppText.body),
             if (project.progress.nextAction.isNotEmpty)
               Text(
                 'Next: ${project.progress.nextAction}',
@@ -151,7 +142,7 @@ void openProject(BuildContext context, String id) => openSheet(context, (
   final state = ref.watch(projectsViewModelProvider);
   final project = state.projects.firstWhere((project) => project.info.id == id);
   return SheetContent(
-    title: '${project.info.icon} ${project.name}',
+    title: project.name,
     child: ProjectDetails(
       project: project,
       today: state.today,

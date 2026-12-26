@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../domain/models/day_mode.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/rules/xp_rules.dart';
 import '../../shared/widgets/home_widget.dart';
+import '../../shared/widgets/item_icons.dart';
 import '../../shared/widgets/progress_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'habit_tile.dart';
@@ -21,13 +21,12 @@ class HabitsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mode = state.mode;
-    if (mode == null) {
+    if (state.mode == null) {
       return HomeWidget(
         title: "Today's to-dos",
         child: Center(
           child: Text(
-            "👆 Pick your mode to load today's tasks",
+            "Pick your mode to load today's tasks",
             textAlign: TextAlign.center,
             style: AppText.body.copyWith(color: AppColors.textFaint),
           ),
@@ -37,11 +36,11 @@ class HabitsWidget extends StatelessWidget {
     final title =
         "Today's to-dos · ${state.doneCount}/${state.habits.length} done";
     return HomeWidget(
-      title: state.allDone ? '✅ All done for today' : title,
+      title: state.allDone ? 'All done for today' : title,
       titleColor: state.allDone ? AppColors.greenLight : null,
       trailing: Text(
         '${state.xpToday} / ${state.maxXp} XP',
-        style: AppText.small.copyWith(color: Color(mode.accentLight)),
+        style: AppText.small,
       ),
       onTap: () => openSheet(
         context,
@@ -56,7 +55,7 @@ class HabitsWidget extends StatelessWidget {
         children: [
           ProgressBar(
             percent: percentOf(state.xpToday, state.maxXp),
-            color: Color(mode.accent),
+            color: AppColors.accent,
           ),
           Expanded(
             child: FitRows(
@@ -66,7 +65,6 @@ class HabitsWidget extends StatelessWidget {
                 for (final habit in state.habits)
                   _HabitRow(
                     habit: habit,
-                    mode: mode,
                     done: state.isDone(habit),
                     onTap: () => onToggle(habit),
                   ),
@@ -82,13 +80,11 @@ class HabitsWidget extends StatelessWidget {
 class _HabitRow extends StatelessWidget {
   const _HabitRow({
     required this.habit,
-    required this.mode,
     required this.done,
     required this.onTap,
   });
 
   final Habit habit;
-  final DayMode mode;
   final bool done;
   final VoidCallback onTap;
 
@@ -104,8 +100,8 @@ class _HabitRow extends StatelessWidget {
           child: Row(
             spacing: 10,
             children: [
-              TickBox(done: done, color: Color(mode.accent)),
-              Text(habit.icon, style: const TextStyle(fontSize: 14)),
+              TickBox(done: done),
+              ItemIcon(habitIcon(habit.id), size: 16),
               Expanded(
                 child: Text(
                   habit.label,
@@ -143,7 +139,6 @@ class _WithNotes extends ConsumerWidget {
         for (final habit in state.habits)
           HabitTile(
             habit: habit,
-            mode: state.mode!,
             done: state.isDone(habit),
             onTap: () => onToggle(habit),
           ),

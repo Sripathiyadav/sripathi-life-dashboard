@@ -45,11 +45,11 @@ class SettingsViewModel extends PageViewModel<SettingsState> {
       return null;
     }
     if (!await ref.read(notifierProvider).askPermission()) {
-      return '❌ The browser blocks notifications for this page. Allow them '
+      return 'The browser blocks notifications for this page. Allow them '
           'in its settings, then try again.';
     }
     _setReminder((reminder) => reminder.copyWith(isOn: true));
-    return '✅ Reminder on.';
+    return 'Reminder on.';
   }
 
   /// A new time may still come today.
@@ -62,17 +62,17 @@ class SettingsViewModel extends PageViewModel<SettingsState> {
       ref
           .read(notifierProvider)
           .show('⚡ Sri OS', 'This is how your reminder looks.')
-      ? '✅ Sent. Nothing to see? Allow your browser in the notification '
+      ? 'Sent. Nothing to see? Allow your browser in the notification '
             'settings of your Mac.'
-      : '❌ The browser could not show it.';
+      : 'The browser could not show it.';
 
   void _setReminder(Reminder Function(Reminder reminder) change) =>
       update((data) => data.copyWith(reminder: change(data.reminder)));
 
   /// Saves everything as a file. Returns the message to show.
   Future<String> exportBackup() async => await saveBackup()
-      ? '✅ Backup saved to your downloads.'
-      : '❌ The backup could not be saved.';
+      ? 'Backup saved to your downloads.'
+      : 'The backup could not be saved.';
 
   /// Returns whether it worked.
   Future<bool> saveBackup() async {
@@ -93,9 +93,9 @@ class SettingsViewModel extends PageViewModel<SettingsState> {
       final data = await ref.read(backupRepositoryProvider).import(this.data);
       if (data == null) return null;
       update((_) => openDay(data));
-      return '✅ Data imported successfully!';
+      return 'Data imported successfully!';
     } catch (_) {
-      return '❌ Invalid backup file.';
+      return 'Invalid backup file.';
     }
   }
 

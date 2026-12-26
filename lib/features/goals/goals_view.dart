@@ -42,7 +42,7 @@ class GoalsView extends ConsumerWidget {
             ),
           Spot.medium(
             HomeWidget(
-              title: goals.isEmpty ? '🎯 No goals yet' : '🎯 New goal',
+              title: goals.isEmpty ? 'No goals yet' : 'New goal',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -60,7 +60,7 @@ class GoalsView extends ConsumerWidget {
           if (state.ideas.isNotEmpty)
             Spot.medium(
               HomeWidget(
-                title: '💡 Ideas from your projects',
+                title: 'Ideas from your projects',
                 onTap: () => _openIdeas(context, viewModel),
                 child: FitRows(
                   rows: [for (final idea in state.ideas) GlanceRow(idea.title)],
@@ -129,10 +129,7 @@ void openGoal(BuildContext context, int id) => openSheet(context, (
           color: goal.isReached ? AppColors.green : AppColors.accent,
         ),
         if (habit != null)
-          Text(
-            '${habit.icon} counts itself from ${habit.label}',
-            style: AppText.small.copyWith(color: AppColors.greenLight),
-          ),
+          Text('counts itself from ${habit.label}', style: AppText.small),
         if (goal.why.isNotEmpty) Text(goal.why, style: AppText.body),
         Align(
           alignment: Alignment.centerRight,
@@ -179,8 +176,7 @@ class _GoalWidget extends StatelessWidget {
       title: goal.title,
       lines: [
         ('${goal.current} / ${goal.target} ${goal.unit}', null),
-        if (habit != null)
-          ('${habit.icon} counts itself', AppColors.greenLight),
+        if (habit != null) ('counts itself', null),
       ],
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,

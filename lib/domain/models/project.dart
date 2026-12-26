@@ -1,15 +1,20 @@
+import 'tone.dart';
+
 enum ProjectStatus {
-  notStarted('🔴 Not started', 0xFFE5838C),
-  inProgress('🟡 In progress', 0xFFDDB273),
-  onTrack('🟢 On track', 0xFF6CC5A6),
-  paused('⏸️ Paused', 0xFF94A6B6),
-  done('✅ Done', 0xFF8ACBFF);
+  notStarted('🔴 Not started', 'Not started', Tone.neutral),
+  inProgress('🟡 In progress', 'In progress', Tone.active),
+  onTrack('🟢 On track', 'On track', Tone.good),
+  paused('⏸️ Paused', 'Paused', Tone.neutral),
+  done('✅ Done', 'Done', Tone.good);
 
-  const ProjectStatus(this.label, this.color);
+  const ProjectStatus(this.saved, this.label, this.tone);
 
-  /// Also what is saved, so changing a label loses that status in old data.
+  /// What is saved. Never change it, or old data loses that status.
+  final String saved;
+
+  /// What the screens show.
   final String label;
-  final int color;
+  final Tone tone;
 
   /// Parked projects get no deadline or stale warnings.
   bool get isParked => this == paused || this == done;
@@ -20,8 +25,6 @@ class ProjectInfo {
   const ProjectInfo({
     required this.id,
     required this.label,
-    required this.icon,
-    required this.color,
     required this.weeklyTarget,
     required this.note,
     this.deadline = '',
@@ -31,8 +34,6 @@ class ProjectInfo {
 
   final String id;
   final String label;
-  final String icon;
-  final int color;
   final String weeklyTarget;
   final String note;
 

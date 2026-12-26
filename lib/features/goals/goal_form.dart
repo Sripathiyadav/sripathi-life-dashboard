@@ -98,8 +98,7 @@ class _GoalFormState extends State<GoalForm> {
           value: _habitId,
           options: {
             _byHand: 'Nothing, I count by hand',
-            for (final habit in habits)
-              habit.id: '${habit.icon} ${habit.label}',
+            for (final habit in habits) habit.id: habit.label,
           },
           onChanged: (id) => setState(() => _habitId = id),
         ),

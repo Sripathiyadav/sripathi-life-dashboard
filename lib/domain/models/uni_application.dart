@@ -1,32 +1,41 @@
+import 'tone.dart';
+
 /// The names (not the labels) are saved, so never change them.
 enum UniStatus {
-  planning('📝 Planning', 0xFFB9C7D4),
-  documents('📂 Documents', 0xFFDDB273),
-  submitted('📤 Submitted', 0xFF8ACBFF),
-  admitted('🎉 Admitted', 0xFF6CC5A6),
-  rejected('🚪 Rejected', 0xFFE5838C);
+  planning('Planning', Tone.neutral),
+  documents('Documents', Tone.attention),
+  submitted('Submitted', Tone.active),
+  admitted('Admitted', Tone.good),
+  rejected('Rejected', Tone.bad),
 
-  const UniStatus(this.label, this.color);
+  /// The deadline passed, or the uni does not allow it.
+  notApplied('Not applied', Tone.neutral);
+
+  const UniStatus(this.label, this.tone);
 
   final String label;
-  final int color;
+  final Tone tone;
 
-  bool get isDecided => this == admitted || this == rejected;
+  bool get isDecided =>
+      this == admitted || this == rejected || this == notApplied;
+
+  /// You still have something to hand in, so the deadline counts.
+  bool get isOpen => this == planning || this == documents;
 }
 
 /// Where the application is at uni-assist. The names are saved.
 enum UniAssistStatus {
-  notNeeded('Not needed', 0xFFB9C7D4),
-  notSent('Not sent yet', 0xFFDDB273),
-  sent('Sent', 0xFF8ACBFF),
-  inReview('In review', 0xFF8ACBFF),
-  missingDocuments('Documents missing', 0xFFE5838C),
-  forwarded('Passed on to the uni', 0xFF6CC5A6);
+  notNeeded('Not needed', Tone.neutral),
+  notSent('Not sent yet', Tone.attention),
+  sent('Sent', Tone.active),
+  inReview('In review', Tone.active),
+  missingDocuments('Documents missing', Tone.bad),
+  forwarded('Passed on to the uni', Tone.good);
 
-  const UniAssistStatus(this.label, this.color);
+  const UniAssistStatus(this.label, this.tone);
 
   final String label;
-  final int color;
+  final Tone tone;
 }
 
 /// One university you apply to.
@@ -38,6 +47,8 @@ class UniApplication {
     this.deadline = '',
     this.status = UniStatus.planning,
     this.uniAssist = UniAssistStatus.notSent,
+    this.requirements = '',
+    this.link = '',
     this.notes = '',
   });
 
@@ -49,6 +60,12 @@ class UniApplication {
   final String deadline;
   final UniStatus status;
   final UniAssistStatus uniAssist;
+
+  /// English, grade and admission, as the uni states them.
+  final String requirements;
+
+  /// The page of the program.
+  final String link;
   final String notes;
 
   UniApplication copyWith({
@@ -57,6 +74,8 @@ class UniApplication {
     String? deadline,
     UniStatus? status,
     UniAssistStatus? uniAssist,
+    String? requirements,
+    String? link,
     String? notes,
   }) => UniApplication(
     id: id,
@@ -65,6 +84,8 @@ class UniApplication {
     deadline: deadline ?? this.deadline,
     status: status ?? this.status,
     uniAssist: uniAssist ?? this.uniAssist,
+    requirements: requirements ?? this.requirements,
+    link: link ?? this.link,
     notes: notes ?? this.notes,
   );
 }

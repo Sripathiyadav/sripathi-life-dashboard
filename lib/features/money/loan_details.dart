@@ -27,17 +27,14 @@ class LoanDetails extends StatelessWidget {
       spacing: 12,
       children: [
         if (hasLoan) ...[
-          Text(
-            '${rupees(loan.left)} left',
-            style: AppText.number.copyWith(color: AppColors.amberLight),
-          ),
+          Text('${rupees(loan.left)} left', style: AppText.number),
           SpacedText(
             '${rupees(loan.paid)} of ${rupees(loan.total)} paid back',
             '${percentOf(loan.paid, loan.total)}%',
           ),
           ProgressBar(
             percent: percentOf(loan.paid, loan.total),
-            color: AppColors.green,
+            color: AppColors.accent,
           ),
         ] else
           const Text(
@@ -48,7 +45,7 @@ class LoanDetails extends StatelessWidget {
         if (days != null)
           Text(
             days > 0
-                ? '⏳ Repayment starts in $days days, on '
+                ? 'Repayment starts in $days days, on '
                       '${fullDate(loan.repaymentStart)}'
                 : 'Repayment started on ${fullDate(loan.repaymentStart)}',
             style: AppText.body,

@@ -12,7 +12,7 @@ projects, exams, goals, plans, jobs, money and content in one place.
 | 📦 Projects | Progress, status, deadline and next action |
 | 📚 Exams | Study hours, and how many a day are still needed |
 | 💼 Jobs | Companies, status of each application, and interview prep |
-| 🏛️ Uni | Universities, deadlines and the uni-assist status |
+| 🏛️ Uni | Programs with deadline, requirements, link and the uni-assist status |
 | 💶 Money | What you spent, where and when. Bills you paid for a group, and who still owes you. Loan, rent and income. |
 | 🏆 Habits | All habits and the level map |
 | 📱 Content | From idea to posted. Some ideas come with finished carousel slides. |
@@ -94,7 +94,8 @@ All paths are inside `lib/`.
 | When a goal counts itself | `domain/rules/goal_rules.dart` |
 | The questions of the Sunday review | `ReviewQuestion` in `features/weekly/weekly_view_model.dart` |
 | Links to Notion | `domain/catalogue/notion_links.dart` |
-| Colours and text sizes | `app/theme/` |
+| Colours and text sizes | `app/theme/`. Greys and one blue; green, amber and red only when they mean something |
+| Icons of habits and money kinds | `shared/widgets/item_icons.dart` |
 | The forest behind the pages | `assets/images/forest.jpg` (drawn by `tool/forest.py`) |
 
 Never change the `id` of a habit, project or exam: your progress is saved under
@@ -121,6 +122,9 @@ Sunday under Settings.
 This repository is public. Amounts, people, universities and companies are typed in the
 app and never belong in the code. A backup file has them all, so keep it out of
 this folder.
+
+A file with `"adds": true` at the top and items for a list, such as `unis`, only
+adds them when you import it under Settings. Items you already have are left out.
 
 The app reads the storage and the backup files of the old React version. On an
 address where that version ran, it finds your progress by itself. On a new

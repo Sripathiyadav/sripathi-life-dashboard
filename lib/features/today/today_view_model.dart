@@ -27,9 +27,9 @@ import '../../domain/rules/xp_rules.dart';
 
 const streakHelp =
     'A day counts when you pick a mode or tick a to-do.\n\n'
-    '🧊 A freeze day covers a missed day by itself. You get '
+    'A freeze day covers a missed day by itself. You get '
     '$freezeDaysPerMonth every month.\n\n'
-    '🎟️ Every $daysPerSkipPass active days earn a skip pass. It covers a '
+    'Every $daysPerSkipPass active days earn a skip pass. It covers a '
     'missed day when the freeze days are used up.\n\n'
     'Without either, a missed day only takes $lostPerMissedDay off your '
     'streak.';

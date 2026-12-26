@@ -34,7 +34,7 @@ class ModeWidget extends StatelessWidget {
           ? 'Working today? Tap Work Day'
           : "What's today? · max ${maxXpFor(selected)} XP",
       trailing: Text(
-        '💼 ${workDaysText(workYear.used)} / $workDaysPerYear',
+        '${workDaysText(workYear.used)} / $workDaysPerYear days',
         semanticsLabel:
             '${workDaysText(workYear.used)} of $workDaysPerYear work days used '
             'in ${workYear.name}',
@@ -80,12 +80,12 @@ class _ModeButton extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? Color(mode.accentBackground) : AppColors.raised,
+      color: selected ? AppColors.accentBackground : AppColors.raised,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.box),
         side: BorderSide(
-          color: selected ? Color(mode.accent) : AppColors.raisedLine,
+          color: selected ? AppColors.accent : AppColors.raisedLine,
           width: selected ? 1.5 : 1,
         ),
       ),
@@ -100,7 +100,7 @@ class _ModeButton extends StatelessWidget {
               Icon(
                 _icon,
                 size: 22,
-                color: selected ? Color(mode.accentLight) : AppColors.textMuted,
+                color: selected ? AppColors.accentLight : AppColors.textMuted,
               ),
               Text(
                 mode.label,
@@ -109,7 +109,7 @@ class _ModeButton extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppText.small.copyWith(
                   fontWeight: FontWeight.w500,
-                  color: selected ? Color(mode.accentLight) : null,
+                  color: selected ? AppColors.accentLight : null,
                 ),
               ),
             ],

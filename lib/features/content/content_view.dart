@@ -66,7 +66,7 @@ class ContentView extends ConsumerWidget {
   ) => [
     Spot.medium(
       HomeWidget(
-        title: '🎬 New piece',
+        title: 'Add content',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -86,23 +86,21 @@ class ContentView extends ConsumerWidget {
     ),
     Spot.small(
       NumberWidget(
-        title: '✅ Posted',
+        title: 'Posted',
         value: '${state.postedThisWeek}',
         caption: 'this week',
-        color: AppColors.greenLight,
       ),
     ),
     Spot.small(
       NumberWidget(
-        title: '💡 Ideas',
+        title: 'Ideas',
         value: '${state.ideas}',
         caption: '${state.inProgress} in progress',
-        color: AppColors.accentLight,
       ),
     ),
     Spot.medium(
       HomeWidget(
-        title: '⚖️ Balance',
+        title: 'Balance',
         child: FitRows(
           rows: [
             GlanceRow('Tech / IT', end: '${state.techCount}'),
@@ -119,13 +117,9 @@ class ContentView extends ConsumerWidget {
             key: ValueKey(item.id),
             onTap: () => openContent(context, item.id),
             faded: item.status == ContentStatus.posted,
-            leading: Text(
-              item.status.label.split(' ').first,
-              style: const TextStyle(fontSize: 24),
-            ),
             title: item.title,
             lines: [
-              (item.status.label.split(' ').last, _pillarColor(item.pillar)),
+              (item.status.label, null),
               ('${item.pillar} · ${item.format} · ${item.platform}', null),
             ],
           ),
@@ -137,10 +131,9 @@ class ContentView extends ConsumerWidget {
     for (final idea in contentIdeas)
       Spot.medium(
         ItemWidget(
-          leading: const Text('💡', style: TextStyle(fontSize: 24)),
           title: idea.title,
           lines: [
-            (idea.pillar, _pillarColor(idea.pillar)),
+            (idea.pillar, null),
             (
               idea.slides.isEmpty
                   ? idea.format
@@ -166,11 +159,6 @@ class ContentView extends ConsumerWidget {
       ),
     ),
   );
-}
-
-Color? _pillarColor(String id) {
-  final pillar = contentPillars.where((p) => p.id == id).firstOrNull;
-  return pillar == null ? null : Color(pillar.color);
 }
 
 /// The text of a piece, and how far it is.

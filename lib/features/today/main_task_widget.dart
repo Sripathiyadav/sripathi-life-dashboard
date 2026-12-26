@@ -21,8 +21,8 @@ class MainTaskWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HomeWidget(
-    title: done ? '🎯 Main task · done' : '🎯 One main task today',
-    tint: (done ? AppColors.green : AppColors.accent).withValues(alpha: 0.16),
+    title: done ? 'Main task · done' : 'One main task today',
+    tint: (done ? AppColors.green : AppColors.accent).withValues(alpha: 0.12),
     child: Row(
       spacing: 8,
       children: [
@@ -30,7 +30,7 @@ class MainTaskWidget extends StatelessWidget {
           child: AppTextField(
             name: 'Main task',
             initialValue: task,
-            hint: 'If only one thing gets done today, it is...',
+            hint: 'The one thing to get done',
             onChanged: onChanged,
           ),
         ),

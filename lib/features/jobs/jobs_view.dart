@@ -43,7 +43,7 @@ class JobsView extends ConsumerWidget {
         WidgetGrid([
           Spot.medium(
             AddWidget(
-              title: '💼 New company',
+              title: 'New company',
               text: 'Type the name, then fill in the details.',
               hint: 'Add a company...',
               onAdd: (name) {
@@ -54,18 +54,13 @@ class JobsView extends ConsumerWidget {
           ),
           Spot.small(
             NumberWidget(
-              title: '📤 Sent',
+              title: 'Sent',
               value: '${state.sentThisWeek}',
               caption: 'this week · ${state.waiting} waiting for an answer',
-              color: AppColors.accentLight,
             ),
           ),
           Spot.small(
-            NumberWidget(
-              title: '🎤 Interviews',
-              value: '${state.interviews}',
-              color: AppColors.amberLight,
-            ),
+            NumberWidget(title: 'Interviews', value: '${state.interviews}'),
           ),
           for (final status in JobStatus.values)
             for (final job in state.withStatus(status))
@@ -78,7 +73,7 @@ class JobsView extends ConsumerWidget {
               ),
           Spot.large(
             HomeWidget(
-              title: '🎤 Practise out loud',
+              title: 'Practise out loud',
               child: GlanceText(
                 [for (final question in practiceQuestions) '• $question']
                     .join('\n\n'),
@@ -104,14 +99,14 @@ class _JobWidget extends StatelessWidget {
     leading: ProgressRing(
       percent: percentOf(job.prepDone.length, interviewPrep.length),
       done: job.prepDone.length == interviewPrep.length,
-      color: Color(job.status.color),
+      color: AppColors.accent,
     ),
     title: job.company,
     lines: [
-      (job.status.label, Color(job.status.color)),
+      (job.status.label, toneColor(job.status.tone)),
       ([if (job.role.isNotEmpty) job.role, job.kind.label].join(' · '), null),
       if (job.interviewDate.isNotEmpty)
-        ('Interview ${longDate(job.interviewDate)}', AppColors.amberLight)
+        ('Interview ${longDate(job.interviewDate)}', null)
       else if (job.appliedOn.isNotEmpty)
         ('sent ${shortDate(job.appliedOn)}', null),
     ],

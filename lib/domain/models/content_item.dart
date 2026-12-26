@@ -1,13 +1,16 @@
 enum ContentStatus {
-  idea('💡 Idea'),
-  scripted('✍️ Scripted'),
-  filmed('🎬 Filmed'),
-  edited('✂️ Edited'),
-  posted('✅ Posted');
+  idea('💡 Idea', 'Idea'),
+  scripted('✍️ Scripted', 'Scripted'),
+  filmed('🎬 Filmed', 'Filmed'),
+  edited('✂️ Edited', 'Edited'),
+  posted('✅ Posted', 'Posted');
 
-  const ContentStatus(this.label);
+  const ContentStatus(this.saved, this.label);
 
-  /// Also what is saved, so changing a label loses that status in old data.
+  /// What is saved. Never change it, or old data loses that status.
+  final String saved;
+
+  /// What the screens show.
   final String label;
 }
 
@@ -16,13 +19,11 @@ class ContentPillar {
   const ContentPillar({
     required this.id,
     required this.label,
-    required this.color,
     required this.examples,
   });
 
   final String id;
   final String label;
-  final int color;
   final List<String> examples;
 }
 

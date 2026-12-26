@@ -248,7 +248,7 @@ class NumberWidget extends StatelessWidget {
 class ItemWidget extends StatelessWidget {
   const ItemWidget({
     super.key,
-    required this.leading,
+    this.leading,
     required this.title,
     required this.lines,
     this.trailing,
@@ -257,7 +257,7 @@ class ItemWidget extends StatelessWidget {
     this.onTap,
   });
 
-  final Widget leading;
+  final Widget? leading;
   final String title;
 
   /// Text and colour. A null colour is the normal one. The last ones are left
@@ -276,7 +276,7 @@ class ItemWidget extends StatelessWidget {
     child: Row(
       spacing: 12,
       children: [
-        leading,
+        ?leading,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

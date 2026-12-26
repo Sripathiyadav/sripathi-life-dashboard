@@ -24,7 +24,7 @@ class WhatIfWidget extends ConsumerWidget {
         if (!question.settled) question,
     ];
     return HomeWidget(
-      title: open.isEmpty ? '🌳 What if...' : '🌳 What if... · ${open.length}',
+      title: open.isEmpty ? 'What if...' : 'What if... · ${open.length}',
       onTap: () => openWhatIfs(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +38,7 @@ class WhatIfWidget extends ConsumerWidget {
                     maxHeight: 24,
                     rows: [
                       for (final question in open.reversed)
-                        GlanceRow(question.text, dot: AppColors.green),
+                        GlanceRow(question.text),
                     ],
                   ),
           ),

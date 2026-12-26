@@ -13,11 +13,24 @@ class UniState {
   final AppData data;
 
   String get today => data.today;
-  List<UniApplication> get unis => data.unis;
 
-  /// Null without a deadline, and once the uni has decided.
+  /// What still needs you first, then what is sent, then what is decided. The
+  /// nearest deadline comes first in each group.
+  List<UniApplication> get unis {
+    int group(UniApplication uni) => uni.status.isOpen
+        ? 0
+        : uni.status.isDecided
+        ? 2
+        : 1;
+    String order(UniApplication uni) =>
+        '${group(uni)} ${uni.deadline.isEmpty ? '9' : uni.deadline} '
+        '${uni.university} ${uni.id}';
+    return [...data.unis]..sort((a, b) => order(a).compareTo(order(b)));
+  }
+
+  /// Null without a deadline, and once you have applied.
   int? daysLeft(UniApplication uni) =>
-      uni.deadline.isEmpty || uni.status.isDecided
+      uni.deadline.isEmpty || !uni.status.isOpen
       ? null
       : daysBetween(today, uni.deadline);
 }

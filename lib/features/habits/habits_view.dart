@@ -11,6 +11,7 @@ import '../../domain/rules/xp_rules.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/item_icons.dart';
 import '../../shared/widgets/progress_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'habits_view_model.dart';
@@ -34,10 +35,9 @@ class HabitsView extends ConsumerWidget {
           Spot.medium(_LevelWidget(state)),
           Spot.small(
             NumberWidget(
-              title: '🔥 Streak',
+              title: 'Streak',
               value: '${state.streak}',
               caption: state.streak == 1 ? 'day' : 'days',
-              color: AppColors.amberLight,
             ),
           ),
           Spot.small(
@@ -65,11 +65,7 @@ class HabitsView extends ConsumerWidget {
               child: FitRows(
                 rows: [
                   for (final mode in DayMode.values)
-                    GlanceRow(
-                      mode.label,
-                      dot: Color(mode.accent),
-                      end: '${maxXpFor(mode)} XP',
-                    ),
+                    GlanceRow(mode.label, end: '${maxXpFor(mode)} XP'),
                 ],
               ),
             ),
@@ -90,7 +86,7 @@ class HabitsView extends ConsumerWidget {
           ),
           Spot.medium(
             HomeWidget(
-              title: '✨ Stars',
+              title: 'Stars',
               onTap: () => openSheet(
                 context,
                 (_, _) => const SheetContent(
@@ -124,11 +120,7 @@ class _LevelWidget extends StatelessWidget {
     final next = state.nextLevel;
     return HomeWidget(
       title: 'Level ${level.number} of ${levels.length}',
-      tint: AppColors.accent.withValues(alpha: 0.14),
-      trailing: Text(
-        '${state.totalXp} XP',
-        style: AppText.small.copyWith(color: AppColors.accentLight),
-      ),
+      trailing: Text('${state.totalXp} XP', style: AppText.small),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -137,10 +129,7 @@ class _LevelWidget extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(
-                '${level.emoji} ${level.badge}',
-                style: AppText.number,
-              ),
+              child: Text(level.badge, style: AppText.number),
             ),
           ),
           Column(
@@ -159,7 +148,7 @@ class _LevelWidget extends StatelessWidget {
               Text(
                 next == null
                     ? 'Maximum level reached.'
-                    : '${next.minXp - state.totalXp} XP to ${next.emoji} '
+                    : '${next.minXp - state.totalXp} XP to '
                           '${next.badge}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -209,7 +198,7 @@ class _GroupWidget extends StatelessWidget {
       rows: [
         for (final habit in habits)
           GlanceRow(
-            '${habit.icon}  ${habit.label}',
+            habit.label,
             done: state.isDone(habit),
             end: '+${habit.xp}',
           ),
@@ -230,7 +219,6 @@ class _LevelRow extends StatelessWidget {
     return Row(
       spacing: 12,
       children: [
-        Text(level.emoji),
         Expanded(
           child: Text(
             'Lv ${level.number} · ${level.badge}',
@@ -252,7 +240,7 @@ class _LevelRow extends StatelessWidget {
               ? const Icon(
                   Icons.check,
                   size: 14,
-                  color: AppColors.greenLight,
+                  color: AppColors.accentLight,
                   semanticLabel: 'Reached',
                 )
               : null,
@@ -279,13 +267,13 @@ class _HabitRow extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: done ? AppColors.greenBackground : AppColors.raised,
+        color: done ? AppColors.accentBackground : AppColors.raised,
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Row(
         spacing: 12,
         children: [
-          Text(habit.icon, style: const TextStyle(fontSize: 16)),
+          ItemIcon(habitIcon(habit.id)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +282,7 @@ class _HabitRow extends StatelessWidget {
                   done ? '${habit.label} · done' : habit.label,
                   style: AppText.small.copyWith(
                     fontWeight: FontWeight.w500,
-                    color: done ? AppColors.greenLight : AppColors.textSoft,
+                    color: AppColors.textSoft,
                   ),
                 ),
                 Text(habit.note, style: AppText.small),

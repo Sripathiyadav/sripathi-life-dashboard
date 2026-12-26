@@ -30,10 +30,7 @@ class ContentStrategy extends StatelessWidget {
           spacing: 4,
           children: [
             for (final pillar in contentPillars) ...[
-              Text(
-                pillar.label,
-                style: AppText.strong.copyWith(color: Color(pillar.color)),
-              ),
+              Text(pillar.label, style: AppText.strong),
               for (final example in pillar.examples)
                 Text('• $example', style: muted),
               const SizedBox(height: 8),

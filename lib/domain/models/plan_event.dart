@@ -39,13 +39,11 @@ class FixedDate {
   const FixedDate({
     required this.date,
     required this.title,
-    required this.color,
     required this.page,
   });
 
   final String date;
   final String title;
-  final int color;
 
   /// The address of the page where it is edited.
   final String page;

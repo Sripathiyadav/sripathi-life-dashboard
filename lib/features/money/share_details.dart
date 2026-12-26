@@ -41,7 +41,7 @@ class ShareDetails extends StatelessWidget {
               style: AppText.small.copyWith(
                 color: share.isSettled
                     ? AppColors.greenLight
-                    : AppColors.amberLight,
+                    : AppColors.textSoft,
               ),
             ),
           ],

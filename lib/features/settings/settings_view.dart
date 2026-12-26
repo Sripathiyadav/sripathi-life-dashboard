@@ -36,23 +36,25 @@ class SettingsView extends ConsumerWidget {
                   'somewhere private.',
               button: FilledButton(
                 onPressed: () => _run(context, viewModel.exportBackup),
-                child: const Text('📥 Export backup JSON'),
+                child: const Text('Export backup JSON'),
               ),
             ),
           ),
           Spot.medium(
             _ActionWidget(
               title: 'Restore from backup',
-              text: 'What is in the file replaces what is here now.',
+              text:
+                  'A backup replaces what is here now. A file with new items '
+                  'only adds them.',
               button: OutlinedButton(
                 onPressed: () => _run(context, viewModel.importBackup),
-                child: const Text('📤 Import backup JSON'),
+                child: const Text('Import backup JSON'),
               ),
             ),
           ),
           Spot.small(
             NumberWidget(
-              title: '🔔 Reminder',
+              title: 'Reminder',
               value: state.reminder.isOn ? state.reminder.time : 'Off',
               caption: 'tap to change',
               onTap: () => openSheet(
@@ -75,7 +77,6 @@ class SettingsView extends ConsumerWidget {
               title: 'Saved here',
               value: '${state.totalXp}',
               caption: 'XP · ${state.streak} day streak',
-              color: AppColors.accentLight,
             ),
           ),
           Spot.medium(
@@ -98,12 +99,12 @@ class SettingsView extends ConsumerWidget {
                   ? 'Wipes all data, also on your other devices. To clear only '
                         'this one, sign out first.'
                   : 'Wipes all data. Export a backup first.',
-              tint: AppColors.red.withValues(alpha: 0.14),
+              tint: AppColors.red.withValues(alpha: 0.10),
               button: OutlinedButton(
                 onPressed: () async {
                   final confirmed = await confirmDelete(
                     context,
-                    '⚠️ This will delete ALL your data — XP, streaks, exams, '
+                    'This will delete ALL your data — XP, streaks, exams, '
                     'everything. Are you sure?',
                   );
                   if (confirmed) await viewModel.resetEverything();
@@ -112,7 +113,7 @@ class SettingsView extends ConsumerWidget {
                   foregroundColor: AppColors.redLight,
                   side: BorderSide(color: AppColors.red.withValues(alpha: 0.5)),
                 ),
-                child: const Text('🗑️ Reset all data'),
+                child: const Text('Reset all data'),
               ),
             ),
           ),

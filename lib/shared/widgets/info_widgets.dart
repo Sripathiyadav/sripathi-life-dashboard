@@ -61,7 +61,7 @@ class AstroNote extends StatelessWidget {
         ),
       ),
       child: Text(
-        '✨ $text',
+        text,
         style: AppText.small.copyWith(color: AppColors.textSoft, height: 1.6),
       ),
     ),
@@ -77,11 +77,10 @@ class NotionLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
-    child: TextButton.icon(
+    child: TextButton(
       onPressed: () => launchUrl(Uri.parse(url)),
       style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
-      icon: const Text('📓'),
-      label: Text(label),
+      child: Text(label),
     ),
   );
 }

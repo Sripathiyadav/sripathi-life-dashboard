@@ -136,6 +136,8 @@ AppData withNewSections(AppData data) => data.copyWith(
       deadline: '2027-01-15',
       status: UniStatus.submitted,
       uniAssist: UniAssistStatus.inReview,
+      requirements: 'English B2',
+      link: 'example.com/informatics',
       notes: 'Portal',
     ),
   ],
@@ -184,6 +186,37 @@ void main() {
       AppDataCodec.encode(data),
     );
   });
+
+  test(
+    'a file with new items adds them once and changes nothing else',
+    () async {
+      final data = withNewSections(const AppData(day: DayLog(date: _today)));
+      final mine = data.unis.first;
+      final file = jsonEncode({
+        'adds': true,
+        'rent': 20,
+        'unis': [
+          {
+            'id': 1,
+            'university': mine.university.toUpperCase(),
+            'program': mine.program,
+            'status': 'rejected',
+          },
+          {'id': 2, 'university': 'Uni X', 'program': 'Informatics'},
+        ],
+      });
+      final repository = FileBackupRepository(pick: () async => file);
+      final once = (await repository.import(data))!;
+      expect(once.unis.last.university, 'Uni X');
+      expect(
+        AppDataCodec.encode(once.copyWith(unis: data.unis)),
+        AppDataCodec.encode(data),
+      );
+      expect(once.unis.length, data.unis.length + 1);
+      final twice = (await repository.import(once))!;
+      expect(AppDataCodec.encode(twice), AppDataCodec.encode(once));
+    },
+  );
 
   test('an old streak is on its way to a skip pass', () async {
     final data = await LocalAppDataRepository(MemoryStore(reactStorage()))

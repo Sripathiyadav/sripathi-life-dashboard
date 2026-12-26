@@ -13,8 +13,7 @@ const photoSide = {'photo'};
 const contentPillars = [
   ContentPillar(
     id: 'tech',
-    label: '💻 Tech',
-    color: 0xFF8ACBFF,
+    label: 'Tech',
     examples: [
       'Flutter tip in 60s',
       'How I built the job automator',
@@ -23,8 +22,7 @@ const contentPillars = [
   ),
   ContentPillar(
     id: 'photo',
-    label: '📸 Photography',
-    color: 0xFFC3A6F0,
+    label: 'Photography',
     examples: [
       'One place, five photos',
       'Before and after the edit',
@@ -33,8 +31,7 @@ const contentPillars = [
   ),
   ContentPillar(
     id: 'life',
-    label: '🇩🇪 Life in Germany',
-    color: 0xFF7FD6D9,
+    label: 'Life in Germany',
     examples: [
       'A day in my life: job + masters + side project',
       'Cooking Indian food with German ingredients',
@@ -43,8 +40,7 @@ const contentPillars = [
   ),
   ContentPillar(
     id: 'career',
-    label: '🚀 Career',
-    color: 0xFFDDB273,
+    label: 'Career',
     examples: [
       'My CV before vs after',
       'Job rejection — what I learned',

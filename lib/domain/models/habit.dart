@@ -5,7 +5,6 @@ class Habit {
   const Habit({
     required this.id,
     required this.label,
-    required this.icon,
     required this.xp,
     required this.modes,
     required this.note,
@@ -14,7 +13,6 @@ class Habit {
   /// Saved with your progress, so never change the id of an existing habit.
   final String id;
   final String label;
-  final String icon;
   final int xp;
 
   /// The kinds of day this habit belongs to.

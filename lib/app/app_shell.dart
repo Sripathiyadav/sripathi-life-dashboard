@@ -168,6 +168,8 @@ class _ForestBackground extends StatelessWidget {
       image: DecorationImage(
         image: AssetImage('assets/images/forest.jpg'),
         fit: BoxFit.cover,
+        // Takes the blue out of the photo.
+        colorFilter: ColorFilter.mode(Colors.grey, BlendMode.saturation),
         alignment: Alignment(0.35, 0),
       ),
     ),
@@ -177,7 +179,7 @@ class _ForestBackground extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0x260A121B), Color(0x8C0A121B)],
+          colors: [Color(0x800B0B0C), Color(0xCC0B0B0C)],
         ),
       ),
     ),
@@ -240,7 +242,7 @@ class _SideMenu extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
-                            color: AppColors.accent,
+                            color: AppColors.accentFill,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(
@@ -356,7 +358,7 @@ class _Tab extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: active ? AppColors.accent : Colors.transparent,
+                  color: active ? AppColors.accentFill : Colors.transparent,
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Icon(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/uni_application.dart';
+import '../../domain/rules/web_address.dart';
 import '../../shared/widgets/form_widgets.dart';
 import 'uni_view_model.dart';
 
@@ -32,7 +34,6 @@ class UniDetails extends StatelessWidget {
             for (final status in UniStatus.values)
               ChoicePill(
                 text: status.label,
-                color: Color(status.color),
                 selected: status == uni.status,
                 onTap: () =>
                     viewModel.edit(uni, (uni) => uni.copyWith(status: status)),
@@ -49,7 +50,6 @@ class UniDetails extends StatelessWidget {
             for (final status in UniAssistStatus.values)
               ChoicePill(
                 text: status.label,
-                color: Color(status.color),
                 selected: status == uni.uniAssist,
                 onTap: () => viewModel.edit(
                   uni,
@@ -80,6 +80,22 @@ class UniDetails extends StatelessWidget {
               viewModel.edit(uni, (uni) => uni.copyWith(deadline: date)),
         ),
       ),
+      _field(
+        'Requirements',
+        uni.requirements,
+        (uni, text) => uni.copyWith(requirements: text),
+        hint: 'English, grade, admission test...',
+        maxLines: 3,
+      ),
+      _field('Link', uni.link, (uni, text) => uni.copyWith(link: text)),
+      if (webAddress(uni.link) case final address?)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => launchUrl(address),
+            child: const Text('Open the program page'),
+          ),
+        ),
       _field(
         'Notes',
         uni.notes,

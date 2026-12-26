@@ -216,8 +216,8 @@ void main() {
     expect(on('2027-01-06'), isEmpty);
 
     final fixed = fixedDatesOf(_on('2026-12-25')).map((d) => d.title);
-    expect(fixed, contains('📚 ITSM exam'));
-    expect(fixed, isNot(contains('📚 DS exam')));
+    expect(fixed, contains('ITSM exam'));
+    expect(fixed, isNot(contains('DS exam')));
     expect(fixed.where((title) => title.contains('Masters')), isEmpty);
   });
 

@@ -32,7 +32,7 @@ class LateList extends StatelessWidget {
     children: [
       for (final project in projects)
         _LateRow(
-          title: '${project.info.icon} ${project.name}',
+          title: project.name,
           late: deadlineLabel(daysBetween(today, project.deadline)),
           actions: [
             TextButton(
@@ -43,7 +43,7 @@ class LateList extends StatelessWidget {
         ),
       for (final plan in plans)
         _LateRow(
-          title: '🗓️ ${plan.title}',
+          title: plan.title,
           late: 'planned for ${shortDate(plan.date)}',
           actions: [
             TextButton(

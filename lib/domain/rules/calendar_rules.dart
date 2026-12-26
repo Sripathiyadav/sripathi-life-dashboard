@@ -1,5 +1,4 @@
 import '../models/app_data.dart';
-import '../models/job_application.dart';
 import '../models/plan_event.dart';
 import 'dates.dart';
 import 'exam_rules.dart';
@@ -19,42 +18,33 @@ List<PlanEvent> eventsOn(List<PlanEvent> events, String day) => [
 List<FixedDate> fixedDatesOf(AppData data) => [
   for (final exam in examsOf(data))
     if (exam.date.isNotEmpty && !exam.done)
-      FixedDate(
-        date: exam.date,
-        title: '📚 ${exam.name} exam',
-        color: 0xFFE5838C,
-        page: '/exams',
-      ),
+      FixedDate(date: exam.date, title: '${exam.name} exam', page: '/exams'),
   for (final project in projectsOf(data))
     if (project.deadline.isNotEmpty && !project.status.isParked)
       FixedDate(
         date: project.deadline,
-        title: '${project.info.icon} ${project.name} deadline',
-        color: project.info.color,
+        title: '${project.name} deadline',
         page: '/projects',
       ),
   for (final job in data.jobs)
     if (job.interviewDate.isNotEmpty && !job.status.isClosed)
       FixedDate(
         date: job.interviewDate,
-        title: '🎤 ${job.company} interview',
-        color: JobStatus.interview.color,
+        title: '${job.company} interview',
         page: '/jobs',
       ),
   for (final uni in data.unis)
-    if (uni.deadline.isNotEmpty && !uni.status.isDecided)
+    if (uni.deadline.isNotEmpty && uni.status.isOpen)
       FixedDate(
         date: uni.deadline,
-        title: '🎓 ${uni.university} deadline',
-        color: 0xFF9BB4F5,
+        title: '${uni.university} deadline',
         page: '/uni',
       ),
   if (data.money.loan case final loan
       when loan.left > 0 && loan.repaymentStart.isNotEmpty)
     FixedDate(
       date: loan.repaymentStart,
-      title: '🏦 Loan repayment starts',
-      color: 0xFFDDB273,
+      title: 'Loan repayment starts',
       page: '/money',
     ),
 ];

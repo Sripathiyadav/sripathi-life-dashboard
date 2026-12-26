@@ -43,7 +43,6 @@ class WeeklyView extends ConsumerWidget {
               title: 'XP this week',
               value: '${state.xp}',
               caption: 'counted from your to-dos, target 400+',
-              color: AppColors.accentLight,
             ),
           ),
           Spot.small(
@@ -55,7 +54,7 @@ class WeeklyView extends ConsumerWidget {
           ),
           const Spot.medium(
             HomeWidget(
-              title: '✨ Pick one for this week',
+              title: 'Pick one for this week',
               child: GlanceText(
                 '"Rahu rewards movement. Saturn rewards discipline. Mercury '
                 'rewards visibility."',
@@ -68,7 +67,7 @@ class WeeklyView extends ConsumerWidget {
                 leading: Text(
                   '${past.xpEarned}\nXP',
                   textAlign: TextAlign.center,
-                  style: AppText.strong.copyWith(color: AppColors.accentLight),
+                  style: AppText.strong,
                 ),
                 title: 'Week of ${shortDate(past.weekKey)}',
                 lines: [
@@ -84,7 +83,7 @@ class WeeklyView extends ConsumerWidget {
   }
 
   static const _gradeColors = {
-    'S': AppColors.accentLight,
+    'S': AppColors.greenLight,
     'A': AppColors.greenLight,
     'B': AppColors.amberLight,
     'C': AppColors.redLight,

@@ -111,16 +111,10 @@ class MoneyShare {
 }
 
 class MoneyCategory {
-  const MoneyCategory(
-    this.id,
-    this.label, {
-    required this.color,
-    this.isIncome = false,
-  });
+  const MoneyCategory(this.id, this.label, {this.isIncome = false});
 
   /// Saved with every entry, so never change it.
   final String id;
   final String label;
-  final int color;
   final bool isIncome;
 }

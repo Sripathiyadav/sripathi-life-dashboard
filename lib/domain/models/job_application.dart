@@ -1,3 +1,5 @@
+import 'tone.dart';
+
 enum JobKind {
   werkstudent('Werkstudent'),
   fullTime('Full-time');
@@ -9,16 +11,16 @@ enum JobKind {
 
 /// The names (not the labels) are saved, so never change them.
 enum JobStatus {
-  saved('📌 To apply', 0xFFB9C7D4),
-  applied('📤 Applied', 0xFF8ACBFF),
-  interview('🎤 Interview', 0xFFDDB273),
-  offer('🎉 Offer', 0xFF6CC5A6),
-  rejected('🚪 Rejected', 0xFFE5838C);
+  saved('To apply', Tone.neutral),
+  applied('Applied', Tone.active),
+  interview('Interview', Tone.attention),
+  offer('Offer', Tone.good),
+  rejected('Rejected', Tone.bad);
 
-  const JobStatus(this.label, this.color);
+  const JobStatus(this.label, this.tone);
 
   final String label;
-  final int color;
+  final Tone tone;
 
   bool get isClosed => this == rejected;
 }

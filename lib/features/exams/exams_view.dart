@@ -36,7 +36,7 @@ class ExamsView extends ConsumerWidget {
             NumberWidget(
               title: next == null ? 'Next exam' : 'Next: ${next.name}',
               value: daysToNext?.toString() ?? (state.allDone ? '–' : '?'),
-              caption: state.noDates ? '⚠️ set dates' : 'days left',
+              caption: state.noDates ? 'set dates' : 'days left',
               captionColor: state.noDates ? AppColors.redLight : null,
               color: _urgencyColor(daysToNext),
               onTap: next == null ? null : () => openExam(context, next.id),
@@ -50,7 +50,6 @@ class ExamsView extends ConsumerWidget {
                   'of ${state.hoursTarget}h, '
                   '${percentOf(state.hoursStudied, state.hoursTarget)}%\n'
                   '${state.hoursLeft}h to go',
-              color: AppColors.greenLight,
             ),
           ),
           for (final exam in state.exams)
@@ -65,9 +64,9 @@ class ExamsView extends ConsumerWidget {
           if (state.noDates)
             Spot.medium(
               HomeWidget(
-                title: '⚠️ No exam dates set',
+                title: 'No exam dates set',
                 titleColor: AppColors.redLight,
-                tint: AppColors.red.withValues(alpha: 0.16),
+                tint: AppColors.red.withValues(alpha: 0.10),
                 child: const GlanceText(
                   'Check your university portal TODAY. Tap each subject to add '
                   "the date. The daily hours calculator won't work without it.",
@@ -77,7 +76,7 @@ class ExamsView extends ConsumerWidget {
           const Spot.large(_RecallRulesWidget()),
           const Spot.medium(
             HomeWidget(
-              title: '✨ Stars',
+              title: 'Stars',
               child: GlanceText(
                 'Saturn rewards the early starter. One past paper this week '
                 'beats a full weekend of re-reading later.',
@@ -97,7 +96,7 @@ class ExamsView extends ConsumerWidget {
     if (days == null) return AppColors.textFaint;
     if (days <= 7) return AppColors.redLight;
     if (days <= 14) return AppColors.amberLight;
-    return AppColors.greenLight;
+    return AppColors.text;
   }
 }
 
@@ -125,11 +124,7 @@ class _ExamWidget extends StatelessWidget {
       leading: ProgressRing(
         percent: exam.done ? 100 : percent,
         done: exam.done,
-        color: exam.done || percent >= 80
-            ? AppColors.green
-            : percent >= 40
-            ? AppColors.amber
-            : AppColors.red,
+        color: exam.done ? AppColors.green : AppColors.accent,
       ),
       title: exam.name,
       lines: [
@@ -137,11 +132,15 @@ class _ExamWidget extends StatelessWidget {
         if (exam.done)
           ('Exam done', AppColors.greenLight)
         else if (daysLeft == null)
-          ('⚠️ No exam date', AppColors.redLight)
+          ('No exam date', AppColors.redLight)
         else
           (
             '${fullDate(exam.date)} · ${deadlineLabel(daysLeft)}',
-            daysLeft <= 7 ? AppColors.redLight : AppColors.amberLight,
+            daysLeft <= 7
+                ? AppColors.redLight
+                : daysLeft <= 14
+                ? AppColors.amberLight
+                : null,
           ),
         if (hoursPerDay != null)
           (
@@ -157,12 +156,12 @@ class _RecallRulesWidget extends StatelessWidget {
   const _RecallRulesWidget();
 
   static const _rules = [
-    '❌ Highlighting = passive. Zero retention.',
-    '❌ Re-reading notes = false familiarity.',
-    '✅ Write concepts from memory first, then check.',
-    '✅ Feynman technique — teach it out loud.',
-    '✅ Past papers > notes. Always.',
-    '✅ Hardest subject first when brain is fresh.',
+    'Avoid highlighting: passive, zero retention.',
+    'Avoid re-reading notes: false familiarity.',
+    'Write concepts from memory first, then check.',
+    'Feynman technique — teach it out loud.',
+    'Past papers > notes. Always.',
+    'Hardest subject first when brain is fresh.',
   ];
 
   @override

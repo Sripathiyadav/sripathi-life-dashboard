@@ -84,7 +84,6 @@ class MoneyView extends ConsumerWidget {
               title: 'Spent',
               value: euros(summary.spending),
               caption: 'your part, without what others owe',
-              color: AppColors.amberLight,
               onTap: openEntries,
             ),
           ),
@@ -93,7 +92,6 @@ class MoneyView extends ConsumerWidget {
               title: 'Owed to you',
               value: euros(state.owedToYou),
               caption: _owedText(state),
-              color: AppColors.accentLight,
               onTap: openPeople,
             ),
           ),
@@ -101,7 +99,6 @@ class MoneyView extends ConsumerWidget {
             NumberWidget(
               title: 'Earned',
               value: euros(summary.income),
-              color: AppColors.greenLight,
               onTap: openEntries,
             ),
           ),
@@ -128,12 +125,12 @@ class MoneyView extends ConsumerWidget {
           ),
           Spot.small(
             NumberWidget(
-              title: '🏠 Rent',
+              title: 'Rent',
               value: state.money.rent == 0 ? '–' : euros(state.money.rent),
               caption: state.canAddRent
                   ? 'not in $month yet'
                   : summary.hasRent
-                  ? '✅ in $month'
+                  ? 'in $month'
                   : 'tap to type it once',
               onTap: () => openRent(context),
             ),
@@ -202,15 +199,15 @@ class _AddWidget extends StatelessWidget {
   );
 }
 
-/// The parts of the month's spending: name, colour, amount.
-List<(String, Color, num)> _partsOf(MoneyState state) => state.byPlace
+/// The parts of the month's spending.
+List<(String, num)> _partsOf(MoneyState state) => state.byPlace
     ? [
         for (final (place, amount) in state.summary.spendingByPlace)
-          (place.isEmpty ? 'No place typed' : place, AppColors.accent, amount),
+          (place.isEmpty ? 'No place typed' : place, amount),
       ]
     : [
         for (final (category, amount) in state.summary.spendingByCategory)
-          (category.label, Color(category.color), amount),
+          (category.label, amount),
       ];
 
 class _SpendingWidget extends StatelessWidget {
@@ -228,7 +225,7 @@ class _SpendingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final parts = _partsOf(state);
     return HomeWidget(
-      title: '📊 Where it went',
+      title: 'Where it went',
       trailing: ChoicePill(
         text: state.byPlace ? 'By place' : 'By kind',
         selected: false,
@@ -244,10 +241,9 @@ class _SpendingWidget extends StatelessWidget {
               minHeight: 36,
               maxHeight: 46,
               rows: [
-                for (final (name, color, amount) in parts)
+                for (final (name, amount) in parts)
                   _PartRow(
                     name: name,
-                    color: color,
                     amount: amount,
                     total: state.summary.spending,
                   ),
@@ -260,13 +256,11 @@ class _SpendingWidget extends StatelessWidget {
 class _PartRow extends StatelessWidget {
   const _PartRow({
     required this.name,
-    required this.color,
     required this.amount,
     required this.total,
   });
 
   final String name;
-  final Color color;
   final num amount;
   final num total;
 
@@ -276,7 +270,7 @@ class _PartRow extends StatelessWidget {
     spacing: 4,
     children: [
       GlanceRow(name, end: '${euros(amount)} · ${percentOf(amount, total)}%'),
-      ProgressBar(percent: percentOf(amount, total), color: color),
+      ProgressBar(percent: percentOf(amount, total), color: AppColors.accent),
     ],
   );
 }
@@ -293,13 +287,8 @@ class _SpendingDetails extends StatelessWidget {
     children: [
       if (state.summary.spending == 0)
         const Text('Nothing spent in this month yet.', style: AppText.small),
-      for (final (name, color, amount) in _partsOf(state))
-        _PartRow(
-          name: name,
-          color: color,
-          amount: amount,
-          total: state.summary.spending,
-        ),
+      for (final (name, amount) in _partsOf(state))
+        _PartRow(name: name, amount: amount, total: state.summary.spending),
     ],
   );
 }
@@ -312,7 +301,7 @@ class _PeopleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HomeWidget(
-    title: '🤝 Who owes you',
+    title: 'Who owes you',
     onTap: onTap,
     child: state.people.isEmpty
         ? const GlanceText(
@@ -324,11 +313,8 @@ class _PeopleWidget extends StatelessWidget {
               for (final person in state.people)
                 GlanceRow(
                   person.name,
-                  dot: person.isSettled ? AppColors.green : AppColors.amber,
                   end: person.isSettled ? 'paid back' : euros(person.left),
-                  endColor: person.isSettled
-                      ? AppColors.greenLight
-                      : AppColors.amberLight,
+                  endColor: person.isSettled ? AppColors.greenLight : null,
                 ),
             ],
           ),
@@ -354,7 +340,6 @@ class _EntriesWidget extends StatelessWidget {
                 for (final entry in entries)
                   GlanceRow(
                     '${shortDate(entry.date)} · ${entryName(entry)}',
-                    dot: Color(categoryOf(entry).color),
                     end: signedAmount(entry),
                     endColor: categoryOf(entry).isIncome
                         ? AppColors.greenLight
@@ -381,9 +366,9 @@ class _LoanWidget extends StatelessWidget {
       onTap: onTap,
       leading: ProgressRing(
         percent: loan.total == 0 ? 0 : percent,
-        color: AppColors.green,
+        color: AppColors.accent,
       ),
-      title: loan.total == 0 ? '🏦 Loan' : '🏦 ${rupees(loan.left)} left',
+      title: loan.total == 0 ? 'Loan' : '${rupees(loan.left)} left',
       lines: [
         if (loan.total == 0)
           ('Tap to type the amount once.', null)
@@ -394,7 +379,7 @@ class _LoanWidget extends StatelessWidget {
             days > 0
                 ? 'Repayment starts in $days days'
                 : 'Repayment started ${fullDate(loan.repaymentStart)}',
-            AppColors.amberLight,
+            null,
           ),
       ],
     );
@@ -431,7 +416,7 @@ class _RentDetails extends StatelessWidget {
           )
         else if (state.summary.hasRent)
           Text(
-            '✅ In the list of ${monthName(state.month)}',
+            'In the list of ${monthName(state.month)}',
             style: AppText.small.copyWith(color: AppColors.greenLight),
           ),
       ],
@@ -447,7 +432,7 @@ class _HistoryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HomeWidget(
-    title: '📅 Month by month',
+    title: 'Month by month',
     onTap: onTap,
     child: FitRows(
       rows: [
@@ -455,7 +440,7 @@ class _HistoryWidget extends StatelessWidget {
           GlanceRow(
             monthName(month.month),
             end: '${euros(month.left)} left',
-            dot: month.left < 0 ? AppColors.red : AppColors.green,
+            endColor: month.left < 0 ? AppColors.redLight : null,
           ),
       ],
     ),
@@ -486,12 +471,12 @@ class _HistoryDetails extends StatelessWidget {
               SpacedText('Earned', euros(month.income)),
               ProgressBar(
                 percent: percentOf(month.income, largest),
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
               SpacedText('Spent', euros(month.spending)),
               ProgressBar(
                 percent: percentOf(month.spending, largest),
-                color: AppColors.amber,
+                color: AppColors.textMuted,
               ),
             ],
           ),

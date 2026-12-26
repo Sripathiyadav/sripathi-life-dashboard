@@ -22,7 +22,6 @@ class ProjectDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = project.info;
-    final color = Color(info.color);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -45,7 +44,6 @@ class ProjectDetails extends StatelessWidget {
                   value: project.percent.clamp(0, 100).toDouble(),
                   max: 100,
                   divisions: 100,
-                  activeColor: color,
                   semanticFormatterCallback: (value) => '${value.round()}%',
                   onChanged: (value) =>
                       viewModel.setPercent(project, value.round()),
@@ -56,7 +54,7 @@ class ProjectDetails extends StatelessWidget {
                 child: Text(
                   '${project.percent}%',
                   textAlign: TextAlign.end,
-                  style: AppText.body.copyWith(color: color),
+                  style: AppText.body,
                 ),
               ),
             ],
@@ -71,7 +69,6 @@ class ProjectDetails extends StatelessWidget {
               for (final status in ProjectStatus.values)
                 ChoicePill(
                   text: status.label,
-                  color: Color(status.color),
                   selected: status == project.status,
                   onTap: () => viewModel.setStatus(project, status),
                 ),

@@ -454,7 +454,8 @@ void main() {
   });
 
   test('Jobs and Uni', () async {
-    final container = await testContainer();
+    final clock = FakeClock(testNow);
+    final container = await testContainer(clock: clock);
     _open(container, jobsViewModelProvider);
     _open(container, uniViewModelProvider);
     _open(container, calendarViewModelProvider);
@@ -483,7 +484,27 @@ void main() {
     expect(state.unis.single.uniAssist, UniAssistStatus.sent);
     expect(state.daysLeft(state.unis.single), 2);
 
-    // Both dates show up on the calendar.
+    // Decided ones go last, sent ones no longer count down.
+    clock.now = testNow.add(const Duration(minutes: 1));
+    uniModel.add('Second Uni');
+    final second = container
+        .read(uniViewModelProvider)
+        .unis
+        .firstWhere((uni) => uni.university == 'Second Uni');
+    uniModel.edit(uni, (uni) => uni.copyWith(status: UniStatus.notApplied));
+    uniModel.edit(
+      second,
+      (uni) =>
+          uni.copyWith(status: UniStatus.submitted, deadline: '2026-12-30'),
+    );
+    final sorted = container.read(uniViewModelProvider);
+    expect(sorted.unis.map((uni) => uni.university), [
+      'Second Uni',
+      'Example Uni',
+    ]);
+    expect(sorted.daysLeft(sorted.unis.first), isNull);
+
+    // The interview is on the calendar, a decided uni no longer.
     final titles = [
       for (final date in fixedDatesOf(
         container.read(calendarViewModelProvider).data,
@@ -491,7 +512,7 @@ void main() {
         date.title,
     ];
     expect(titles, contains(contains('Example GmbH')));
-    expect(titles, contains(contains('Example Uni')));
+    expect(titles, isNot(contains(contains('Example Uni'))));
   });
 
   test('Reminder: asks first, comes once, stays off when blocked', () async {
@@ -502,7 +523,7 @@ void main() {
     final viewModel = container.read(settingsViewModelProvider.notifier);
     final app = container.read(appControllerProvider.notifier);
 
-    expect(await viewModel.toggleReminder(), contains('❌'));
+    expect(await viewModel.toggleReminder(), contains('blocks'));
     expect(container.read(settingsViewModelProvider).reminder.isOn, isFalse);
     notifier.isAllowed = true;
     await viewModel.toggleReminder();
@@ -526,12 +547,12 @@ void main() {
     _open(container, settingsViewModelProvider);
     final viewModel = container.read(settingsViewModelProvider.notifier);
 
-    expect(await viewModel.importBackup(), contains('✅'));
+    expect(await viewModel.importBackup(), contains('imported'));
     expect(container.read(settingsViewModelProvider).totalXp, 700);
     expect(store.values['sri_streak'], '4');
 
     file = 'broken';
-    expect(await viewModel.importBackup(), contains('❌'));
+    expect(await viewModel.importBackup(), contains('Invalid'));
     expect(container.read(settingsViewModelProvider).totalXp, 700);
 
     await viewModel.resetEverything();
