@@ -126,7 +126,7 @@ void openGoal(BuildContext context, int id) => openSheet(context, (
           current: goal.current,
           max: goal.target,
           unit: goal.unit,
-          color: goal.isReached ? AppColors.green : AppColors.accent,
+          color: goal.isReached ? AppColors.done : AppColors.accent,
         ),
         if (habit != null)
           Text('counts itself from ${habit.label}', style: AppText.small),
@@ -171,7 +171,7 @@ class _GoalWidget extends StatelessWidget {
       leading: ProgressRing(
         percent: goal.percent,
         done: goal.isReached,
-        color: goal.isReached ? AppColors.green : AppColors.accent,
+        color: goal.isReached ? AppColors.done : AppColors.accent,
       ),
       title: goal.title,
       lines: [

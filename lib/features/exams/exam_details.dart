@@ -154,7 +154,7 @@ class _HoursPerDayBox extends StatelessWidget {
           if (hours <= _manageableHours)
             Text(
               'Manageable — stay consistent',
-              style: AppText.small.copyWith(color: AppColors.greenLight),
+              style: AppText.small.copyWith(color: AppColors.done),
             ),
         ],
       ),

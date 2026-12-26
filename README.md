@@ -94,9 +94,9 @@ All paths are inside `lib/`.
 | When a goal counts itself | `domain/rules/goal_rules.dart` |
 | The questions of the Sunday review | `ReviewQuestion` in `features/weekly/weekly_view_model.dart` |
 | Links to Notion | `domain/catalogue/notion_links.dart` |
-| Colours and text sizes | `app/theme/`. Greys and one blue; green, amber and red only when they mean something |
+| Colours and text sizes | `app/theme/`. Black, burgundy and white; a brighter red only for what is late |
 | Icons of habits and money kinds | `shared/widgets/item_icons.dart` |
-| The forest behind the pages | `assets/images/forest.jpg` (drawn by `tool/forest.py`) |
+| The pattern behind the pages | `app/page_background.dart` and `tool/pattern.py`, which draws it |
 
 Never change the `id` of a habit, project or exam: your progress is saved under
 it. To take a project off the board, set `isRetired: true` instead of deleting

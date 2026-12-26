@@ -83,9 +83,9 @@ class WeeklyView extends ConsumerWidget {
   }
 
   static const _gradeColors = {
-    'S': AppColors.greenLight,
-    'A': AppColors.greenLight,
-    'B': AppColors.amberLight,
+    'S': AppColors.done,
+    'A': AppColors.done,
+    'B': AppColors.accentLight,
     'C': AppColors.redLight,
   };
 }

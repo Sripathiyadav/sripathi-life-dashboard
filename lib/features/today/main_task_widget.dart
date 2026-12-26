@@ -22,7 +22,7 @@ class MainTaskWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HomeWidget(
     title: done ? 'Main task · done' : 'One main task today',
-    tint: (done ? AppColors.green : AppColors.accent).withValues(alpha: 0.12),
+    tint: done ? null : AppColors.accentFill,
     child: Row(
       spacing: 8,
       children: [
@@ -41,7 +41,7 @@ class MainTaskWidget extends StatelessWidget {
             done ? Icons.check_circle : Icons.radio_button_unchecked,
             size: 28,
             color: done
-                ? AppColors.greenLight
+                ? AppColors.done
                 : task.isEmpty
                 ? AppColors.track
                 : AppColors.accentLight,

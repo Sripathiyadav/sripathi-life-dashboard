@@ -186,7 +186,7 @@ class _PlanRow extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   plan.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                  color: plan.done ? AppColors.greenLight : AppColors.textMuted,
+                  color: plan.done ? AppColors.done : AppColors.textMuted,
                 ),
               ),
           ],

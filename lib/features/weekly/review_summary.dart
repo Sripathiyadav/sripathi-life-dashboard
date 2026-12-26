@@ -37,7 +37,7 @@ class ReviewSummary extends StatelessWidget {
                   '${state.actualText(target)} / ${target.target}',
                   style: AppText.small.copyWith(
                     color: state.percentFor(target) >= 100
-                        ? AppColors.greenLight
+                        ? AppColors.done
                         : AppColors.textSoft,
                   ),
                 ),

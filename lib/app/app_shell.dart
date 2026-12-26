@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../shared/widgets/app_page.dart';
 import 'app_controller.dart';
 import 'app_router.dart';
+import 'page_background.dart';
 import 'phone_widget_controller.dart';
 import 'sync_controller.dart';
 import 'theme/app_theme.dart';
@@ -87,7 +88,7 @@ class _AppShellState extends ConsumerState<AppShell>
     return Stack(
       fit: StackFit.expand,
       children: [
-        const _ForestBackground(),
+        const PageBackground(),
         Scaffold(
           backgroundColor: Colors.transparent,
           extendBody: true,
@@ -158,35 +159,6 @@ class _AppShellState extends ConsumerState<AppShell>
       ),
     );
   }
-}
-
-/// The snowy forest behind every page. Made by tool/forest.py.
-class _ForestBackground extends StatelessWidget {
-  const _ForestBackground();
-
-  @override
-  Widget build(BuildContext context) => const DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.background,
-      image: DecorationImage(
-        image: AssetImage('assets/images/forest.jpg'),
-        fit: BoxFit.cover,
-        // Takes the blue out of the photo.
-        colorFilter: ColorFilter.mode(Colors.grey, BlendMode.saturation),
-        alignment: Alignment(0.35, 0),
-      ),
-    ),
-    // Darker towards the bottom, so the text stays easy to read.
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x800B0B0C), Color(0xCC0B0B0C)],
-        ),
-      ),
-    ),
-  );
 }
 
 /// Frosted glass that blurs what moves behind it.

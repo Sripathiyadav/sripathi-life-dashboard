@@ -6,8 +6,8 @@ const ADDRESS =
 const REFRESH_MINUTES = 15;
 
 const WHITE = new Color("#FFFFFF");
-const GREY = new Color("#C7C7CC");
-const GREEN = new Color("#30D158");
+const GREY = new Color("#C7C7C7");
+const ROSE = new Color("#EBA7B3");
 
 // --- Data -----------------------------------------------------------------
 
@@ -91,14 +91,14 @@ function addDay(stack, summary) {
   addLine(stack, "Sri OS", { size: 13, bold: true });
   const number = addLine(stack, `${done}/${summary.habits.length}`, {
     size: 34,
-    color: done === summary.habits.length ? GREEN : WHITE,
+    color: done === summary.habits.length ? ROSE : WHITE,
   });
   number.minimumScaleFactor = 0.6;
   addLine(stack, "habits today", { color: GREY });
   stack.addSpacer();
   if (summary.mainTask.text) {
     addLine(stack, summary.mainTask.text, {
-      color: summary.mainTask.done ? GREEN : WHITE,
+      color: summary.mainTask.done ? ROSE : WHITE,
     });
   }
   addLine(stack, `${summary.streak} day streak`, { color: GREY });
@@ -125,14 +125,14 @@ function addHabits(stack, summary) {
   for (const habit of summary.habits) {
     addLine(stack, `${habit.done ? "✓" : "○"} ${habit.label}`, {
       size: 13,
-      color: habit.done ? GREEN : WHITE,
+      color: habit.done ? ROSE : WHITE,
     });
   }
 }
 
 function build(summary, size) {
   const widget = new ListWidget();
-  widget.backgroundColor = new Color("#0B0B0C");
+  widget.backgroundColor = new Color("#000000");
   widget.setPadding(14, 14, 14, 14);
   widget.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60000);
   if (!summary) {
