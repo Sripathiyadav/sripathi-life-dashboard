@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/app/app.dart';
 import 'package:sri_os/app/app_controller.dart';
+import 'package:sri_os/app/phone_widget_controller.dart';
 import 'package:sri_os/app/sync_controller.dart';
 import 'package:sri_os/data/local/key_value_store.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
@@ -10,6 +11,7 @@ import 'package:sri_os/data/sync/cloud_sync_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/repositories/backup_repository.dart';
 import 'package:sri_os/domain/repositories/notifier.dart' as domain;
+import 'package:sri_os/domain/repositories/phone_widget_repository.dart';
 import 'package:sri_os/domain/repositories/sync_repository.dart';
 import 'package:sri_os/domain/rules/dates.dart';
 
@@ -53,6 +55,26 @@ class FakeNotifier implements domain.Notifier {
   }
 }
 
+class FakePhoneWidget implements PhoneWidgetRepository {
+  String? key;
+
+  /// By key, like in the cloud.
+  final summaries = <String, Map<String, dynamic>>{};
+
+  @override
+  Future<String?> loadKey() async => key;
+  @override
+  Future<String> createKey() async => key = 'secret';
+  @override
+  Future<void> publish(String key, Map<String, dynamic> summary) async =>
+      summaries[key] = summary;
+  @override
+  Future<void> delete(String key) async {
+    summaries.remove(key);
+    this.key = null;
+  }
+}
+
 /// Friday, 25 December 2026, 10:00.
 final testNow = DateTime(2026, 12, 25, 10);
 
@@ -62,6 +84,7 @@ Future<List<Override>> testOverrides({
   BackupRepository? backup,
   domain.Notifier? notifier,
   SyncRepository? sync,
+  PhoneWidgetRepository? phoneWidget,
 }) async {
   final time = clock ?? FakeClock(testNow);
   final storage = store ?? MemoryStore();
@@ -75,6 +98,9 @@ Future<List<Override>> testOverrides({
     notifierProvider.overrideWithValue(notifier ?? FakeNotifier()),
     syncRepositoryProvider.overrideWithValue(
       sync ?? CloudSyncRepository(store: storage, cloud: null),
+    ),
+    phoneWidgetRepositoryProvider.overrideWithValue(
+      phoneWidget ?? FakePhoneWidget(),
     ),
   ];
 }
@@ -107,6 +133,7 @@ Future<void> pumpApp(
   Size size = const Size(390, 844),
   double textScale = 1,
   SyncRepository? sync,
+  PhoneWidgetRepository? phoneWidget,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -118,7 +145,11 @@ Future<void> pumpApp(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: await testOverrides(store: store, sync: sync),
+      overrides: await testOverrides(
+        store: store,
+        sync: sync,
+        phoneWidget: phoneWidget,
+      ),
       child: const SriOsApp(),
     ),
   );
