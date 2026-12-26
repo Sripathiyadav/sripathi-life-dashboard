@@ -1,33 +1,21 @@
 # Putting Sri OS online
 
-The live site, https://sripathi-os.netlify.app, still shows the old React
-version. Netlify builds it with `npm run build`, which no longer exists here.
-Change the hosting before this project is pushed to `main`.
+The live site is https://sripathi-os.netlify.app. Netlify builds it from `main`
+with `tool/netlify_build.sh` after every push. If a build fails, the version
+before it stays online.
 
-## Switch the live site to Flutter
-
-1. Open the live site and export a backup under Settings, to be safe.
-2. In Netlify, stop the automatic builds of the site.
-3. Build the app. The finished site is then in `build/web`.
-
-   ```bash
-   flutter build web --release
-   ```
-
-4. In Netlify, open the same site, go to Deploys and drop the `build/web` folder
-   there. Keep the same address: the browser then still has your progress.
-
-Repeat steps 3 and 4 after each change.
+- **Go back to an older version:** in Netlify, open Deploys, choose it, and
+  press "Publish deploy".
+- **New Flutter version:** change it in `tool/netlify_build.sh` too.
+- **Progress in the browser** belongs to the address. What you entered on
+  `localhost` only reaches the live site through sync.
 
 ## Sync
 
 The Firebase project is "Life-OS" (`life-os-d30c0`), on the free plan and with
-its database in Frankfurt. One step is left before the site goes online:
-
-- In the [Firebase console](https://console.firebase.google.com), under
-  **Authentication > Settings > Authorized domains**, add the address of the
-  site, such as `sripathi-os.netlify.app`. Without it, signing in only works on
-  the Mac.
+its database in Frankfurt. Signing in only works at the addresses listed in the
+[Firebase console](https://console.firebase.google.com) under
+**Authentication > Settings > Authorized domains**.
 
 To set it up again in another project:
 
@@ -46,4 +34,6 @@ To set it up again in another project:
 ## On the phone
 
 - **Android:** open the site in Chrome, then menu, Add to Home screen.
-- **iPhone:** open the site in Safari, then Share, Add to Home Screen.
+- **iPhone:** open the site in Safari, then Share, Add to Home Screen. Sign in
+  after opening it from there, because the icon doesn't share its data with
+  Safari.

@@ -1,0 +1,4 @@
+# Netlify builds the site after every push to main.
+[build]
+  command = "bash tool/netlify_build.sh"
+  publish = "build/web"
