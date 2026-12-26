@@ -88,7 +88,7 @@ class _AppShellState extends ConsumerState<AppShell>
     return Stack(
       fit: StackFit.expand,
       children: [
-        PageBackground(path: widget.path),
+        const PageBackground(),
         Scaffold(
           backgroundColor: Colors.transparent,
           extendBody: true,

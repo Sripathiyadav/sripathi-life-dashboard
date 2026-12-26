@@ -96,7 +96,7 @@ All paths are inside `lib/`.
 | Links to Notion | `domain/catalogue/notion_links.dart` |
 | Colours and text sizes | `app/theme/`. Black, burgundy and white; a brighter red only for what is late |
 | Icons of habits and money kinds | `shared/widgets/item_icons.dart` |
-| The pictures behind the pages | `app/page_background.dart` and `assets/images/backgrounds/` |
+| The pattern behind the pages | `app/page_background.dart` and `tool/pattern.py`, which draws it |
 
 Never change the `id` of a habit, project or exam: your progress is saved under
 it. To take a project off the board, set `isRetired: true` instead of deleting
@@ -178,8 +178,3 @@ git checkout react-version
 ```
 
 To put the website online, see [DEPLOY.md](DEPLOY.md).
-
-## Background pictures
-
-Original fighters in a fighting-manga style, made with an image generator for this
-app. They show no characters from an existing series.
