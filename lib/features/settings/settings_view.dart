@@ -8,6 +8,7 @@ import '../../shared/widgets/form_widgets.dart';
 import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
 import '../../shared/widgets/sheet.dart';
+import 'phone_widget.dart';
 import 'settings_view_model.dart';
 import 'sync_widget.dart';
 
@@ -28,6 +29,7 @@ class SettingsView extends ConsumerWidget {
       firstColumn: [
         WidgetGrid([
           const Spot.medium(SyncWidget()),
+          const Spot.medium(PhoneWidget()),
           Spot.medium(
             _ActionWidget(
               title: 'Backup data',

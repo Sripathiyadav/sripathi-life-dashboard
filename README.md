@@ -152,6 +152,23 @@ Java) with the rules open to `demo@example.com`, and run the app with
 firebase emulators:start --project life-os-d30c0 --only auth,firestore
 ```
 
+## The iPhone widget
+
+It runs in the free app Scriptable, with the script in `assets/phone_widget/`.
+Set it up under Settings, which copies the script with its secret key.
+
+- **What it shows:** `domain/rules/phone_widget_rules.dart` picks it. Money,
+  jobs and universities stay out.
+- **How it gets there:** the app saves that summary in Firebase whenever it has
+  synced. The widget can't sign in, so it reads the summary by its key. It can
+  read nothing else and change nothing.
+- **How fresh it is:** iOS decides when a widget reloads, usually every 15
+  minutes or later.
+- **On the Mac:** turn on iPhone Widgets in System Settings, then add it to the
+  desktop with Edit Widgets.
+
+After a change of the script, copy it to Scriptable again.
+
 ## The old React version
 
 It is in the git history, under the tag `react-version`. To look at it:

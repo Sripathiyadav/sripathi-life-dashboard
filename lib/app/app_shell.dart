@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../shared/widgets/app_page.dart';
 import 'app_controller.dart';
 import 'app_router.dart';
+import 'phone_widget_controller.dart';
 import 'sync_controller.dart';
 import 'theme/app_theme.dart';
 
@@ -58,7 +59,9 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    ref.read(syncControllerProvider); // starts syncing with the app
+    // These start with the app.
+    ref.read(syncControllerProvider);
+    ref.read(phoneWidgetControllerProvider);
   }
 
   @override
