@@ -37,7 +37,7 @@ class HabitsWidget extends StatelessWidget {
         "Today's to-dos · ${state.doneCount}/${state.habits.length} done";
     return HomeWidget(
       title: state.allDone ? 'All done for today' : title,
-      titleColor: state.allDone ? AppColors.greenLight : null,
+      titleColor: state.allDone ? AppColors.done : null,
       trailing: Text(
         '${state.xpToday} / ${state.maxXp} XP',
         style: AppText.small,

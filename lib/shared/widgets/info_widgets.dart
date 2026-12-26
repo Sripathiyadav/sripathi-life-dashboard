@@ -40,7 +40,7 @@ class Pill extends StatelessWidget {
   );
 }
 
-/// The blue note with the stars.
+/// The note with the stars.
 class AstroNote extends StatelessWidget {
   const AstroNote(this.text, {super.key});
 

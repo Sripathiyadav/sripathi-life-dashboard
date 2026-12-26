@@ -182,7 +182,7 @@ class _ForestBackground extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0x800B0B0C), Color(0xCC0B0B0C)],
+          colors: [Color(0x80000000), Color(0xCC000000)],
         ),
       ),
     ),

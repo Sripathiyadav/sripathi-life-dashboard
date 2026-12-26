@@ -185,7 +185,7 @@ class _TargetRow extends StatelessWidget {
           flex: 2,
           child: ProgressBar(
             percent: percent,
-            color: isReached ? AppColors.green : AppColors.accent,
+            color: isReached ? AppColors.done : AppColors.accent,
           ),
         ),
         SizedBox(
@@ -194,7 +194,7 @@ class _TargetRow extends StatelessWidget {
             '$percent%',
             textAlign: TextAlign.end,
             style: AppText.small.copyWith(
-              color: isReached ? AppColors.greenLight : AppColors.textSoft,
+              color: isReached ? AppColors.done : AppColors.textSoft,
             ),
           ),
         ),

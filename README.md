@@ -94,7 +94,7 @@ All paths are inside `lib/`.
 | When a goal counts itself | `domain/rules/goal_rules.dart` |
 | The questions of the Sunday review | `ReviewQuestion` in `features/weekly/weekly_view_model.dart` |
 | Links to Notion | `domain/catalogue/notion_links.dart` |
-| Colours and text sizes | `app/theme/`. Greys and one blue; green, amber and red only when they mean something |
+| Colours and text sizes | `app/theme/`. Black, burgundy and white; a brighter red only for what is late |
 | Icons of habits and money kinds | `shared/widgets/item_icons.dart` |
 | The forest behind the pages | `assets/images/forest.jpg` (drawn by `tool/forest.py`) |
 

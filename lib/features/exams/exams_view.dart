@@ -66,7 +66,6 @@ class ExamsView extends ConsumerWidget {
               HomeWidget(
                 title: 'No exam dates set',
                 titleColor: AppColors.redLight,
-                tint: AppColors.red.withValues(alpha: 0.10),
                 child: const GlanceText(
                   'Check your university portal TODAY. Tap each subject to add '
                   "the date. The daily hours calculator won't work without it.",
@@ -95,7 +94,7 @@ class ExamsView extends ConsumerWidget {
   static Color _urgencyColor(int? days) {
     if (days == null) return AppColors.textFaint;
     if (days <= 7) return AppColors.redLight;
-    if (days <= 14) return AppColors.amberLight;
+    if (days <= 14) return AppColors.accentLight;
     return AppColors.text;
   }
 }
@@ -124,13 +123,13 @@ class _ExamWidget extends StatelessWidget {
       leading: ProgressRing(
         percent: exam.done ? 100 : percent,
         done: exam.done,
-        color: exam.done ? AppColors.green : AppColors.accent,
+        color: exam.done ? AppColors.done : AppColors.accent,
       ),
       title: exam.name,
       lines: [
         ('${exam.studyHours}h / ${exam.targetHours}h', null),
         if (exam.done)
-          ('Exam done', AppColors.greenLight)
+          ('Exam done', AppColors.done)
         else if (daysLeft == null)
           ('No exam date', AppColors.redLight)
         else
@@ -139,7 +138,7 @@ class _ExamWidget extends StatelessWidget {
             daysLeft <= 7
                 ? AppColors.redLight
                 : daysLeft <= 14
-                ? AppColors.amberLight
+                ? AppColors.accentLight
                 : null,
           ),
         if (hoursPerDay != null)

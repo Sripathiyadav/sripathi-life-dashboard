@@ -314,7 +314,7 @@ class _PeopleWidget extends StatelessWidget {
                 GlanceRow(
                   person.name,
                   end: person.isSettled ? 'paid back' : euros(person.left),
-                  endColor: person.isSettled ? AppColors.greenLight : null,
+                  endColor: person.isSettled ? AppColors.done : null,
                 ),
             ],
           ),
@@ -342,7 +342,7 @@ class _EntriesWidget extends StatelessWidget {
                     '${shortDate(entry.date)} · ${entryName(entry)}',
                     end: signedAmount(entry),
                     endColor: categoryOf(entry).isIncome
-                        ? AppColors.greenLight
+                        ? AppColors.done
                         : AppColors.textSoft,
                   ),
               ],
@@ -417,7 +417,7 @@ class _RentDetails extends StatelessWidget {
         else if (state.summary.hasRent)
           Text(
             'In the list of ${monthName(state.month)}',
-            style: AppText.small.copyWith(color: AppColors.greenLight),
+            style: AppText.small.copyWith(color: AppColors.done),
           ),
       ],
     );

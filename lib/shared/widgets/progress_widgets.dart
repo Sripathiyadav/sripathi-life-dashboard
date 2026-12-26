@@ -117,7 +117,7 @@ class ProgressRing extends StatelessWidget {
               child: Text(
                 '$percent%',
                 style: AppText.small.copyWith(
-                  color: color,
+                  color: AppColors.text,
                   fontWeight: FontWeight.w500,
                 ),
               ),

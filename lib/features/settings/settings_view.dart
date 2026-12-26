@@ -101,7 +101,6 @@ class SettingsView extends ConsumerWidget {
                   ? 'Wipes all data, also on your other devices. To clear only '
                         'this one, sign out first.'
                   : 'Wipes all data. Export a backup first.',
-              tint: AppColors.red.withValues(alpha: 0.10),
               button: OutlinedButton(
                 onPressed: () async {
                   final confirmed = await confirmDelete(
@@ -198,18 +197,15 @@ class _ActionWidget extends StatelessWidget {
     required this.title,
     required this.text,
     required this.button,
-    this.tint,
   });
 
   final String title;
   final String text;
   final Widget button;
-  final Color? tint;
 
   @override
   Widget build(BuildContext context) => HomeWidget(
     title: title,
-    tint: tint,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

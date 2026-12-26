@@ -33,7 +33,7 @@ class WorkDaysWidget extends StatelessWidget {
     final color = year.over > 0
         ? AppColors.redLight
         : year.left <= _fewLeft
-        ? AppColors.amberLight
+        ? AppColors.accentLight
         : AppColors.textSoft;
     return GlassBox(
       onTap: () => openSheet(

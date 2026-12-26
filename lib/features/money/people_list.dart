@@ -51,9 +51,7 @@ class PeopleList extends StatelessWidget {
                     : 'owes ${euros(person.left)} from ${person.openCount} '
                           '${person.openCount == 1 ? 'bill' : 'bills'}',
                 style: AppText.small.copyWith(
-                  color: person.isSettled
-                      ? AppColors.greenLight
-                      : AppColors.textSoft,
+                  color: person.isSettled ? AppColors.done : AppColors.textSoft,
                 ),
               ),
             ],
@@ -168,7 +166,7 @@ class _EntryHeader extends StatelessWidget {
           Text(
             signedAmount(entry),
             style: AppText.body.copyWith(
-              color: category.isIncome ? AppColors.greenLight : null,
+              color: category.isIncome ? AppColors.done : null,
             ),
           ),
         ],

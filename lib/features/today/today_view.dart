@@ -133,7 +133,6 @@ class _LateWidget extends StatelessWidget {
     return HomeWidget(
       title: 'Late · ${state.lateProjects.length + state.missedPlans.length}',
       titleColor: AppColors.redLight,
-      tint: AppColors.red.withValues(alpha: 0.10),
       onTap: onTap,
       child: FitRows(
         rows: [
@@ -237,7 +236,7 @@ class _StreakWidget extends StatelessWidget {
   );
 }
 
-/// Turns blue for a moment when a new level is reached.
+/// Turns burgundy for a moment when a new level is reached.
 class _LevelWidget extends StatelessWidget {
   const _LevelWidget(this.state);
 

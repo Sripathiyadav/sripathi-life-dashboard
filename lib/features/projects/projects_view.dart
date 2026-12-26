@@ -71,11 +71,6 @@ class _ProjectWidget extends StatelessWidget {
     return ItemWidget(
       onTap: onTap,
       faded: project.status.isParked,
-      tint: stale
-          ? AppColors.red.withValues(alpha: 0.10)
-          : urgent
-          ? AppColors.amber.withValues(alpha: 0.10)
-          : null,
       leading: ProgressRing(percent: project.percent, color: AppColors.accent),
       title: project.name,
       lines: [
