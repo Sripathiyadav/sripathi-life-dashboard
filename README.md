@@ -181,13 +181,5 @@ To put the website online, see [DEPLOY.md](DEPLOY.md).
 
 ## Background pictures
 
-Made from photos that the Cleveland Museum of Art gives away for any use (CC0):
-
-| Picture | Museum piece |
-| --- | --- |
-| `helmet.jpg` | [Corinthian Helmet](https://clevelandart.org/art/1926.54) |
-| `mars.jpg` | [Relief of Mars Ultor](https://clevelandart.org/art/1925.947) |
-| `hercules.jpg` | [Herakles Epitrapezios](https://clevelandart.org/art/1955.50.a) |
-| `hero.jpg` | [Bust of a Classical Hero or Emperor](https://clevelandart.org/art/2013.31) |
-| `head.jpg` | [Portrait Head of a Noble or Official](https://clevelandart.org/art/1952.260) |
-| `frieze.jpg` | [Combats and Triumphs](https://clevelandart.org/art/1924.672), an engraving by Etienne Delaune |
+Original fighters in a fighting-manga style, made with an image generator for this
+app. They show no characters from an existing series.
