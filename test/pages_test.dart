@@ -201,7 +201,10 @@ void main() {
   testWidgets('every point of the large graph opens its item', (tester) async {
     for (final size in const [Size(390, 844), Size(1440, 900)]) {
       await tester.pumpWidget(const SizedBox());
-      await pumpApp(tester, store: await _fullStorage(), size: size);
+      final store = await _fullStorage();
+      store.values['sri_goals'] =
+          '[{"id":1,"title":"Read","target":9,"habitId":"german"}]';
+      await pumpApp(tester, store: store, size: size);
       await tester.ensureVisible(find.byType(GraphWidget));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(GraphWidget));
@@ -219,6 +222,7 @@ void main() {
       final nodes = painter().graph.nodes;
       expect({for (final node in nodes) node.kind}, LifeKind.values.toSet());
       for (final node in nodes) {
+        if (node.kind == LifeKind.center) continue; // opens nothing
         painter().onOpen!(node);
         await tester.pumpAndSettle();
         expect(find.byTooltip('Close'), findsNWidgets(2), reason: node.id);

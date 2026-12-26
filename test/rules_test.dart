@@ -445,7 +445,8 @@ void main() {
     bool linked(String a, String b) =>
         graph.links.any((link) => link.touches(a) && link.touches(b));
     expect(linked('goal:1', 'exam:s1'), isTrue);
-    expect(linked('habit:itsm', 'exam:s1'), isTrue);
+    expect(linked('exam:s1', 'center:me'), isTrue);
+    expect(linked('goal:1', 'center:me'), isFalse); // through its exam
     expect(linked('goal:2', 'habit:german'), isTrue);
     expect(linked('plan:1', 'project:german'), isTrue);
     expect(linked('plan:2', 'job:1'), isTrue);
@@ -461,12 +462,23 @@ void main() {
       graph.links.every((l) => ids.contains(l.from) && ids.contains(l.to)),
       isTrue,
     );
+    // Only the habit that counts a goal.
+    expect(ids.where((id) => id.startsWith('habit:')), ['habit:german']);
+    // Every item leads to the centre.
+    for (final id in ids) {
+      var at = id;
+      for (var step = 0; at != 'center:me'; step++) {
+        expect(step, lessThan(ids.length), reason: id);
+        at = graph.links.firstWhere((link) => link.from == at).to;
+      }
+    }
     expect(graph.isJustStarted, isFalse);
     expect(connectionsOf(_on('2026-12-25')).isJustStarted, isTrue);
 
     final places = graphPositions(graph);
     expect(places.keys.toSet(), ids);
     expect(places.values.toSet(), hasLength(ids.length));
+    expect(places['center:me'], const Offset(0.5, 0.5));
     double apart(String a, String b) => (places[a]! - places[b]!).distance;
     expect(
       apart('whatIf:1', 'whatIf:2'),

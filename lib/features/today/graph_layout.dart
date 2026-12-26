@@ -9,6 +9,7 @@ const _rounds = 300;
 ///
 /// Works like springs: linked nodes pull each other close, all others push
 /// each other away, so that what belongs together ends up in one place. The
+/// first node keeps the middle. The
 /// same graph always looks the same.
 Map<String, Offset> graphPositions(LifeGraph graph) {
   final count = graph.nodes.length;
@@ -23,7 +24,7 @@ Map<String, Offset> graphPositions(LifeGraph graph) {
     for (var i = 0; i < count; i++)
       Offset.fromDirection(
         i * math.pi * (3 - math.sqrt(5)),
-        math.sqrt((i + 0.5) / count) / 2,
+        math.sqrt(i / count) / 2,
       ),
   ];
   final gap = 1 / math.sqrt(count); // the distance that feels right
@@ -44,18 +45,17 @@ Map<String, Offset> graphPositions(LifeGraph graph) {
       moves[b] -= pull;
     }
     final longest = 0.1 * (1 - round / _rounds); // calms down
-    for (var i = 0; i < count; i++) {
+    for (var i = 1; i < count; i++) {
       final length = moves[i].distance;
       if (length == 0) continue;
       at[i] += moves[i] * (math.min(length, longest) / length);
     }
   }
 
-  // Use all the room there is.
+  // Use all the room around the middle.
   double part(double value, Iterable<double> all) {
-    final low = all.reduce(math.min);
-    final high = all.reduce(math.max);
-    return high - low < 1e-6 ? 0.5 : (value - low) / (high - low);
+    final farthest = all.map((v) => v.abs()).reduce(math.max);
+    return farthest < 1e-6 ? 0.5 : 0.5 + value / farthest / 2;
   }
 
   final xs = [for (final place in at) place.dx];

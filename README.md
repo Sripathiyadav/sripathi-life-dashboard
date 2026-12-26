@@ -6,7 +6,7 @@ projects, exams, goals, plans, jobs, money and content in one place.
 
 | Page | What it does |
 |---|---|
-| ⚡ Today | One main task, the to-dos of a work, free or exam day, and a graph of all your items that shows how they are connected. Late things, what comes up next and "What if" questions are below. |
+| ⚡ Today | One main task, the to-dos of a work, free or exam day, and a black and white graph that connects your items to 2027 in the centre. Late things, what comes up next and "What if" questions are below. |
 | 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan, or to mark it as a work day. Counts your work days of the year against the 140 a student visa allows. |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |
@@ -84,7 +84,7 @@ All paths are inside `lib/`.
 | Streak, freeze days and skip passes | `domain/rules/streak_rules.dart` |
 | Content ideas and their slides | `domain/catalogue/content_plan.dart` |
 | Kinds of income and spending | `domain/catalogue/money_categories.dart` |
-| What the graph connects | `domain/rules/connection_rules.dart` and `domain/catalogue/connections.dart` |
+| What the graph connects | `domain/rules/connection_rules.dart` and `domain/catalogue/connections.dart`, also the name in the centre |
 | Order and sizes of the widgets on Today | `features/today/today_view.dart` |
 | Work days: the limit, and the month the year starts | `domain/rules/work_day_rules.dart` |
 | Interview prep | `domain/catalogue/interview_prep.dart` |

@@ -19,13 +19,14 @@ class GraphWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HomeWidget(
     title: 'How it all connects',
+    tint: Colors.black,
     onTap: onTap,
     child: _Graph(graph: graph, fontSize: 11),
   );
 }
 
-/// The graph on the whole screen, with all names and what the colours mean.
-/// Pinch or scroll to come closer, drag to move, tap a point to open that item.
+/// The graph on the whole screen, with all names. Pinch or scroll to come
+/// closer, drag to move, tap a point to open that item.
 class LargeGraph extends StatelessWidget {
   const LargeGraph({super.key, required this.graph, required this.onOpen});
 
@@ -34,61 +35,33 @@ class LargeGraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog.fullscreen(
-    backgroundColor: AppColors.background,
-    child: DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.card, AppColors.cardEnd],
-        ),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'How it all connects',
-                      style: AppText.title.copyWith(fontSize: 20),
-                    ),
+    backgroundColor: Colors.black,
+    child: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'How it all connects',
+                    style: AppText.title.copyWith(fontSize: 20),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    tooltip: 'Close',
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              Wrap(
-                spacing: 14,
-                runSpacing: 4,
-                children: [
-                  for (final kind in LifeKind.values)
-                    if (graph.nodes.any((node) => node.kind == kind))
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 6,
-                        children: [
-                          CircleAvatar(
-                            radius: 4.5,
-                            backgroundColor: Color(kind.color),
-                          ),
-                          Text(kind.label, style: AppText.small),
-                        ],
-                      ),
-                ],
-              ),
-              Expanded(
-                child: _Graph(graph: graph, onOpen: onOpen, fontSize: 13),
-              ),
-            ],
-          ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  tooltip: 'Close',
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            Expanded(
+              child: _Graph(graph: graph, onOpen: onOpen, fontSize: 13),
+            ),
+          ],
         ),
       ),
     ),
@@ -154,13 +127,15 @@ class _GraphState extends State<_Graph> {
 
   void _measureNames() {
     _disposeNames();
-    final font = DefaultTextStyle.of(context).style
-        .merge(graphNameStyle.copyWith(fontSize: widget.fontSize));
+    final font = DefaultTextStyle.of(context).style;
     _names = {
       for (final node in widget.graph.nodes)
         node.id:
             TextPainter(
-              text: TextSpan(text: node.label, style: font),
+              text: TextSpan(
+                text: node.label,
+                style: font.merge(graphNameStyle(node, widget.fontSize)),
+              ),
               maxLines: 1,
               ellipsis: '…',
               textDirection: TextDirection.ltr,
@@ -251,7 +226,7 @@ class _GraphState extends State<_Graph> {
               : _about(graph, selected),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppText.small,
+          style: AppText.small.copyWith(color: Colors.white),
         ),
       ],
     );
@@ -260,13 +235,12 @@ class _GraphState extends State<_Graph> {
   static String _hint(LifeGraph graph, {required bool isLarge}) =>
       graph.isJustStarted
       ? 'Add a goal or a plan to see it here'
-      : '${graph.links.length} connections · '
+      // Without the centre.
+      : '${graph.nodes.length - 1} items · '
             '${isLarge ? 'tap a point to open it' : 'tap to see all names'}';
 
   static String _about(LifeGraph graph, LifeNode node) {
-    final linked = graph.linkedTo(node);
-    return linked.isEmpty
-        ? '${node.label} · not linked yet'
-        : '${node.label} → ${linked.map((other) => other.label).join(', ')}';
+    final linked = graph.linkedTo(node).map((other) => other.label);
+    return '${node.kind.label}: ${node.label} · linked to ${linked.join(', ')}';
   }
 }

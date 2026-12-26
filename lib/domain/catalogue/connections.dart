@@ -1,3 +1,6 @@
+/// The name of the point in the centre of the graph on Today.
+const centerName = '2027';
+
 /// What a habit works towards, by the ids of the habit, the exam and the
 /// project. The graph on Today draws these links. All its other links come
 /// from what you enter, see `connection_rules.dart`.

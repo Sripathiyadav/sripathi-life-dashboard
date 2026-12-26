@@ -15,13 +15,17 @@ import 'project_rules.dart';
 const maxNodesPerKind = 14;
 
 /// Every item you entered, and how they hang together. Finished ones are left
-/// out. Two items are linked when
+/// out, and so are everyday habits: only one that counts a goal is shown.
+///
+/// Two items are linked when
 /// - a habit counts a goal, or works towards an exam or a project,
 /// - a goal, plan, question, piece of content or expense mentions the name of
 ///   an exam, project, company or university,
 /// - a job application or a piece of content belongs to its project,
 /// - a person owes you for an expense,
 /// - a "What if" question grew out of another one.
+/// Whatever belongs to no other item is linked to the centre, so that nothing
+/// floats on its own.
 LifeGraph connectionsOf(AppData data) {
   final nodes = <String, LifeNode>{};
   final links = <LifeLink>[];
@@ -42,6 +46,8 @@ LifeGraph connectionsOf(AppData data) {
     final isNew = !links.any((l) => l.touches(from) && l.touches(to));
     if (isKnown && isNew && from != to) links.add(LifeLink(from, to));
   }
+
+  final center = add(LifeKind.center, 'me', centerName)!;
 
   // Names that other items can mention, by node.
   final names = <String, String>{};
@@ -73,15 +79,19 @@ LifeGraph connectionsOf(AppData data) {
     final id = add(LifeKind.uni, uni.id, uni.university);
     if (id != null) names[id] = uni.university;
   }
+  final openGoals = [
+    for (final goal in data.goals)
+      if (!goal.isReached) goal,
+  ];
   for (final habit in habits) {
+    if (!openGoals.any((goal) => goal.habitId == habit.id)) continue;
     // "ITSM — 45 min" is too long for the graph.
     final id = add(LifeKind.habit, habit.id, habit.label.split(' — ').first);
     if (id == null) continue;
     link(id, 'exam:${examOfHabit[habit.id]}');
     link(id, 'project:${projectOfHabit[habit.id]}');
   }
-  for (final goal in data.goals) {
-    if (goal.isReached) continue;
+  for (final goal in openGoals) {
     final id = add(LifeKind.goal, goal.id, goal.title);
     if (id == null) continue;
     link('habit:${goal.habitId}', id);
@@ -105,9 +115,14 @@ LifeGraph connectionsOf(AppData data) {
     if (id != null) linkMentions(id, question.text);
   }
   for (final question in data.whatIfs) {
-    link('whatIf:${question.parentId}', 'whatIf:${question.id}');
+    link('whatIf:${question.id}', 'whatIf:${question.parentId}');
   }
   _addMoney(data.money, add, link, linkMentions);
+
+  // What nothing leads on from hangs on the centre.
+  for (final id in nodes.keys) {
+    if (!links.any((link) => link.from == id)) link(id, center);
+  }
   return LifeGraph([...nodes.values], links);
 }
 

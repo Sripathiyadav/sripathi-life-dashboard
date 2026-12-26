@@ -1,22 +1,22 @@
-/// What a point of the graph on Today is. Every kind has its own colour,
-/// from those the rest of the app uses.
+/// What a point of the graph on Today is.
 enum LifeKind {
-  habit('Habits', 0xFF6CC5A6),
-  goal('Goals', 0xFF8ACBFF),
-  project('Projects', 0xFFDDB273),
-  exam('Exams', 0xFFE5838C),
-  plan('Plans', 0xFFE8EFF5),
-  job('Jobs', 0xFFC3A6F0),
-  uni('Unis', 0xFFF0A6C8),
-  money('Money', 0xFFF1CF9C),
-  person('People', 0xFFFFB9BE),
-  content('Content', 0xFF7FD6D9),
-  whatIf('What if', 0xFF9BB4F5);
+  /// The one point in the centre that everything leads to.
+  center('Everything'),
+  habit('Habit'),
+  goal('Goal'),
+  project('Project'),
+  exam('Exam'),
+  plan('Plan'),
+  job('Job'),
+  uni('Uni'),
+  money('Money'),
+  person('Person'),
+  content('Content'),
+  whatIf('What if');
 
-  const LifeKind(this.label, this.color);
+  const LifeKind(this.label);
 
   final String label;
-  final int color;
 }
 
 /// One point of the graph: a single goal, plan, expense... by its own name.
@@ -33,7 +33,8 @@ class LifeNode {
   String get id => '${kind.name}:$key';
 }
 
-/// Two connected nodes, by their ids. The arrow points at [to].
+/// Two connected nodes, by their ids. [from] belongs to [to], so following the
+/// links always ends in the centre.
 class LifeLink {
   const LifeLink(this.from, this.to);
 
@@ -50,11 +51,11 @@ class LifeGraph {
   final List<LifeNode> nodes;
   final List<LifeLink> links;
 
-  /// True when there is nothing but the habits, projects and exams that are
-  /// always there.
+  /// True when there is nothing but the projects and exams that are always
+  /// there.
   bool get isJustStarted => nodes.every(
     (node) => const {
-      LifeKind.habit,
+      LifeKind.center,
       LifeKind.project,
       LifeKind.exam,
     }.contains(node.kind),

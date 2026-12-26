@@ -6,8 +6,8 @@ import 'package:flutter/semantics.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/connection.dart';
 
-/// Draws the graph: a dot for every item in the colour of its kind, thin arrows
-/// between linked ones, and as many names as fit.
+/// Draws the graph in white: a dot for every item, a larger one for the centre,
+/// thin arrows between linked ones, and as many names as fit.
 class GraphPainter extends CustomPainter {
   GraphPainter({
     required this.graph,
@@ -41,7 +41,13 @@ class GraphPainter extends CustomPainter {
   /// be opened.
   final ValueChanged<LifeNode>? onOpen;
 
-  static const _radius = 4.5;
+  static const _color = Colors.white;
+  static const _radius = 4.0;
+
+  double _radiusOf(LifeNode node) => node.kind == LifeKind.center
+      ? names[node.id]!.width / 2 +
+            6 // its name is inside
+      : _radius + math.min(3, (graph.linkCount(node) - 1) * 0.6);
 
   /// Where a node is on the canvas, with room for names around it.
   static Offset spotOf(Offset place, Size size) {
@@ -68,49 +74,23 @@ class GraphPainter extends CustomPainter {
       ],
     };
 
+    final nodes = {for (final node in graph.nodes) node.id: node};
     for (final link in graph.links) {
       final isLit = selected != null && link.touches(selected.id);
       _paintArrow(
         canvas,
         spots[link.from]!,
         spots[link.to]!,
+        _radiusOf(nodes[link.to]!),
         Paint()
-          ..strokeWidth = isLit ? 1.8 : 1
-          ..color = AppColors.accent.withValues(
-            alpha: isLit
-                ? 1
-                : selected != null
-                ? 0.15
-                : 0.6,
+          ..strokeWidth = isLit ? 1.6 : 0.7
+          ..color = _color.withValues(
+            alpha: selected == null || isLit ? 1 : 0.2,
           ),
       );
     }
 
     bool isDim(LifeNode node) => selected != null && !near.contains(node.id);
-    for (final node in graph.nodes) {
-      final at = spots[node.id]!;
-      final color = Color(node.kind.color);
-      final radius = _radius + math.min(3, graph.linkCount(node) * 0.4);
-      if (node.id == selected?.id) {
-        canvas.drawCircle(
-          at,
-          radius + 5,
-          Paint()..color = color.withValues(alpha: 0.35),
-        );
-      }
-      canvas.drawCircle(
-        at,
-        radius,
-        Paint()..color = color.withValues(alpha: isDim(node) ? 0.3 : 1),
-      );
-      canvas.drawCircle(
-        at,
-        radius,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..color = AppColors.text.withValues(alpha: isDim(node) ? 0.2 : 0.75),
-      );
-    }
 
     // The most important names first. One that finds no free place is left
     // out until its node is selected.
@@ -119,25 +99,64 @@ class GraphPainter extends CustomPainter {
         : (near.contains(node.id) ? 500 : 0) + graph.linkCount(node);
     final byRank = [...graph.nodes]..sort((a, b) => rank(b) - rank(a));
     final used = [
-      for (final at in spots.values)
-        Rect.fromCircle(center: at, radius: _radius),
+      for (final node in graph.nodes)
+        Rect.fromCircle(center: spots[node.id]!, radius: _radiusOf(node)),
     ];
+    final placed = <(TextPainter, Offset)>[];
     for (final node in byRank) {
-      if (isDim(node)) continue;
       final text = names[node.id]!;
-      final boxes = _boxes(spots[node.id]!, text.size, size);
+      if (node.kind == LifeKind.center) {
+        placed.add((text, spots[node.id]! - text.size.center(Offset.zero)));
+        continue;
+      }
+      if (isDim(node)) continue;
+      final boxes = _boxes(
+        spots[node.id]!,
+        text.size,
+        size,
+        gap: _radiusOf(node) + 3,
+      );
       final box =
           boxes.where((box) => !used.any(box.overlaps)).firstOrNull ??
-          (showAllNames || node.id == selected?.id ? boxes.first : null);
+          (showAllNames || node.id == selected?.id
+              ? _freest(boxes, used)
+              : null);
       if (box == null) continue;
       used.add(box);
-      text.paint(canvas, box.topLeft);
+      // Lines stop short of a name.
+      canvas.drawRect(box, Paint()..color = const Color(0xCC000000));
+      placed.add((text, box.topLeft));
+    }
+
+    for (final node in graph.nodes) {
+      final at = spots[node.id]!;
+      final radius = _radiusOf(node);
+      if (node.id == selected?.id) {
+        canvas.drawCircle(
+          at,
+          radius + 5,
+          Paint()..color = _color.withValues(alpha: 0.35),
+        );
+      }
+      canvas.drawCircle(
+        at,
+        radius,
+        Paint()..color = isDim(node) ? const Color(0xFF555555) : _color,
+      );
+    }
+
+    for (final (text, at) in placed) {
+      text.paint(canvas, at);
     }
   }
 
   /// The places for a name: above, below or next to its node.
-  static List<Rect> _boxes(Offset at, Size text, Size size) {
-    const gap = _radius + 4;
+  static List<Rect> _boxes(
+    Offset at,
+    Size text,
+    Size size, {
+    required double gap,
+  }) {
     final left = at.dx - text.width / 2;
     final middle = at.dy - text.height / 2;
     return [
@@ -155,11 +174,26 @@ class GraphPainter extends CustomPainter {
     ];
   }
 
-  static void _paintArrow(Canvas canvas, Offset from, Offset to, Paint paint) {
+  /// The one of [boxes] that covers the least of what is [used].
+  static Rect _freest(List<Rect> boxes, List<Rect> used) {
+    double covered(Rect box) => used
+        .where(box.overlaps)
+        .map(box.intersect)
+        .fold(0, (sum, part) => sum + part.width * part.height);
+    return boxes.reduce((a, b) => covered(b) < covered(a) ? b : a);
+  }
+
+  static void _paintArrow(
+    Canvas canvas,
+    Offset from,
+    Offset to,
+    double toRadius,
+    Paint paint,
+  ) {
     final way = to - from;
-    if (way.distance < 2 * _radius) return;
+    if (way.distance < _radius + toRadius) return;
     final step = way / way.distance;
-    final tip = to - step * (_radius + 3);
+    final tip = to - step * (toRadius + 2);
     canvas.drawLine(from, tip, paint);
     final side = Offset(-step.dy, step.dx) * 2.5;
     final back = tip - step * 5;
@@ -202,12 +236,10 @@ class GraphPainter extends CustomPainter {
       oldDelegate.graph != graph;
 }
 
-/// The shadow keeps names readable where lines cross them.
-final graphNameStyle = AppText.small.copyWith(
+/// The centre has its name in black on its white dot.
+TextStyle graphNameStyle(LifeNode node, double size) => AppText.small.copyWith(
+  fontSize: size,
   height: 1.15,
-  color: AppColors.textSoft,
-  shadows: const [
-    Shadow(color: AppColors.background, blurRadius: 3),
-    Shadow(color: AppColors.background, blurRadius: 3),
-  ],
+  color: node.kind == LifeKind.center ? Colors.black : Colors.white,
+  fontWeight: node.kind == LifeKind.center ? FontWeight.w700 : null,
 );

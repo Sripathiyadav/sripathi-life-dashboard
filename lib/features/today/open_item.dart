@@ -19,6 +19,8 @@ import 'what_if_widget.dart';
 void openItem(BuildContext context, AppData data, LifeNode node) {
   final key = node.key;
   switch (node.kind) {
+    case LifeKind.center:
+      break; // only shows its links
     case LifeKind.habit:
       openHabit(context, key);
     case LifeKind.goal:
