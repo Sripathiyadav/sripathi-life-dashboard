@@ -29,10 +29,24 @@ import 'package:sri_os/domain/rules/what_if_rules.dart';
 import 'package:sri_os/domain/rules/work_day_rules.dart';
 import 'package:sri_os/domain/rules/xp_rules.dart';
 import 'package:sri_os/shared/widgets/home_widget.dart';
+import 'package:sri_os/domain/models/uni_application.dart';
+import 'package:sri_os/domain/rules/uni_rules.dart';
 
 AppData _on(String today) => AppData(day: DayLog(date: today));
 
 void main() {
+  test('two programs at one uni are told apart', () {
+    const all = [
+      UniApplication(id: 1, university: 'Uni X', program: 'Data (M.Sc.)'),
+      UniApplication(id: 2, university: 'Uni X', program: 'Code (M.Eng.)'),
+      UniApplication(id: 3, university: 'Uni Y', program: 'Data (M.Sc.)'),
+    ];
+    expect(
+      [for (final uni in all) uniTitle(uni, all)],
+      ['Data, Uni X', 'Code, Uni X', 'Uni Y'],
+    );
+  });
+
   test('dates', () {
     expect(daysBetween('2026-12-25', '2027-02-16'), 53);
     expect(addDays('2026-12-31', 1), '2027-01-01');

@@ -21,7 +21,6 @@ Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
       for (final habit in habits)
         if (mode == null || habit.modes.contains(mode))
           {
-            'icon': habit.icon,
             // "ITSM — 45 min" is too long for a widget.
             'label': habit.label.split(' — ').first,
             'done': data.day.done.contains(habit.id),

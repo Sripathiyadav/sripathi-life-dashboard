@@ -14,7 +14,6 @@ class GraphPainter extends CustomPainter {
     required this.places,
     required this.names,
     required this.selected,
-    required this.showAllNames,
     this.zoom = 1,
     required this.onOpen,
   });
@@ -33,9 +32,6 @@ class GraphPainter extends CustomPainter {
   /// How much the canvas is enlarged. Dots and names keep their size, so that
   /// coming closer makes room between them.
   final double zoom;
-
-  /// Also draws the names that find no free place.
-  final bool showAllNames;
 
   /// For screen readers, which open a node by its name. Null when nodes can't
   /// be opened.
@@ -118,9 +114,7 @@ class GraphPainter extends CustomPainter {
       );
       final box =
           boxes.where((box) => !used.any(box.overlaps)).firstOrNull ??
-          (showAllNames || node.id == selected?.id
-              ? _freest(boxes, used)
-              : null);
+          (node.id == selected?.id ? _freest(boxes, used) : null);
       if (box == null) continue;
       used.add(box);
       // Lines stop short of a name.

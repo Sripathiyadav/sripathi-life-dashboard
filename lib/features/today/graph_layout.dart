@@ -5,6 +5,9 @@ import '../../domain/models/connection.dart';
 
 const _rounds = 300;
 
+/// 1 leaves the nodes where the springs put them. Lower moves the inner ones out.
+const _spread = 0.6;
+
 /// Where every node sits, from (0, 0) at the top left to (1, 1).
 ///
 /// Works like springs: linked nodes pull each other close, all others push
@@ -52,16 +55,19 @@ Map<String, Offset> graphPositions(LifeGraph graph) {
     }
   }
 
-  // Use all the room around the middle.
-  double part(double value, Iterable<double> all) {
-    final farthest = all.map((v) => v.abs()).reduce(math.max);
-    return farthest < 1e-6 ? 0.5 : 0.5 + value / farthest / 2;
+  // Use all the room around the middle, up to 1 on every side.
+  double farthest(Iterable<double> all) =>
+      math.max(1e-6, all.map((v) => v.abs()).reduce(math.max));
+  final width = farthest(at.map((place) => place.dx));
+  final height = farthest(at.map((place) => place.dy));
+  Offset spread(Offset place) {
+    final part = Offset(place.dx / width, place.dy / height);
+    final way = math.max(part.dx.abs(), part.dy.abs());
+    if (way < 1e-6) return const Offset(0.5, 0.5);
+    // Most nodes are close to the middle, so those move outwards the most.
+    final wider = part * (math.pow(way, _spread) / way);
+    return const Offset(0.5, 0.5) + wider / 2;
   }
 
-  final xs = [for (final place in at) place.dx];
-  final ys = [for (final place in at) place.dy];
-  return {
-    for (final (i, node) in graph.nodes.indexed)
-      node.id: Offset(part(xs[i], xs), part(ys[i], ys)),
-  };
+  return {for (final (i, node) in graph.nodes.indexed) node.id: spread(at[i])};
 }

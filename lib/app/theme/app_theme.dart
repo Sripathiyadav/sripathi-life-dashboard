@@ -118,6 +118,12 @@ abstract final class AppTheme {
         enabledBorder: border(AppColors.track),
         focusedBorder: border(AppColors.accent),
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.menu,
+        contentTextStyle: AppText.small.copyWith(color: AppColors.text),
+        shape: shape,
+      ),
       sliderTheme: const SliderThemeData(
         trackHeight: 4,
         activeTrackColor: AppColors.accent,

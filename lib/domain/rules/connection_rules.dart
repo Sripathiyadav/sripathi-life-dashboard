@@ -10,6 +10,7 @@ import 'calendar_rules.dart';
 import 'exam_rules.dart';
 import 'money_rules.dart';
 import 'project_rules.dart';
+import 'uni_rules.dart';
 
 /// More than this many items of one kind would only clutter the graph.
 const maxNodesPerKind = 14;
@@ -76,7 +77,7 @@ LifeGraph connectionsOf(AppData data) {
   }
   for (final uni in data.unis) {
     if (uni.status.isDecided) continue;
-    final id = add(LifeKind.uni, uni.id, uni.university);
+    final id = add(LifeKind.uni, uni.id, uniTitle(uni, data.unis));
     if (id != null) names[id] = uni.university;
   }
   final openGoals = [

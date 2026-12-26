@@ -26,7 +26,7 @@ class PhoneWidget extends ConsumerWidget {
     final isOn = ref.watch(phoneWidgetControllerProvider) != null;
 
     return HomeWidget(
-      title: '📱 iPhone widget',
+      title: 'iPhone widget',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -61,7 +61,7 @@ class PhoneWidget extends ConsumerWidget {
         .read(phoneWidgetControllerProvider.notifier)
         .setUp();
     if (!isDone) {
-      _say(messenger, '❌ That did not work. Try again in a moment.');
+      _say(messenger, 'That did not work. Try again in a moment.');
     } else if (context.mounted) {
       _openSteps(context);
     }
@@ -98,7 +98,7 @@ class PhoneWidget extends ConsumerWidget {
                           text: script.replaceFirst('WIDGET_KEY', key),
                         ),
                       );
-                      _say(messenger, '✅ Copied. Now paste it in Scriptable.');
+                      _say(messenger, 'Copied. Now paste it in Scriptable.');
                     },
               child: const Text('Copy the script'),
             ),
@@ -121,7 +121,7 @@ class PhoneWidget extends ConsumerWidget {
                     .read(phoneWidgetControllerProvider.notifier)
                     .turnOff();
                 if (!isDone) {
-                  _say(messenger, '❌ That did not work. Try again.');
+                  _say(messenger, 'That did not work. Try again.');
                 }
               },
               child: const Text('Turn off'),

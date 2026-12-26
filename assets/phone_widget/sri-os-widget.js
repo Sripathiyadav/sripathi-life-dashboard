@@ -6,8 +6,8 @@ const ADDRESS =
 const REFRESH_MINUTES = 15;
 
 const WHITE = new Color("#FFFFFF");
-const GREY = new Color("#9AA3AC");
-const GREEN = new Color("#9BE0C8");
+const GREY = new Color("#C7C7CC");
+const GREEN = new Color("#30D158");
 
 // --- Data -----------------------------------------------------------------
 
@@ -101,13 +101,13 @@ function addDay(stack, summary) {
       color: summary.mainTask.done ? GREEN : WHITE,
     });
   }
-  addLine(stack, `🔥 ${summary.streak} days`, { color: GREY });
+  addLine(stack, `${summary.streak} day streak`, { color: GREY });
 }
 
 function addNext(stack, summary, count) {
   if (summary.exam) {
     const days = daysUntil(summary.exam.date);
-    addLine(stack, `📚 ${summary.exam.name}`, { bold: true });
+    addLine(stack, summary.exam.name, { bold: true });
     addLine(stack, days === 0 ? "today" : `in ${days} days`, { color: GREY });
     stack.addSpacer(4);
   }
@@ -123,7 +123,7 @@ function addNext(stack, summary, count) {
 
 function addHabits(stack, summary) {
   for (const habit of summary.habits) {
-    addLine(stack, `${habit.done ? "✓" : habit.icon} ${habit.label}`, {
+    addLine(stack, `${habit.done ? "✓" : "○"} ${habit.label}`, {
       size: 13,
       color: habit.done ? GREEN : WHITE,
     });
@@ -132,7 +132,7 @@ function addHabits(stack, summary) {
 
 function build(summary, size) {
   const widget = new ListWidget();
-  widget.backgroundColor = new Color("#0A0C0F");
+  widget.backgroundColor = new Color("#0B0B0C");
   widget.setPadding(14, 14, 14, 14);
   widget.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60000);
   if (!summary) {

@@ -3,6 +3,7 @@ import '../models/plan_event.dart';
 import 'dates.dart';
 import 'exam_rules.dart';
 import 'project_rules.dart';
+import 'uni_rules.dart';
 
 /// The plans on [day], earliest first. A plan falls on its own date, and from
 /// then on every weekday it repeats on.
@@ -37,7 +38,7 @@ List<FixedDate> fixedDatesOf(AppData data) => [
     if (uni.deadline.isNotEmpty && uni.status.isOpen)
       FixedDate(
         date: uni.deadline,
-        title: '${uni.university} deadline',
+        title: '${uniTitle(uni, data.unis)} deadline',
         page: '/uni',
       ),
   if (data.money.loan case final loan

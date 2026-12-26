@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -25,8 +27,8 @@ class GraphWidget extends StatelessWidget {
   );
 }
 
-/// The graph on the whole screen, with all names. Pinch or scroll to come
-/// closer, drag to move, tap a point to open that item.
+/// The graph on the whole screen. Pinch or scroll to come closer and see more
+/// names, drag to move, tap a point to open that item.
 class LargeGraph extends StatelessWidget {
   const LargeGraph({super.key, required this.graph, required this.onOpen});
 
@@ -141,7 +143,10 @@ class _GraphState extends State<_Graph> {
               textDirection: TextDirection.ltr,
               textScaler: MediaQuery.textScalerOf(context),
             )..layout(
-              maxWidth: widget.fontSize * (widget.onOpen == null ? 10 : 20),
+              maxWidth: math.min(
+                widget.fontSize * (widget.onOpen == null ? 10 : 20),
+                MediaQuery.sizeOf(context).width * 0.4,
+              ),
             ),
     };
   }
@@ -197,7 +202,6 @@ class _GraphState extends State<_Graph> {
                   places: _places,
                   names: _names,
                   selected: selected,
-                  showAllNames: onOpen != null,
                   onOpen: onOpen,
                 ),
               ),
@@ -237,7 +241,7 @@ class _GraphState extends State<_Graph> {
       ? 'Add a goal or a plan to see it here'
       // Without the centre.
       : '${graph.nodes.length - 1} items · '
-            '${isLarge ? 'tap a point to open it' : 'tap to see all names'}';
+            '${isLarge ? 'tap a point, zoom in for more names' : 'tap to enlarge'}';
 
   static String _about(LifeGraph graph, LifeNode node) {
     final linked = graph.linkedTo(node).map((other) => other.label);
