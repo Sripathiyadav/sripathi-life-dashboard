@@ -8,9 +8,10 @@ import '../../domain/models/tone.dart';
 abstract final class AppColors {
   static const background = Color(0xFF000000);
 
-  /// The surface of a card, from its top left to its bottom right corner.
-  static const card = Color(0xF5161616);
-  static const cardEnd = Color(0xF50E0E0E);
+  /// The surface of a card, from its top left to its bottom right corner. The
+  /// picture behind the page shines through a little.
+  static const card = Color(0xBD161616);
+  static const cardEnd = Color(0xBD0E0E0E);
   static const cardLine = Color(0x1FFFFFFF);
 
   /// Lighter boxes inside a card.

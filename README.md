@@ -96,7 +96,7 @@ All paths are inside `lib/`.
 | Links to Notion | `domain/catalogue/notion_links.dart` |
 | Colours and text sizes | `app/theme/`. Black, burgundy and white; a brighter red only for what is late |
 | Icons of habits and money kinds | `shared/widgets/item_icons.dart` |
-| The forest behind the pages | `assets/images/forest.jpg` (drawn by `tool/forest.py`) |
+| The pictures behind the pages | `app/page_background.dart` and `assets/images/backgrounds/` |
 
 Never change the `id` of a habit, project or exam: your progress is saved under
 it. To take a project off the board, set `isRetired: true` instead of deleting
@@ -178,3 +178,16 @@ git checkout react-version
 ```
 
 To put the website online, see [DEPLOY.md](DEPLOY.md).
+
+## Background pictures
+
+Made from photos that the Cleveland Museum of Art gives away for any use (CC0):
+
+| Picture | Museum piece |
+| --- | --- |
+| `helmet.jpg` | [Corinthian Helmet](https://clevelandart.org/art/1926.54) |
+| `mars.jpg` | [Relief of Mars Ultor](https://clevelandart.org/art/1925.947) |
+| `hercules.jpg` | [Herakles Epitrapezios](https://clevelandart.org/art/1955.50.a) |
+| `hero.jpg` | [Bust of a Classical Hero or Emperor](https://clevelandart.org/art/2013.31) |
+| `head.jpg` | [Portrait Head of a Noble or Official](https://clevelandart.org/art/1952.260) |
+| `frieze.jpg` | [Combats and Triumphs](https://clevelandart.org/art/1924.672), an engraving by Etienne Delaune |

@@ -287,7 +287,9 @@ class ChoicePill extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? AppColors.accentFill : AppColors.raised,
+      color: selected
+          ? AppColors.accentFill
+          : Color.alphaBlend(AppColors.raised, AppColors.card),
       clipBehavior: Clip.antiAlias,
       shape: StadiumBorder(
         side: BorderSide(
