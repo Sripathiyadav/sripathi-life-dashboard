@@ -87,7 +87,8 @@ List<String> daysSinceLastActive(AppData data) => data.lastActive.isEmpty
 AppData continueStreak(AppData data, List<DayLog> days) {
   var next = data;
   for (final day in days) {
-    if (day.done.isEmpty && !day.mainTaskDone) continue;
+    final tickedExtra = data.extras.any((extra) => extra.doneOn == day.date);
+    if (!day.isActive && !tickedExtra) continue;
     next = countToday(coverMissedDays(next.copyWith(day: day)));
   }
   return identical(next, data) ? data : next.copyWith(day: data.day);

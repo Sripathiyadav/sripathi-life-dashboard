@@ -9,6 +9,7 @@ import '../../domain/rules/money_rules.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/sheet.dart';
+import 'extras_widget.dart';
 import 'graph_widget.dart';
 import 'habits_widget.dart';
 import 'late_list.dart';
@@ -26,6 +27,13 @@ class TodayView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(todayViewModelProvider);
     final viewModel = ref.read(todayViewModelProvider.notifier);
+
+    // The same key in both sizes keeps the keyboard open while it grows.
+    final extras = ExtrasWidget(
+      key: const ValueKey('extras'),
+      state: state,
+      viewModel: viewModel,
+    );
 
     return AppPage(
       title: state.greetingText,
@@ -53,6 +61,9 @@ class TodayView extends ConsumerWidget {
           Spot.large(
             HabitsWidget(state: state, onToggle: viewModel.toggleHabit),
           ),
+          state.extras.length > ExtrasWidget.fitsMedium
+              ? Spot.large(extras)
+              : Spot.medium(extras),
           Spot.large(
             GraphWidget(
               graph: state.connections,

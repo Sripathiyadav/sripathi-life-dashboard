@@ -6,6 +6,7 @@ import '../domain/models/content_item.dart';
 import '../domain/models/day_log.dart';
 import '../domain/models/day_mode.dart';
 import '../domain/models/exam.dart';
+import '../domain/models/extra_todo.dart';
 import '../domain/models/goal.dart';
 import '../domain/models/job_application.dart';
 import '../domain/models/money.dart';
@@ -47,6 +48,7 @@ abstract final class AppDataCodec {
     'weekXPLog': data.weekXp,
     'events': [for (final event in data.events) _event(event)],
     'workDays': [for (final day in data.workDays) _workDay(day)],
+    'extras': [for (final extra in data.extras) _extra(extra)],
     'goals': [for (final goal in data.goals) _goal(goal)],
     'whatIfs': [for (final question in data.whatIfs) _whatIf(question)],
     'loan': _loan(data.money.loan),
@@ -133,6 +135,14 @@ abstract final class AppDataCodec {
                 .toList()
               ..sort((a, b) => a.date.compareTo(b.date)),
         fallback.workDays,
+      ),
+      extras: section(
+        'extras',
+        // By age, so that both devices show the same order.
+        (v) =>
+            [for (final extra in _maps(v)) _readExtra(extra)]
+              ..sort((a, b) => a.id.compareTo(b.id)),
+        fallback.extras,
       ),
       goals: section(
         'goals',
@@ -322,6 +332,19 @@ abstract final class AppDataCodec {
   static WorkDay _readWorkDay(Json json) => WorkDay(
     date: _filledDayOrNull(json['id'])!,
     isHalf: json['half'] == true,
+  );
+
+  // "doneOn" is always there, so that after two devices the newer choice wins.
+  static Json _extra(ExtraTodo extra) => {
+    'id': extra.id,
+    'text': extra.text,
+    'doneOn': extra.doneOn,
+  };
+
+  static ExtraTodo _readExtra(Json json) => ExtraTodo(
+    id: _int(json['id']),
+    text: _text(json['text']),
+    doneOn: _dayOrNull(json['doneOn']) ?? '',
   );
 
   static Json _goal(Goal goal) => {

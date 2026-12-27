@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../catalogue/habits.dart';
 import '../models/app_data.dart';
 import '../models/day_mode.dart';
+import '../models/extra_todo.dart';
 import '../models/habit.dart';
 import 'dates.dart';
 import 'goal_rules.dart';
@@ -81,3 +82,53 @@ AppData toggleMainTask(AppData data) {
   final next = data.copyWith(day: data.day.copyWith(mainTaskDone: done));
   return done ? countToday(next) : next;
 }
+
+/// The extra to-dos to show today: the open ones, no matter how old, and the
+/// ones ticked off today.
+List<ExtraTodo> extrasOf(AppData data) => [
+  for (final extra in data.extras)
+    if (!extra.isDone || extra.doneOn == data.today) extra,
+];
+
+/// Adds a to-do that stays until it is ticked off or deleted.
+AppData addExtra(AppData data, {required int id, required String text}) {
+  if (text.trim().isEmpty) return data;
+  // Two added within one millisecond still need their own ids.
+  var freeId = id;
+  while (data.extras.any((extra) => extra.id == freeId)) {
+    freeId++;
+  }
+  return data.copyWith(
+    extras: [
+      ...data.extras,
+      ExtraTodo(id: freeId, text: text.trim()),
+    ],
+  );
+}
+
+/// Ticks an extra to-do on or off. It gives no XP, but a tick counts for the
+/// streak.
+AppData toggleExtra(AppData data, int id) {
+  final next = data.copyWith(
+    extras: [
+      for (final extra in data.extras)
+        extra.id == id
+            ? ExtraTodo(
+                id: id,
+                text: extra.text,
+                doneOn: extra.isDone ? '' : data.today,
+              )
+            : extra,
+    ],
+  );
+  return next.extras.any((extra) => extra.id == id && extra.isDone)
+      ? countToday(next)
+      : next;
+}
+
+AppData deleteExtra(AppData data, int id) => data.copyWith(
+  extras: [
+    for (final extra in data.extras)
+      if (extra.id != id) extra,
+  ],
+);

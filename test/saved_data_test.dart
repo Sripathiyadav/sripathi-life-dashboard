@@ -8,6 +8,7 @@ import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/models/content_item.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
+import 'package:sri_os/domain/models/extra_todo.dart';
 import 'package:sri_os/domain/models/job_application.dart';
 import 'package:sri_os/domain/models/money.dart';
 import 'package:sri_os/domain/models/project.dart';
@@ -81,6 +82,11 @@ void _expectReactData(AppData data) {
 /// One of everything that is new since the React version. Invented values.
 AppData withNewSections(AppData data) => data.copyWith(
   day: data.day.copyWith(mainTask: 'Past paper', mainTaskDone: true),
+  extras: const [
+    ExtraTodo(id: 1, text: 'Salon', doneOn: '2026-12-25'),
+    ExtraTodo(id: 2, text: 'Going out'),
+    ExtraTodo(id: 3, text: 'A long extra to-do that needs more than a line'),
+  ],
   lastMode: DayMode.exam,
   workDays: const [
     WorkDay(date: '2026-12-01'),

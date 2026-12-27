@@ -24,6 +24,9 @@ class DayLog {
   final String mainTask;
   final bool mainTaskDone;
 
+  /// Whether a habit or the main task was ticked off.
+  bool get isActive => done.isNotEmpty || mainTaskDone;
+
   DayLog copyWith({Set<String>? done, String? mainTask, bool? mainTaskDone}) =>
       DayLog(
         date: date,

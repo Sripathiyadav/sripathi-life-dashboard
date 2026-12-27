@@ -78,12 +78,18 @@ void main() {
     final viewModel = container.read(todayViewModelProvider.notifier);
     viewModel.chooseMode(DayMode.free);
     viewModel.toggleHabit(habit('german'));
+    viewModel.addExtra('Salon');
+    viewModel.addExtra('Going out');
+    viewModel.toggleExtra(container.read(todayViewModelProvider).extras.first);
+    expect(container.read(todayViewModelProvider).extras, hasLength(2));
 
     clock.now = DateTime(2026, 12, 26, 0, 1);
     await container.read(appControllerProvider.notifier).refreshDay();
     final state = container.read(todayViewModelProvider);
     expect(state.mode, DayMode.free); // remembered
     expect(state.doneCount, 0);
+    // The open one comes back, the one that is done does not.
+    expect(state.extras.single.text, 'Going out');
     expect(state.streak, 1);
     expect(state.totalXp, 15);
     // Yesterday stays as it was.
