@@ -158,11 +158,15 @@ It runs in the free app Scriptable, with the script in `assets/phone_widget/`.
 Set it up under Settings, which copies the script with its secret key.
 
 - **What it shows:** `domain/rules/phone_widget_rules.dart` picks it. The
-  widget lists the main task, the extra to-dos and the habits, open ones first.
-  Money, jobs and universities stay out.
+  widget lists the open to-dos: the main task, the habits and the extra ones.
+  The large and the full-page size also show the calendar, with the events of
+  the iPhone's own calendar. Money, jobs and universities stay out.
 - **How it gets there:** the app saves that summary in Firebase whenever it has
   synced. The widget can't sign in, so it reads the summary by its key. It can
-  read nothing else and change nothing.
+  read nothing else.
+- **A tap on a to-do** ticks it off. The widget leaves a note next to the
+  summary, and the app takes it from there the next time it is open on any
+  device. That needs iOS 17 and a current Scriptable.
 - **How fresh it is:** iOS decides when a widget reloads, usually every 15
   minutes or later.
 - **On the Mac:** turn on iPhone Widgets in System Settings, then add it to the

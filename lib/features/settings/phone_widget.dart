@@ -104,8 +104,8 @@ class PhoneWidget extends ConsumerWidget {
             ),
             const Text(
               'The script holds a secret key. Anyone who has it can read what '
-              'the widget shows, so keep it to yourself. Turning the widget '
-              'off makes the key useless.',
+              'the widget shows and tick off your to-dos, so keep it to '
+              'yourself. Turning the widget off makes the key useless.',
               style: AppText.small,
             ),
             OutlinedButton(

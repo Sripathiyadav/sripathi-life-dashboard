@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/backup/file_backup_repository.dart';
 import '../data/notifications/browser_notifier.dart';
 import '../domain/models/app_data.dart';
+import '../domain/models/widget_tick.dart';
 import '../domain/repositories/app_data_repository.dart';
 import '../domain/repositories/backup_repository.dart';
 import '../domain/repositories/notifier.dart' as domain;
 import '../domain/rules/dates.dart';
 import '../domain/rules/day_rules.dart';
+import '../domain/rules/phone_widget_rules.dart';
 import '../domain/rules/reminder_rules.dart';
 import '../domain/rules/streak_rules.dart';
 
@@ -67,6 +69,22 @@ class AppController extends Notifier<AppData> {
     final next = continueStreak(saved, days);
     if (!identical(next, saved)) await _repository.save(next);
     state = openDay(next);
+  }
+
+  /// Ticks off what was tapped on the widget. The app may not have been open
+  /// on that day, so each tick is saved for its own day.
+  Future<void> tickFromWidget(List<WidgetTick> ticks) async {
+    await refreshDay();
+    final byDate = [...ticks]..sort((a, b) => a.date.compareTo(b.date));
+    for (final tick in byDate) {
+      if (tick.date.compareTo(state.today) >= 0) {
+        update((data) => tickTodo(data, tick.todo));
+        continue;
+      }
+      final day = openDay(await _repository.load(tick.date));
+      await _repository.save(tickTodo(day, tick.todo));
+      state = openDay(await _repository.load(state.today));
+    }
   }
 
   /// Shows the daily reminder once its time has come.

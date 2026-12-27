@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sri_os/app/app_controller.dart';
 import 'package:sri_os/data/sync/cloud_sync_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
 import 'package:sri_os/domain/models/extra_todo.dart';
 import 'package:sri_os/domain/models/plan_event.dart';
+import 'package:sri_os/domain/models/widget_tick.dart';
 import 'package:sri_os/domain/rules/phone_widget_rules.dart';
 
 import 'saved_data_test.dart' show withNewSections;
@@ -44,8 +46,8 @@ void main() {
     expect(summary['streak'], 4);
     expect(summary['mainTask'], {'text': 'Past paper', 'done': false});
     expect(summary['extras'], [
-      {'text': 'Salon', 'done': false},
-      {'text': 'Post office', 'done': true},
+      {'id': 'extra:1', 'text': 'Salon', 'done': false},
+      {'id': 'extra:2', 'text': 'Post office', 'done': true},
     ]);
     final habits = summary['habits'] as List;
     expect(habits.where((h) => h['done'] as bool).single['label'], 'Water');
@@ -63,6 +65,42 @@ void main() {
     for (final secret in ['Example', '1000', 'Bread', 'loan', 'What if']) {
       expect(text, isNot(contains(secret)));
     }
+  });
+
+  test('a tap on the widget counts for the day it was made', () async {
+    final store = MemoryStore({
+      'sri_streak': '4',
+      'sri_last_active': '"2026-12-23"',
+      'sri_extras': '[{"id":1,"text":"Salon","doneOn":""}]',
+      'sri_day_2026-12-24': '{"mainTask":"Past paper"}',
+    });
+    final container = await testContainer(store: store);
+    final app = container.read(appControllerProvider.notifier);
+    const ticks = [
+      WidgetTick(todo: 'habit:water', date: '2026-12-25'),
+      WidgetTick(todo: 'habit:skin', date: '2026-12-24'),
+      WidgetTick(todo: 'main', date: '2026-12-24'),
+      WidgetTick(todo: 'extra:1', date: '2026-12-24'),
+      WidgetTick(todo: 'extra:99', date: '2026-12-24'),
+    ];
+    await app.tickFromWidget(ticks);
+    await app.tickFromWidget(ticks); // twice changes nothing
+    expect(store.values['sri_day_2026-12-24'], contains('skin'));
+    expect(store.values['sri_day_2026-12-25'], isNot(contains('skin')));
+    expect(store.values['sri_extras'], contains('2026-12-24'));
+    expect(store.values['sri_total_xp'], '10');
+    expect(store.values['sri_streak'], '6');
+    expect(container.read(appControllerProvider).day.done, {'water'});
+  });
+
+  test('a late tap leaves a streak that already goes on alone', () {
+    const data = AppData(
+      day: DayLog(date: '2026-12-24'),
+      streak: 9,
+      lastActive: '2026-12-25',
+    );
+    final next = tickTodo(data, 'habit:water');
+    expect((next.streak, next.lastActive, next.totalXp), (9, '2026-12-25', 5));
   });
 
   testWidgets('set it up, tick a habit, and turn it off', (tester) async {
@@ -113,6 +151,19 @@ void main() {
     await tester.pumpAndSettle();
     final habits = widget.summaries['secret']!['habits'] as List;
     expect(habits.where((h) => h['done'] as bool).single['label'], 'Water');
+
+    widget.taps.add([
+      const WidgetTick(todo: 'habit:skin', date: '2026-12-25'),
+      const WidgetTick(todo: 'habit:water', date: '2026-12-25'), // done already
+    ]);
+    await tester.pumpAndSettle();
+    expect(store.values['sri_total_xp'], '10');
+    expect(
+      (widget.summaries['secret']!['habits'] as List)
+          .where((h) => h['done'] as bool)
+          .map((h) => h['label']),
+      ['Water', 'Skin routine'],
+    );
 
     await openPage(tester, 'Settings');
     await tester.ensureVisible(find.text('Show the steps'));
