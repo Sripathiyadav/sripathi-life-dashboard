@@ -1,8 +1,13 @@
-/// A to-do that belongs to one day only, such as the salon or going out.
+/// A to-do that comes up once, such as the salon or going out. It stays on the
+/// Today page until it is ticked off or deleted.
 class ExtraTodo {
-  const ExtraTodo({required this.id, required this.text, this.done = false});
+  const ExtraTodo({required this.id, required this.text, this.doneOn = ''});
 
   final int id;
   final String text;
-  final bool done;
+
+  /// The day it was ticked off, or empty while it is open.
+  final String doneOn;
+
+  bool get isDone => doneOn.isNotEmpty;
 }

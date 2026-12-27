@@ -9,8 +9,9 @@ import '../../shared/widgets/sheet.dart';
 import 'tick_row.dart';
 import 'today_view_model.dart';
 
-/// The to-dos of only this day, and a field for a new one. A tap on a line
-/// ticks it off; a tap on the rest opens them all, to delete one.
+/// To-dos that come up once, and a field for a new one. An open one comes back
+/// every day. A tap on a line ticks it off; a tap on the rest opens them all,
+/// to delete one.
 class ExtrasWidget extends StatelessWidget {
   const ExtrasWidget({super.key, required this.state, required this.viewModel});
 
@@ -25,22 +26,24 @@ class ExtrasWidget extends StatelessWidget {
     final extras = state.extras;
     return HomeWidget(
       title: extras.isEmpty
-          ? 'Only today'
-          : 'Only today · ${state.extrasDone}/${extras.length} done',
+          ? 'Extra to-dos'
+          : 'Extra to-dos · ${state.extrasDone}/${extras.length} done',
       onTap: () => openSheet(
         context,
-        (_, _) => const SheetContent(title: 'Only today', child: _AllExtras()),
+        (_, _) =>
+            const SheetContent(title: 'Extra to-dos', child: _AllExtras()),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
           // On top, so that it stays in place when the widget grows.
-          QuickAddField(hint: 'Add for today', onAdd: viewModel.addExtra),
+          QuickAddField(hint: 'Add an extra to-do', onAdd: viewModel.addExtra),
           Expanded(
             child: extras.isEmpty
                 ? const GlanceText(
-                    'Extra work, going out, the salon... Gone again tomorrow.',
+                    'Extra work, going out, the salon... Each one stays until you '
+                    'tick it off or delete it.',
                   )
                 : FitRows(
                     minHeight: 22,
@@ -49,7 +52,7 @@ class ExtrasWidget extends StatelessWidget {
                       for (final extra in extras)
                         TickRow(
                           text: extra.text,
-                          done: extra.done,
+                          done: extra.isDone,
                           onTap: () => viewModel.toggleExtra(extra),
                         ),
                     ],
@@ -72,7 +75,7 @@ class _AllExtras extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        QuickAddField(hint: 'Add for today', onAdd: viewModel.addExtra),
+        QuickAddField(hint: 'Add an extra to-do', onAdd: viewModel.addExtra),
         for (final extra in extras) _ExtraTile(extra, viewModel),
       ],
     );
@@ -99,7 +102,7 @@ class _ExtraTile extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 48),
               child: TickRow(
                 text: extra.text,
-                done: extra.done,
+                done: extra.isDone,
                 maxLines: null,
                 onTap: () => viewModel.toggleExtra(extra),
               ),

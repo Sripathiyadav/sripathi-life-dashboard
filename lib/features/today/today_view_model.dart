@@ -53,8 +53,8 @@ class TodayState {
   int get daysToNextPass => daysPerSkipPass - data.skipPasses.days;
   String get mainTask => data.day.mainTask;
   bool get mainTaskDone => data.day.mainTaskDone;
-  List<ExtraTodo> get extras => data.day.extras;
-  int get extrasDone => extras.where((extra) => extra.done).length;
+  late final List<ExtraTodo> extras = rules.extrasOf(data);
+  int get extrasDone => extras.where((extra) => extra.isDone).length;
   Exam? get exam => nextExam(examsOf(data), data.today);
   int get totalXp => data.totalXp;
   Level get level => levelFor(totalXp);

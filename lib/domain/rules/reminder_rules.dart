@@ -22,14 +22,14 @@ String? dueReminder(AppData data, DateTime now) {
             if (!day.done.contains(habit.id)) habit.label,
         ];
   final extras = [
-    for (final extra in day.extras)
-      if (!extra.done) extra.text,
+    for (final extra in data.extras)
+      if (!extra.isDone) extra.text,
   ];
   final lines = [
     if (mode == null) 'Pick your mode and start with one habit.',
     if (day.mainTask.isNotEmpty && !day.mainTaskDone)
       'Main task: ${day.mainTask}',
-    if (extras.isNotEmpty) 'Only today: ${extras.join(', ')}',
+    if (extras.isNotEmpty) 'Extra: ${extras.join(', ')}',
     if (open.isNotEmpty) 'Still open: ${open.join(', ')}',
   ];
   return lines.isEmpty ? null : lines.join('\n');

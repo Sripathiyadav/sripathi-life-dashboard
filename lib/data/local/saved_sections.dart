@@ -14,6 +14,7 @@ const savedSections = {
   'weekXPLog': 'sri_week_xp',
   'events': 'sri_events',
   'workDays': 'sri_work_days',
+  'extras': 'sri_extras',
   'goals': 'sri_goals',
   'skipPasses': 'sri_skip_passes',
   'lastMode': 'sri_last_mode',

@@ -40,12 +40,6 @@ abstract final class AppDataCodec {
       'checked': {for (final id in data.day.done) id: true},
       if (data.day.mainTask.isNotEmpty) 'mainTask': data.day.mainTask,
       if (data.day.mainTaskDone) 'mainTaskDone': true,
-      // By id, so that two devices can each add one.
-      if (data.day.extras.isNotEmpty)
-        'extras': {
-          for (final extra in data.day.extras)
-            '${extra.id}': {'text': extra.text, 'done': extra.done},
-        },
     },
     'projects': data.projects.map((id, p) => MapEntry(id, _project(p))),
     'examSubjects': data.exams.map((id, e) => MapEntry(id, _exam(e))),
@@ -54,6 +48,7 @@ abstract final class AppDataCodec {
     'weekXPLog': data.weekXp,
     'events': [for (final event in data.events) _event(event)],
     'workDays': [for (final day in data.workDays) _workDay(day)],
+    'extras': [for (final extra in data.extras) _extra(extra)],
     'goals': [for (final goal in data.goals) _goal(goal)],
     'whatIfs': [for (final question in data.whatIfs) _whatIf(question)],
     'loan': _loan(data.money.loan),
@@ -141,6 +136,14 @@ abstract final class AppDataCodec {
               ..sort((a, b) => a.date.compareTo(b.date)),
         fallback.workDays,
       ),
+      extras: section(
+        'extras',
+        // By age, so that both devices show the same order.
+        (v) =>
+            [for (final extra in _maps(v)) _readExtra(extra)]
+              ..sort((a, b) => a.id.compareTo(b.id)),
+        fallback.extras,
+      ),
       goals: section(
         'goals',
         (v) => [for (final goal in _maps(v)) _readGoal(goal)],
@@ -194,19 +197,7 @@ abstract final class AppDataCodec {
     },
     mainTask: _text(json['mainTask']),
     mainTaskDone: json['mainTaskDone'] == true,
-    extras: _readExtras(json['extras']),
   );
-
-  static List<ExtraTodo> _readExtras(dynamic json) => [
-    if (json is Json)
-      for (final MapEntry(:key, :value) in json.entries)
-        if (int.tryParse(key) case final id? when value is Json)
-          ExtraTodo(
-            id: id,
-            text: _text(value['text']),
-            done: value['done'] == true,
-          ),
-  ]..sort((a, b) => a.id.compareTo(b.id));
 
   static DayMode? _mode(dynamic name) => DayMode.values.asNameMap()[name];
 
@@ -341,6 +332,19 @@ abstract final class AppDataCodec {
   static WorkDay _readWorkDay(Json json) => WorkDay(
     date: _filledDayOrNull(json['id'])!,
     isHalf: json['half'] == true,
+  );
+
+  // "doneOn" is always there, so that after two devices the newer choice wins.
+  static Json _extra(ExtraTodo extra) => {
+    'id': extra.id,
+    'text': extra.text,
+    'doneOn': extra.doneOn,
+  };
+
+  static ExtraTodo _readExtra(Json json) => ExtraTodo(
+    id: _int(json['id']),
+    text: _text(json['text']),
+    doneOn: _dayOrNull(json['doneOn']) ?? '',
   );
 
   static Json _goal(Goal goal) => {

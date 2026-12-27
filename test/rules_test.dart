@@ -162,23 +162,31 @@ void main() {
   test('extra to-dos', () {
     var data = addExtra(_on('2026-12-25'), id: 5, text: ' Salon ');
     data = addExtra(data, id: 5, text: 'Going out');
-    expect(addExtra(data, id: 9, text: '  ').day.extras, hasLength(2));
+    expect(addExtra(data, id: 9, text: '  ').extras, hasLength(2));
     expect(
-      [for (final e in data.day.extras) (e.id, e.text)],
+      [for (final e in data.extras) (e.id, e.text)],
       [(5, 'Salon'), (6, 'Going out')],
     );
-    expect(data.day.isActive, isFalse);
     expect(data.streak, 0);
     data = toggleExtra(data, 5);
-    expect(data.day.isActive, isTrue);
     expect(data.streak, 1);
     expect(data.totalXp, 0);
     final evening = DateTime(2026, 12, 25, 20, 5);
     expect(
       dueReminder(data.copyWith(reminder: const Reminder(isOn: true)), evening),
-      contains('Only today: Going out'),
+      contains('Extra: Going out'),
     );
-    expect(deleteExtra(data, 5).day.extras.single.text, 'Going out');
+    expect(deleteExtra(data, 5).extras.single.text, 'Going out');
+
+    // Done ones leave with their day, open ones stay for as long as it takes.
+    List<String> on(AppData data, String day) => [
+      for (final e in extrasOf(data.copyWith(day: DayLog(date: day)))) e.text,
+    ];
+    expect(on(data, '2026-12-25'), ['Salon', 'Going out']);
+    expect(on(data, '2026-12-26'), ['Going out']);
+    expect(on(data, '2027-02-01'), ['Going out']);
+    expect(on(deleteExtra(data, 6), '2026-12-26'), isEmpty);
+    expect(extrasOf(toggleExtra(data, 5)).first.isDone, isFalse);
   });
 
   test('ticking a habit moves XP in and out', () {

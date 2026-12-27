@@ -64,10 +64,10 @@ void main() {
     expect(store.values['sri_total_xp'], '5');
   });
 
-  testWidgets('add, tick and delete to-dos for only today', (tester) async {
+  testWidgets('add, tick and delete extra to-dos', (tester) async {
     final store = MemoryStore();
     await pumpApp(tester, store: store);
-    final field = find.widgetWithText(TextField, 'Add for today');
+    final field = find.widgetWithText(TextField, 'Add an extra to-do');
     for (final text in ['Salon', 'Going out', 'Extra work']) {
       await tester.ensureVisible(field);
       await tester.enterText(field, text);
@@ -78,16 +78,16 @@ void main() {
     await tester.ensureVisible(find.text('Salon'));
     await tester.tap(find.text('Salon'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Only today · 1/3 done'));
+    await tester.ensureVisible(find.text('Extra to-dos · 1/3 done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Only today · 1/3 done'));
+    await tester.tap(find.text('Extra to-dos · 1/3 done'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Delete Going out'));
     await tester.pumpAndSettle();
     await closeSheet(tester);
-    expect(find.text('Only today · 1/2 done'), findsOneWidget);
+    expect(find.text('Extra to-dos · 1/2 done'), findsOneWidget);
     expect(find.text('Going out'), findsNothing);
-    expect(store.values['sri_day_2026-12-25'], isNot(contains('Going out')));
+    expect(store.values['sri_extras'], isNot(contains('Going out')));
   });
 
   testWidgets('add a company, a university, money and a what-if', (

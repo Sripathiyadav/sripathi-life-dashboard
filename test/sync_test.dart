@@ -240,13 +240,26 @@ void main() {
       await phone.goOnline();
       for (final device in [mac, phone]) {
         expect(
-          [for (final e in device.data.day.extras) (e.text, e.done)],
+          [for (final e in device.data.extras) (e.text, e.isDone)],
           [('Salon', true), ('Extra work', false), ('Going out', false)],
         );
       }
       mac.change((data) => deleteExtra(data, 1));
       await settle();
-      expect(phone.data.day.extras, hasLength(2));
+      expect(phone.data.extras, hasLength(2));
+    });
+
+    test('an extra to-do ticked without internet counts its day', () async {
+      mac.change((data) => addExtra(data, id: 1, text: 'Salon'));
+      await settle();
+      final streak = mac.data.streak;
+      phone.cloud.isOnline = false;
+      phone.change((data) => toggleExtra(data, 1));
+      await settle();
+      await phone.goOnline();
+      expect(mac.data.extras.single.doneOn, '2026-12-25');
+      expect(mac.data.streak, phone.data.streak);
+      expect(mac.data.streak, greaterThanOrEqualTo(streak));
     });
 
     test('a deleted group payment is gone on the other one', () async {

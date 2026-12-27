@@ -2,6 +2,7 @@ import 'content_item.dart';
 import 'day_log.dart';
 import 'day_mode.dart';
 import 'exam.dart';
+import 'extra_todo.dart';
 import 'goal.dart';
 import 'job_application.dart';
 import 'money.dart';
@@ -32,6 +33,7 @@ class AppData {
     this.weeklyReviews = const [],
     this.events = const [],
     this.workDays = const [],
+    this.extras = const [],
     this.goals = const [],
     this.whatIfs = const [],
     this.money = const Money(),
@@ -69,6 +71,9 @@ class AppData {
 
   /// The days you worked, the oldest first.
   final List<WorkDay> workDays;
+
+  /// The extra to-dos, the oldest first, also the ones done on earlier days.
+  final List<ExtraTodo> extras;
   final List<Goal> goals;
 
   /// The parked questions, in the order they were added.
@@ -96,6 +101,7 @@ class AppData {
     List<WeeklyReview>? weeklyReviews,
     List<PlanEvent>? events,
     List<WorkDay>? workDays,
+    List<ExtraTodo>? extras,
     List<Goal>? goals,
     List<WhatIf>? whatIfs,
     Money? money,
@@ -117,6 +123,7 @@ class AppData {
     weeklyReviews: weeklyReviews ?? this.weeklyReviews,
     events: events ?? this.events,
     workDays: workDays ?? this.workDays,
+    extras: extras ?? this.extras,
     goals: goals ?? this.goals,
     whatIfs: whatIfs ?? this.whatIfs,
     money: money ?? this.money,

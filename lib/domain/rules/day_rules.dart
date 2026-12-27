@@ -83,39 +83,52 @@ AppData toggleMainTask(AppData data) {
   return done ? countToday(next) : next;
 }
 
-/// Adds a to-do for today only. The next day starts without it.
+/// The extra to-dos to show today: the open ones, no matter how old, and the
+/// ones ticked off today.
+List<ExtraTodo> extrasOf(AppData data) => [
+  for (final extra in data.extras)
+    if (!extra.isDone || extra.doneOn == data.today) extra,
+];
+
+/// Adds a to-do that stays until it is ticked off or deleted.
 AppData addExtra(AppData data, {required int id, required String text}) {
   if (text.trim().isEmpty) return data;
-  final extras = data.day.extras;
   // Two added within one millisecond still need their own ids.
   var freeId = id;
-  while (extras.any((extra) => extra.id == freeId)) {
+  while (data.extras.any((extra) => extra.id == freeId)) {
     freeId++;
   }
-  return _withExtras(data, [
-    ...extras,
-    ExtraTodo(id: freeId, text: text.trim()),
-  ]);
+  return data.copyWith(
+    extras: [
+      ...data.extras,
+      ExtraTodo(id: freeId, text: text.trim()),
+    ],
+  );
 }
 
 /// Ticks an extra to-do on or off. It gives no XP, but a tick counts for the
 /// streak.
 AppData toggleExtra(AppData data, int id) {
-  final next = _withExtras(data, [
-    for (final extra in data.day.extras)
-      extra.id == id
-          ? ExtraTodo(id: id, text: extra.text, done: !extra.done)
-          : extra,
-  ]);
-  return next.day.extras.any((extra) => extra.id == id && extra.done)
+  final next = data.copyWith(
+    extras: [
+      for (final extra in data.extras)
+        extra.id == id
+            ? ExtraTodo(
+                id: id,
+                text: extra.text,
+                doneOn: extra.isDone ? '' : data.today,
+              )
+            : extra,
+    ],
+  );
+  return next.extras.any((extra) => extra.id == id && extra.isDone)
       ? countToday(next)
       : next;
 }
 
-AppData deleteExtra(AppData data, int id) => _withExtras(data, [
-  for (final extra in data.day.extras)
-    if (extra.id != id) extra,
-]);
-
-AppData _withExtras(AppData data, List<ExtraTodo> extras) =>
-    data.copyWith(day: data.day.copyWith(extras: extras));
+AppData deleteExtra(AppData data, int id) => data.copyWith(
+  extras: [
+    for (final extra in data.extras)
+      if (extra.id != id) extra,
+  ],
+);

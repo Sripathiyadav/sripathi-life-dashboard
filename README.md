@@ -6,7 +6,7 @@ projects, exams, goals, plans, jobs, money and content in one place.
 
 | Page | What it does |
 |---|---|
-| ⚡ Today | One main task, the to-dos of a work, free or exam day, extra to-dos for only that day, and a black and white graph that connects your items to 2027 in the centre. Late things, what comes up next and "What if" questions are below. |
+| ⚡ Today | One main task, the to-dos of a work, free or exam day, extra to-dos that stay until you tick them off or delete them, and a black and white graph that connects your items to 2027 in the centre. Late things, what comes up next and "What if" questions are below. |
 | 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan, or to mark it as a work day. Counts your work days of the year against the 140 a student visa allows. |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |

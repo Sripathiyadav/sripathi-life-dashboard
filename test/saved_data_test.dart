@@ -81,15 +81,12 @@ void _expectReactData(AppData data) {
 
 /// One of everything that is new since the React version. Invented values.
 AppData withNewSections(AppData data) => data.copyWith(
-  day: data.day.copyWith(
-    mainTask: 'Past paper',
-    mainTaskDone: true,
-    extras: const [
-      ExtraTodo(id: 1, text: 'Salon', done: true),
-      ExtraTodo(id: 2, text: 'Going out'),
-      ExtraTodo(id: 3, text: 'A long extra to-do that needs more than a line'),
-    ],
-  ),
+  day: data.day.copyWith(mainTask: 'Past paper', mainTaskDone: true),
+  extras: const [
+    ExtraTodo(id: 1, text: 'Salon', doneOn: '2026-12-25'),
+    ExtraTodo(id: 2, text: 'Going out'),
+    ExtraTodo(id: 3, text: 'A long extra to-do that needs more than a line'),
+  ],
   lastMode: DayMode.exam,
   workDays: const [
     WorkDay(date: '2026-12-01'),
