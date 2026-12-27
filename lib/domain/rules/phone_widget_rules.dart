@@ -2,6 +2,7 @@ import '../catalogue/habits.dart';
 import '../models/app_data.dart';
 import 'calendar_rules.dart';
 import 'dates.dart';
+import 'day_rules.dart';
 import 'exam_rules.dart';
 
 /// The app may stay closed for a while, so the widget knows the plans of the
@@ -27,7 +28,12 @@ Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
           },
     ],
     'mainTask': {'text': data.day.mainTask, 'done': data.day.mainTaskDone},
+    'extras': [
+      for (final extra in extrasOf(data))
+        {'text': extra.text, 'done': extra.isDone},
+    ],
     'exam': exam == null ? null : {'name': exam.name, 'date': exam.date},
+    // Only the first version of the script shows the streak and the plans.
     'plans': [
       for (var i = 0; i < _daysAhead; i++)
         for (final plan in eventsOn(data.events, addDays(data.today, i)))

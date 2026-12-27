@@ -1,9 +1,12 @@
-// Sri OS widget for the Scriptable app on the iPhone.
+// Today's to-dos from Sri OS, for the Scriptable app on the iPhone.
 // Copy it from Settings in Sri OS, which fills in the secret key.
 
 const ADDRESS =
   "https://firestore.googleapis.com/v1/projects/life-os-d30c0/databases/(default)/documents/widgets/WIDGET_KEY";
 const REFRESH_MINUTES = 15;
+
+/// How many to-dos fit, by the size of the widget.
+const ROWS = { small: 5, medium: 5, large: 13 };
 
 const WHITE = new Color("#FFFFFF");
 const GREY = new Color("#C7C7C7");
@@ -35,14 +38,16 @@ async function loadSummary() {
   return forToday(JSON.parse(text));
 }
 
-/// Sri OS may not have been opened today: then nothing is ticked yet.
+/// Sri OS may not have been opened today: then nothing is ticked yet, and only
+/// the open extra to-dos are left.
 function forToday(summary) {
   const today = dateKey(new Date());
+  summary.extras ??= []; // until Sri OS has sent them for the first time
   if (summary.date < today) {
     for (const habit of summary.habits) habit.done = false;
     summary.mainTask = { text: "", done: false };
+    summary.extras = summary.extras.filter((extra) => !extra.done);
   }
-  summary.plans = summary.plans.filter((plan) => plan.date >= today);
   if (summary.exam && summary.exam.date < today) summary.exam = null;
   return summary;
 }
@@ -57,15 +62,15 @@ const noon = (key) => new Date(`${key}T12:00:00`);
 const daysUntil = (key) =>
   Math.round((noon(key) - noon(dateKey(new Date()))) / 86400000);
 
-function dayName(key) {
-  const days = daysUntil(key);
-  if (days === 0) return "Today";
-  if (days === 1) return "Tomorrow";
-  return noon(key).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
+/// The main task, the extra to-dos and the habits, with the open ones first.
+function todosOf(summary) {
+  const { mainTask, extras, habits } = summary;
+  const all = [
+    ...(mainTask.text ? [{ ...mainTask, isMain: true }] : []),
+    ...extras,
+    ...habits.map((habit) => ({ text: habit.label, done: habit.done })),
+  ];
+  return [...all.filter((todo) => !todo.done), ...all.filter((todo) => todo.done)];
 }
 
 // --- Screen ---------------------------------------------------------------
@@ -78,56 +83,49 @@ function addLine(stack, text, { size = 12, color = WHITE, bold = false } = {}) {
   return line;
 }
 
-function addColumn(stack) {
+function addHeader(widget, summary, todos, size) {
+  const done = todos.filter((todo) => todo.done).length;
+  const row = widget.addStack();
+  row.centerAlignContent();
+  addLine(row, "Today", { size: 14, bold: true });
+  row.addSpacer();
+  if (size !== "small" && summary.exam) {
+    const days = daysUntil(summary.exam.date);
+    const when = days === 0 ? "today" : `in ${days} ${days === 1 ? "day" : "days"}`;
+    addLine(row, `${summary.exam.name} ${when}`, { color: GREY });
+    row.addSpacer();
+  }
+  addLine(row, `${done}/${todos.length}`, { size: 14, color: ROSE, bold: true });
+}
+
+function addTodos(stack, todos) {
   const column = stack.addStack();
   column.layoutVertically();
-  column.spacing = 3;
+  column.spacing = 4;
+  for (const todo of todos) {
+    const row = column.addStack();
+    row.spacing = 5;
+    if (todo.more) {
+      addLine(row, `+${todo.more} more`, { color: GREY });
+      continue;
+    }
+    addLine(row, todo.done ? "✓" : "○", {
+      size: 13,
+      color: todo.done ? GREY : ROSE,
+    });
+    addLine(row, todo.text, {
+      size: 13,
+      color: todo.done ? GREY : WHITE,
+      bold: todo.isMain,
+    });
+  }
   return column;
 }
 
-/// How far the day is: habits, main task and streak.
-function addDay(stack, summary) {
-  const done = summary.habits.filter((habit) => habit.done).length;
-  addLine(stack, "Sri OS", { size: 13, bold: true });
-  const number = addLine(stack, `${done}/${summary.habits.length}`, {
-    size: 34,
-    color: done === summary.habits.length ? ROSE : WHITE,
-  });
-  number.minimumScaleFactor = 0.6;
-  addLine(stack, "habits today", { color: GREY });
-  stack.addSpacer();
-  if (summary.mainTask.text) {
-    addLine(stack, summary.mainTask.text, {
-      color: summary.mainTask.done ? ROSE : WHITE,
-    });
-  }
-  addLine(stack, `${summary.streak} day streak`, { color: GREY });
-}
-
-function addNext(stack, summary, count) {
-  if (summary.exam) {
-    const days = daysUntil(summary.exam.date);
-    addLine(stack, summary.exam.name, { bold: true });
-    addLine(stack, days === 0 ? "today" : `in ${days} days`, { color: GREY });
-    stack.addSpacer(4);
-  }
-  for (const plan of summary.plans.slice(0, count)) {
-    addLine(stack, plan.title);
-    addLine(stack, `${dayName(plan.date)} ${plan.time}`.trim(), {
-      size: 11,
-      color: GREY,
-    });
-  }
-  if (!summary.plans.length) addLine(stack, "No plans ahead", { color: GREY });
-}
-
-function addHabits(stack, summary) {
-  for (const habit of summary.habits) {
-    addLine(stack, `${habit.done ? "✓" : "○"} ${habit.label}`, {
-      size: 13,
-      color: habit.done ? ROSE : WHITE,
-    });
-  }
+/// The to-dos that fit. The last line says how many are left out.
+function thatFit(todos, count) {
+  if (todos.length <= count) return todos;
+  return [...todos.slice(0, count - 1), { more: todos.length - count + 1 }];
 }
 
 function build(summary, size) {
@@ -142,23 +140,21 @@ function build(summary, size) {
     addLine(widget, "Check Settings.", { color: GREY });
     return widget;
   }
-  if (size === "small") {
-    addDay(widget, summary);
-    return widget;
+  const todos = todosOf(summary);
+  const rows = ROWS[size] ?? ROWS.medium;
+  addHeader(widget, summary, todos, size);
+  widget.addSpacer(8);
+  if (size === "medium" && todos.length > rows) {
+    const shown = thatFit(todos, rows * 2);
+    const columns = widget.addStack();
+    columns.spacing = 12;
+    for (const part of [shown.slice(0, rows), shown.slice(rows)]) {
+      addTodos(columns, part).size = new Size(142, 0); // 0: as high as needed
+    }
+  } else {
+    addTodos(widget, thatFit(todos, rows));
   }
-  const columns = widget.addStack();
-  columns.spacing = 16;
-  const day = addColumn(columns);
-  day.size = new Size(100, 0); // 0 means as high as it needs
-  addDay(day, summary);
-  columns.addSpacer();
-  addNext(addColumn(columns), summary, 2);
-  columns.addSpacer();
-  if (size === "large") {
-    widget.addSpacer(12);
-    addHabits(addColumn(widget), summary);
-    widget.addSpacer();
-  }
+  widget.addSpacer();
   return widget;
 }
 
