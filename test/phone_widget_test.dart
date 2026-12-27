@@ -4,6 +4,7 @@ import 'package:sri_os/data/sync/cloud_sync_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
+import 'package:sri_os/domain/models/extra_todo.dart';
 import 'package:sri_os/domain/models/plan_event.dart';
 import 'package:sri_os/domain/rules/phone_widget_rules.dart';
 
@@ -22,6 +23,11 @@ void main() {
           mainTask: 'Past paper',
         ),
         streak: 4,
+        extras: [
+          ExtraTodo(id: 1, text: 'Salon'),
+          ExtraTodo(id: 2, text: 'Post office', doneOn: '2026-12-25'),
+          ExtraTodo(id: 3, text: 'Old one', doneOn: '2026-12-24'),
+        ],
         events: [
           PlanEvent(
             id: 1,
@@ -37,6 +43,10 @@ void main() {
     );
     expect(summary['streak'], 4);
     expect(summary['mainTask'], {'text': 'Past paper', 'done': false});
+    expect(summary['extras'], [
+      {'text': 'Salon', 'done': false},
+      {'text': 'Post office', 'done': true},
+    ]);
     final habits = summary['habits'] as List;
     expect(habits.where((h) => h['done'] as bool).single['label'], 'Water');
     expect(habits.any((h) => h['label'] == 'Post content'), isFalse);

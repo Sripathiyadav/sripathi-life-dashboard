@@ -33,11 +33,11 @@ class PhoneWidget extends ConsumerWidget {
           Expanded(
             child: GlanceText(
               isOn
-                  ? 'On. It shows your habits, main task, next plans and next '
-                        'exam.'
+                  ? 'On. It shows today\'s to-dos: your main task, extra to-dos and '
+                        'habits.'
                   : isSynced
-                  ? 'Shows your habits, main task and next plans on your Home '
-                        'Screen.'
+                  ? 'Shows today\'s to-dos on your Home Screen, with the extra '
+                        'ones.'
                   : 'Sign in under Sync first. The widget gets its data from '
                         'your account.',
             ),
