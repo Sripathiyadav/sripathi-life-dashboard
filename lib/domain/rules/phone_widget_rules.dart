@@ -10,6 +10,11 @@ import 'exam_rules.dart';
 const _daysAhead = 14;
 const _maxPlans = 20;
 
+/// The widget sends these ids back when a to-do is ticked off.
+const _mainTaskId = 'main';
+const _habitPrefix = 'habit:';
+const _extraPrefix = 'extra:';
+
 /// All that the widget on the iPhone gets to see. Money, jobs, universities and
 /// notes stay out, because everyone with the widget's key can read it.
 Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
@@ -22,6 +27,7 @@ Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
       for (final habit in habits)
         if (mode == null || habit.modes.contains(mode))
           {
+            'id': '$_habitPrefix${habit.id}',
             // "ITSM — 45 min" is too long for a widget.
             'label': habit.label.split(' — ').first,
             'done': data.day.done.contains(habit.id),
@@ -30,10 +36,13 @@ Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
     'mainTask': {'text': data.day.mainTask, 'done': data.day.mainTaskDone},
     'extras': [
       for (final extra in extrasOf(data))
-        {'text': extra.text, 'done': extra.isDone},
+        {
+          'id': '$_extraPrefix${extra.id}',
+          'text': extra.text,
+          'done': extra.isDone,
+        },
     ],
     'exam': exam == null ? null : {'name': exam.name, 'date': exam.date},
-    // Only the first version of the script shows the streak and the plans.
     'plans': [
       for (var i = 0; i < _daysAhead; i++)
         for (final plan in eventsOn(data.events, addDays(data.today, i)))
@@ -45,4 +54,37 @@ Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
             },
     ].take(_maxPlans).toList(),
   };
+}
+
+/// Ticks off what was tapped on the widget, on the day of [data]. That day may
+/// be over by now. What is done already, or gone, changes nothing.
+AppData tickTodo(AppData data, String todo) {
+  final next = _tick(data, todo);
+  // A later day already counts for the streak, so it can't be counted again.
+  final isTooLate = data.lastActive.compareTo(data.today) > 0;
+  return isTooLate
+      ? next.copyWith(
+          streak: data.streak,
+          lastActive: data.lastActive,
+          skipPasses: data.skipPasses,
+        )
+      : next;
+}
+
+AppData _tick(AppData data, String todo) {
+  if (todo == _mainTaskId) {
+    final isOpen = data.day.mainTask.isNotEmpty && !data.day.mainTaskDone;
+    return isOpen ? toggleMainTask(data) : data;
+  }
+  for (final habit in habits) {
+    if (todo == '$_habitPrefix${habit.id}') {
+      return data.day.done.contains(habit.id) ? data : toggleHabit(data, habit);
+    }
+  }
+  for (final extra in data.extras) {
+    if (todo == '$_extraPrefix${extra.id}') {
+      return extra.isDone ? data : toggleExtra(data, extra.id);
+    }
+  }
+  return data;
 }

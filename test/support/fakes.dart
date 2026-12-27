@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,7 @@ import 'package:sri_os/data/local/key_value_store.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/data/sync/cloud_sync_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
+import 'package:sri_os/domain/models/widget_tick.dart';
 import 'package:sri_os/domain/repositories/backup_repository.dart';
 import 'package:sri_os/domain/repositories/notifier.dart' as domain;
 import 'package:sri_os/domain/repositories/phone_widget_repository.dart';
@@ -60,6 +63,16 @@ class FakePhoneWidget implements PhoneWidgetRepository {
 
   /// By key, like in the cloud.
   final summaries = <String, Map<String, dynamic>>{};
+
+  /// What was tapped before the app opened, and what is tapped now.
+  var waiting = <WidgetTick>[];
+  final taps = StreamController<List<WidgetTick>>.broadcast();
+
+  @override
+  Stream<List<WidgetTick>> ticks(String key) async* {
+    yield waiting;
+    yield* taps.stream;
+  }
 
   @override
   Future<String?> loadKey() async => key;
