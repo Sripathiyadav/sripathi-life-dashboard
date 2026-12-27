@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../domain/models/habit.dart';
 import '../../domain/rules/xp_rules.dart';
 import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/item_icons.dart';
 import '../../shared/widgets/progress_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'habit_tile.dart';
+import 'tick_row.dart';
 import 'today_view_model.dart';
 
 /// Today's to-dos, one line each. A tap on a line ticks it off; a tap on the
@@ -63,8 +63,10 @@ class HabitsWidget extends StatelessWidget {
               maxHeight: 42,
               rows: [
                 for (final habit in state.habits)
-                  _HabitRow(
-                    habit: habit,
+                  TickRow(
+                    text: habit.label,
+                    icon: ItemIcon(habitIcon(habit.id), size: 16),
+                    end: '+${habit.xp}',
                     done: state.isDone(habit),
                     onTap: () => onToggle(habit),
                   ),
@@ -75,52 +77,6 @@ class HabitsWidget extends StatelessWidget {
       ),
     );
   }
-}
-
-class _HabitRow extends StatelessWidget {
-  const _HabitRow({
-    required this.habit,
-    required this.done,
-    required this.onTap,
-  });
-
-  final Habit habit;
-  final bool done;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Semantics(
-      checked: done,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: SizedBox(
-          height: double.infinity,
-          child: Row(
-            spacing: 10,
-            children: [
-              TickBox(done: done),
-              ItemIcon(habitIcon(habit.id), size: 16),
-              Expanded(
-                child: Text(
-                  habit.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.body.copyWith(
-                    fontSize: 14,
-                    color: done ? AppColors.textFaint : null,
-                    decoration: done ? TextDecoration.lineThrough : null,
-                  ),
-                ),
-              ),
-              Text('+${habit.xp}', style: AppText.small),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// The same list with the note of every habit.

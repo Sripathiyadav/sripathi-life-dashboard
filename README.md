@@ -6,7 +6,7 @@ projects, exams, goals, plans, jobs, money and content in one place.
 
 | Page | What it does |
 |---|---|
-| ⚡ Today | One main task, the to-dos of a work, free or exam day, and a black and white graph that connects your items to 2027 in the centre. Late things, what comes up next and "What if" questions are below. |
+| ⚡ Today | One main task, the to-dos of a work, free or exam day, extra to-dos for only that day, and a black and white graph that connects your items to 2027 in the centre. Late things, what comes up next and "What if" questions are below. |
 | 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan, or to mark it as a work day. Counts your work days of the year against the 140 a student visa allows. |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |
@@ -107,7 +107,7 @@ A new page needs a view and a view model in `features/`, and one line in
 
 ## The streak
 
-- Ticking a habit or the main task, or picking a mode, counts the day.
+- Ticking a habit, the main task or an extra to-do, or picking a mode, counts the day.
 - A missed day uses one of the 2 freeze days of the month, then a skip pass.
   Seven active days earn a pass.
 - Without either, a missed day takes 1 off the streak. It never goes back to 0.

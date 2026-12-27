@@ -78,16 +78,19 @@ void main() {
     final viewModel = container.read(todayViewModelProvider.notifier);
     viewModel.chooseMode(DayMode.free);
     viewModel.toggleHabit(habit('german'));
+    viewModel.addExtra('Salon');
 
     clock.now = DateTime(2026, 12, 26, 0, 1);
     await container.read(appControllerProvider.notifier).refreshDay();
     final state = container.read(todayViewModelProvider);
     expect(state.mode, DayMode.free); // remembered
     expect(state.doneCount, 0);
+    expect(state.extras, isEmpty); // they belong to one day
     expect(state.streak, 1);
     expect(state.totalXp, 15);
     // Yesterday stays as it was.
     expect(store.values['sri_day_2026-12-25'], contains('german'));
+    expect(store.values['sri_day_2026-12-25'], contains('Salon'));
   });
 
   test('Calendar: add, repeat, edit and delete a plan', () async {

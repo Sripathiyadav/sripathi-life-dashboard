@@ -9,6 +9,7 @@ import '../../domain/models/app_data.dart';
 import '../../domain/models/connection.dart';
 import '../../domain/models/day_mode.dart';
 import '../../domain/models/exam.dart';
+import '../../domain/models/extra_todo.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/level.dart';
 import '../../domain/models/plan_event.dart';
@@ -52,6 +53,8 @@ class TodayState {
   int get daysToNextPass => daysPerSkipPass - data.skipPasses.days;
   String get mainTask => data.day.mainTask;
   bool get mainTaskDone => data.day.mainTaskDone;
+  List<ExtraTodo> get extras => data.day.extras;
+  int get extrasDone => extras.where((extra) => extra.done).length;
   Exam? get exam => nextExam(examsOf(data), data.today);
   int get totalXp => data.totalXp;
   Level get level => levelFor(totalXp);
@@ -155,6 +158,17 @@ class TodayViewModel extends PageViewModel<TodayState> {
       update((data) => rules.setMainTask(data, text));
 
   void toggleMainTask() => update(rules.toggleMainTask);
+
+  void addExtra(String text) {
+    final id = newId(ref);
+    update((data) => rules.addExtra(data, id: id, text: text));
+  }
+
+  void toggleExtra(ExtraTodo extra) =>
+      update((data) => rules.toggleExtra(data, extra.id));
+
+  void deleteExtra(ExtraTodo extra) =>
+      update((data) => rules.deleteExtra(data, extra.id));
 
   void _celebrate(Level level) {
     _showLevel(level);

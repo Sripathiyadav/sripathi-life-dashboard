@@ -159,6 +159,28 @@ void main() {
     expect(setMainTask(data, '').day.mainTaskDone, isFalse);
   });
 
+  test('extra to-dos', () {
+    var data = addExtra(_on('2026-12-25'), id: 5, text: ' Salon ');
+    data = addExtra(data, id: 5, text: 'Going out');
+    expect(addExtra(data, id: 9, text: '  ').day.extras, hasLength(2));
+    expect(
+      [for (final e in data.day.extras) (e.id, e.text)],
+      [(5, 'Salon'), (6, 'Going out')],
+    );
+    expect(data.day.isActive, isFalse);
+    expect(data.streak, 0);
+    data = toggleExtra(data, 5);
+    expect(data.day.isActive, isTrue);
+    expect(data.streak, 1);
+    expect(data.totalXp, 0);
+    final evening = DateTime(2026, 12, 25, 20, 5);
+    expect(
+      dueReminder(data.copyWith(reminder: const Reminder(isOn: true)), evening),
+      contains('Only today: Going out'),
+    );
+    expect(deleteExtra(data, 5).day.extras.single.text, 'Going out');
+  });
+
   test('ticking a habit moves XP in and out', () {
     final german = habits.firstWhere((h) => h.id == 'german');
     var data = chooseMode(_on('2026-12-25'), DayMode.work);

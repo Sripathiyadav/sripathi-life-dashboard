@@ -6,6 +6,7 @@ import '../domain/models/content_item.dart';
 import '../domain/models/day_log.dart';
 import '../domain/models/day_mode.dart';
 import '../domain/models/exam.dart';
+import '../domain/models/extra_todo.dart';
 import '../domain/models/goal.dart';
 import '../domain/models/job_application.dart';
 import '../domain/models/money.dart';
@@ -39,6 +40,12 @@ abstract final class AppDataCodec {
       'checked': {for (final id in data.day.done) id: true},
       if (data.day.mainTask.isNotEmpty) 'mainTask': data.day.mainTask,
       if (data.day.mainTaskDone) 'mainTaskDone': true,
+      // By id, so that two devices can each add one.
+      if (data.day.extras.isNotEmpty)
+        'extras': {
+          for (final extra in data.day.extras)
+            '${extra.id}': {'text': extra.text, 'done': extra.done},
+        },
     },
     'projects': data.projects.map((id, p) => MapEntry(id, _project(p))),
     'examSubjects': data.exams.map((id, e) => MapEntry(id, _exam(e))),
@@ -187,7 +194,19 @@ abstract final class AppDataCodec {
     },
     mainTask: _text(json['mainTask']),
     mainTaskDone: json['mainTaskDone'] == true,
+    extras: _readExtras(json['extras']),
   );
+
+  static List<ExtraTodo> _readExtras(dynamic json) => [
+    if (json is Json)
+      for (final MapEntry(:key, :value) in json.entries)
+        if (int.tryParse(key) case final id? when value is Json)
+          ExtraTodo(
+            id: id,
+            text: _text(value['text']),
+            done: value['done'] == true,
+          ),
+  ]..sort((a, b) => a.id.compareTo(b.id));
 
   static DayMode? _mode(dynamic name) => DayMode.values.asNameMap()[name];
 

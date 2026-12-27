@@ -227,6 +227,28 @@ void main() {
       }
     });
 
+    test('extra to-dos from both devices are kept', () async {
+      void add(_Device device, int id, String text) =>
+          device.change((data) => addExtra(data, id: id, text: text));
+      add(mac, 1, 'Salon');
+      await settle();
+      phone.cloud.isOnline = false;
+      phone.change((data) => toggleExtra(data, 1));
+      add(phone, 3, 'Going out');
+      add(mac, 2, 'Extra work');
+      await settle();
+      await phone.goOnline();
+      for (final device in [mac, phone]) {
+        expect(
+          [for (final e in device.data.day.extras) (e.text, e.done)],
+          [('Salon', true), ('Extra work', false), ('Going out', false)],
+        );
+      }
+      mac.change((data) => deleteExtra(data, 1));
+      await settle();
+      expect(phone.data.day.extras, hasLength(2));
+    });
+
     test('a deleted group payment is gone on the other one', () async {
       mac.change(withNewSections);
       await settle();
