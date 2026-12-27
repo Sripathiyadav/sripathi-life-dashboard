@@ -20,6 +20,8 @@ const SUMMARY_FILE = pathOf("sri-os-widget.json");
 const STATE_FILE = pathOf("sri-os-widget-state.json");
 
 function readFile(path, fallback) {
+  // Scriptable reads a missing file as null, without an error.
+  if (!files.fileExists(path)) return fallback;
   try {
     return JSON.parse(files.readString(path));
   } catch {
