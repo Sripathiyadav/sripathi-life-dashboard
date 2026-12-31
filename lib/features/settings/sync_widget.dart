@@ -96,8 +96,8 @@ class SyncWidget extends ConsumerWidget {
       'Sync is not set up yet. Everything stays in this browser.',
     SyncStatus.starting => 'Starting…',
     SyncStatus.signedOut =>
-      'Sign in to see the same data on all your devices. Only your account '
-          'can open it.',
+      'This device is not syncing. Sign in on each device, and on the iPhone '
+          'in the Home Screen app itself.',
     SyncStatus.needsChoice =>
       'This device and your account both have progress. Choose which one to '
           'keep.',

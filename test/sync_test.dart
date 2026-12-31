@@ -434,6 +434,8 @@ void main() {
 
     final store = MemoryStore({'sri_total_xp': '50'});
     await pumpApp(tester, store: store, sync: open(store));
+    // Today says so too, until this device is in sync.
+    expect(find.textContaining('not syncing'), findsOneWidget);
     await openPage(tester, 'Settings');
     await tester.ensureVisible(find.text('Sign in with Google'));
     await tester.tap(find.text('Sign in with Google'));

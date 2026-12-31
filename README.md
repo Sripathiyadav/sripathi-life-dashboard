@@ -143,6 +143,11 @@ address, import a backup.
 - **Where:** `data/sync/`. The rules for joining are in `json_merge.dart`.
 - **A new list of items** only needs a line in `data/local/saved_sections.dart`.
 - **Who can open it:** only your Google account, see `firestore.rules`.
+- **Signing in:** once on every device. Safari and the Home Screen icon on the
+  iPhone count as two. While a device isn't syncing, Today says so. The live
+  site serves Google's sign-in pages under its own address (`web/_redirects`),
+  which the Google login of the Firebase project has to allow:
+  `https://sripathi-os.netlify.app/__/auth/handler`.
 
 To try sync without the real project, start the Firebase emulators (they need
 Java) with the rules open to `demo@example.com`, and run the app with
