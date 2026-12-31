@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/sync_controller.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/exam_rules.dart';
@@ -9,6 +10,7 @@ import '../../domain/rules/money_rules.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/sheet.dart';
+import '../settings/sync_widget.dart';
 import 'extras_widget.dart';
 import 'graph_widget.dart';
 import 'habits_widget.dart';
@@ -41,6 +43,8 @@ class TodayView extends ConsumerWidget {
       fillsWidth: true,
       firstColumn: [
         WidgetGrid([
+          if (ref.watch(syncControllerProvider).needsUser)
+            const Spot.medium(SyncWidget()),
           Spot.medium(
             MainTaskWidget(
               key: ValueKey(state.data.today), // a fresh field every day

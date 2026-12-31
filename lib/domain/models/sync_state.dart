@@ -34,6 +34,13 @@ class SyncState {
 
   bool get isSignedIn => email.isNotEmpty;
 
+  /// Nothing is shared until the user does something.
+  bool get needsUser => const {
+    SyncStatus.signedOut,
+    SyncStatus.needsChoice,
+    SyncStatus.denied,
+  }.contains(status);
+
   /// The account has this device's data, or gets it as soon as it can.
   bool get isShared =>
       isSignedIn &&

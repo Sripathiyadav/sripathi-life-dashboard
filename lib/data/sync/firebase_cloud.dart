@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:web/web.dart' as web;
 
 import '../../firebase_options.dart';
 import 'cloud.dart';
@@ -48,6 +49,9 @@ class FirebaseCloud implements Cloud {
     try {
       if (_emulatorHost.isNotEmpty) {
         await _auth.signInWithCredential(_emulatorLogin);
+      } else if (_isOnHomeScreen) {
+        // The app loads again afterwards and is signed in then.
+        await _auth.signInWithRedirect(GoogleAuthProvider());
       } else {
         await _auth.signInWithPopup(GoogleAuthProvider());
       }
@@ -56,6 +60,13 @@ class FirebaseCloud implements Cloud {
       return false;
     }
   }
+
+  /// Opened from its icon, the app has no tabs, and a pop-up can't reliably
+  /// report back to it. The way without one needs the site's own address, see
+  /// [DefaultFirebaseOptions].
+  static bool get _isOnHomeScreen =>
+      DefaultFirebaseOptions.isLiveSite &&
+      web.window.matchMedia('(display-mode: standalone)').matches;
 
   /// The emulator takes any made-up Google account.
   static final _emulatorLogin = GoogleAuthProvider.credential(
