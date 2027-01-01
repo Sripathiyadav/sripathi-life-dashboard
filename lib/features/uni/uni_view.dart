@@ -32,7 +32,7 @@ class UniView extends ConsumerWidget {
             days == null ? '–' : '$days',
             days == null
                 ? 'none open'
-                : '${days == 1 ? 'day' : 'days'} to the next',
+                : '${days == 1 ? 'day' : 'days'} left',
           ),
           Stat('Submitted', '${state.submitted}', 'of ${unis.length}'),
           Stat('Admitted', '${state.admitted}', 'so far'),
