@@ -511,6 +511,7 @@ class PillGroup<T> extends StatelessWidget {
             color: AppColors.card,
             borderRadius: BorderRadius.circular(height / 2 + AppSpace.xs),
             border: Border.all(color: AppColors.line),
+            boxShadow: AppShadow.card,
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.xs),

@@ -53,6 +53,38 @@ abstract final class AppSpace {
   static const xxl = 55.0;
 }
 
+/// The shadows, from flat to high. Each is a thin one that draws the edge and a
+/// soft one that lifts. In the dark they are stronger, or nobody would see them.
+/// The Figma file "Sri OS design board" has the same ones.
+abstract final class AppShadow {
+  /// Under cards and the menu. It ends where the next card starts.
+  static List<BoxShadow> get card =>
+      _shadow(near: 0.05, far: 0.07, y: AppSpace.s, blur: AppSpace.l);
+
+  /// Under the round plus.
+  static List<BoxShadow> get plus =>
+      _shadow(near: 0.13, far: 0.21, y: AppSpace.xs, blur: AppSpace.m);
+
+  /// Under what opens on top of a page.
+  static List<BoxShadow> get sheet =>
+      _shadow(near: 0.08, far: 0.21, y: AppSpace.l, blur: AppSpace.xxl);
+
+  static List<BoxShadow> _shadow({
+    required double near,
+    required double far,
+    required double y,
+    required double blur,
+  }) {
+    final strength = AppColors.palette == AppPalette.dark ? 3.0 : 1.0;
+    Color black(double alpha) =>
+        Colors.black.withValues(alpha: (alpha * strength).clamp(0, 0.55));
+    return [
+      BoxShadow(color: black(near), offset: const Offset(0, 1), blurRadius: 3),
+      BoxShadow(color: black(far), offset: Offset(0, y), blurRadius: blur),
+    ];
+  }
+}
+
 /// How round the corners are.
 abstract final class AppRadius {
   static const card = 26.0;

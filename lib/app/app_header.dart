@@ -225,6 +225,7 @@ class _Menu extends StatelessWidget {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(23),
         border: Border.all(color: AppColors.line),
+        boxShadow: AppShadow.card,
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.xs),
