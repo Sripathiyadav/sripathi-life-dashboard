@@ -128,9 +128,7 @@ class _PlanFormState extends State<PlanForm> {
             if (widget.onDelete != null)
               OutlinedButton(
                 onPressed: widget.onDelete,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.redLight,
-                ),
+                style: OutlinedButton.styleFrom(foregroundColor: AppColors.red),
                 child: const Text('Delete'),
               ),
           ],

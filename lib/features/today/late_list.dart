@@ -80,8 +80,8 @@ class _LateRow extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppText.body.copyWith(color: AppColors.textSoft)),
-          Text(late, style: AppText.small.copyWith(color: AppColors.redLight)),
+          Text(title, style: AppText.body.copyWith(color: AppColors.text)),
+          Text(late, style: AppText.small.copyWith(color: AppColors.red)),
         ],
       ),
       Wrap(children: actions),

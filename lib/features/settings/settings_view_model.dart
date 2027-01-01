@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app_controller.dart';
 import '../../app/page_view_model.dart';
 import '../../domain/models/app_data.dart';
+import '../../domain/models/appearance.dart';
 import '../../domain/models/reminder.dart';
 import '../../domain/rules/day_rules.dart';
 
@@ -13,6 +14,7 @@ class SettingsState {
     required this.streak,
     required this.reminder,
     required this.canNotify,
+    required this.appearance,
   });
 
   final int totalXp;
@@ -21,6 +23,7 @@ class SettingsState {
 
   /// False in a browser without notifications.
   final bool canNotify;
+  final Appearance appearance;
 }
 
 final settingsViewModelProvider =
@@ -35,7 +38,12 @@ class SettingsViewModel extends PageViewModel<SettingsState> {
     streak: data.streak,
     reminder: data.reminder,
     canNotify: ref.read(notifierProvider).isSupported,
+    appearance: data.appearance,
   );
+
+  /// Only for this device.
+  void setAppearance(Appearance appearance) =>
+      update((data) => data.copyWith(appearance: appearance));
 
   /// Turns the daily reminder on, after asking the browser, or off. Returns the
   /// message to show, or null.

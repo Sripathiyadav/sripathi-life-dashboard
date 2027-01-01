@@ -21,4 +21,7 @@ enum DayMode {
 
   final String label;
   final String note;
+
+  /// "Work" for "Work Day".
+  String get shortLabel => label.split(' ').first;
 }

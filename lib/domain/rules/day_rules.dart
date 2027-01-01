@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../catalogue/habits.dart';
 import '../models/app_data.dart';
+import '../models/daily_todo.dart';
 import '../models/day_mode.dart';
 import '../models/extra_todo.dart';
 import '../models/habit.dart';
@@ -82,6 +83,46 @@ AppData toggleMainTask(AppData data) {
   final next = data.copyWith(day: data.day.copyWith(mainTaskDone: done));
   return done ? countToday(next) : next;
 }
+
+/// Adds a to-do that comes back every day.
+AppData addDaily(AppData data, {required int id, required String text}) {
+  if (text.trim().isEmpty) return data;
+  // Two added within one millisecond still need their own ids.
+  var freeId = id;
+  while (data.dailies.any((daily) => daily.id == freeId)) {
+    freeId++;
+  }
+  return data.copyWith(
+    dailies: [
+      ...data.dailies,
+      DailyTodo(id: freeId, text: text.trim()),
+    ],
+  );
+}
+
+/// Ticks a daily to-do on or off for today. It gives no XP, but a tick counts
+/// for the streak.
+AppData toggleDaily(AppData data, DailyTodo daily) {
+  final wasDone = data.day.done.contains(daily.tickId);
+  final next = data.copyWith(
+    day: data.day.copyWith(
+      done: wasDone
+          ? ({...data.day.done}..remove(daily.tickId))
+          : {...data.day.done, daily.tickId},
+    ),
+  );
+  return wasDone ? next : countToday(next);
+}
+
+/// Deletes a daily to-do and today's tick of it. The ticks of earlier days stay
+/// where they are.
+AppData deleteDaily(AppData data, DailyTodo daily) => data.copyWith(
+  dailies: [
+    for (final other in data.dailies)
+      if (other.id != daily.id) other,
+  ],
+  day: data.day.copyWith(done: {...data.day.done}..remove(daily.tickId)),
+);
 
 /// The extra to-dos to show today: the open ones, no matter how old, and the
 /// ones ticked off today.

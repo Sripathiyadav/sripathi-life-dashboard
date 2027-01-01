@@ -49,6 +49,10 @@ const contentPillars = [
   ),
 ];
 
+/// The name of a saved pillar. One that is no longer listed keeps its own.
+String pillarName(String id) =>
+    contentPillars.where((pillar) => pillar.id == id).firstOrNull?.label ?? id;
+
 /// Ideas with `slides` are finished carousels: the text is ready to copy.
 const contentIdeas = [
   ContentIdea(

@@ -29,15 +29,12 @@ class QuestionCard extends StatelessWidget {
     final number = question.index + 1;
     final count = ReviewQuestion.values.length;
     return AppCard(
-      label: 'Question $number of $count',
+      title: 'Question $number of $count',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          ProgressBar(
-            percent: percentOf(number, count),
-            color: AppColors.accent,
-          ),
+          ProgressBar(percent: percentOf(number, count)),
           Text(question.text, style: AppText.title),
           // A new key gives every question its own fresh field.
           KeyedSubtree(key: ValueKey(question), child: _answer()),
@@ -76,9 +73,10 @@ class QuestionCard extends StatelessWidget {
     final review = state.review;
     return switch (question) {
       ReviewQuestion.numbers => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          const Text(
+          Text(
             'Counted from your habits and the Jobs page. Correct what is not '
             'right.',
             style: AppText.small,
@@ -96,7 +94,7 @@ class QuestionCard extends StatelessWidget {
       ReviewQuestion.whatWorked => AppTextField(
         name: question.text,
         initialValue: review.whatWorked,
-        hint: "Be specific. Not 'I was productive' — WHAT exactly worked?",
+        hint: "Be specific. Not 'I was productive', but what exactly worked?",
         maxLines: 4,
         autofocus: true,
         onChanged: viewModel.setWhatWorked,
@@ -152,7 +150,6 @@ class _TargetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isReached = percent >= 100;
     return Row(
       spacing: 8,
       children: [
@@ -163,7 +160,7 @@ class _TargetRow extends StatelessWidget {
             children: [
               Text(
                 target.label,
-                style: AppText.small.copyWith(color: AppColors.textSoft),
+                style: AppText.small.copyWith(color: AppColors.text),
               ),
               if (typed != counted)
                 Text('counted: $counted', style: AppText.small),
@@ -180,22 +177,14 @@ class _TargetRow extends StatelessWidget {
             onChanged: onChanged,
           ),
         ),
-        Text('/${target.target}', style: AppText.small),
-        Expanded(
-          flex: 2,
-          child: ProgressBar(
-            percent: percent,
-            color: isReached ? AppColors.done : AppColors.accent,
-          ),
-        ),
+        Text('of ${target.target}', style: AppText.small),
+        Expanded(flex: 2, child: ProgressBar(percent: percent)),
         SizedBox(
           width: 38,
           child: Text(
             '$percent%',
             textAlign: TextAlign.end,
-            style: AppText.small.copyWith(
-              color: isReached ? AppColors.done : AppColors.textSoft,
-            ),
+            style: AppText.small,
           ),
         ),
       ],

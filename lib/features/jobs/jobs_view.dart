@@ -5,11 +5,10 @@ import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/interview_prep.dart';
 import '../../domain/models/job_application.dart';
 import '../../domain/rules/dates.dart';
-import '../../domain/rules/xp_rules.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/home_widget.dart';
-import '../../shared/widgets/progress_widgets.dart';
+import '../../shared/widgets/list_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'job_details.dart';
 import 'jobs_view_model.dart';
@@ -23,94 +22,123 @@ class JobsView extends ConsumerWidget {
     final state = ref.watch(jobsViewModelProvider);
     final viewModel = ref.read(jobsViewModelProvider.notifier);
 
+    final jobs = state.jobs;
     return AppPage(
       title: 'Jobs',
-      subtitle: 'Companies · applications · interview prep',
-      fillsWidth: true,
-      firstColumn: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final kind in [null, ...JobKind.values])
-              ChoicePill(
-                text: kind?.label ?? 'All',
-                selected: state.kind == kind,
-                onTap: () => viewModel.showKind(kind),
-              ),
-          ],
+      subtitle: 'Companies, applications and interview prep',
+      children: [
+        PillGroup<JobKind?>(
+          options: {
+            null: 'All',
+            for (final kind in JobKind.values) kind: kind.label,
+          },
+          selected: state.kind,
+          onSelect: viewModel.showKind,
         ),
-        WidgetGrid([
-          Spot.medium(
-            AddWidget(
-              title: 'New company',
-              text: 'Type the name, then fill in the details.',
-              hint: 'Add a company...',
-              onAdd: (name) {
-                final id = viewModel.add(name);
-                if (id != null) openJob(context, id);
-              },
-            ),
-          ),
-          Spot.small(
-            NumberWidget(
-              title: 'Sent',
-              value: '${state.sentThisWeek}',
-              caption: 'this week · ${state.waiting} waiting for an answer',
-            ),
-          ),
-          Spot.small(
-            NumberWidget(title: 'Interviews', value: '${state.interviews}'),
-          ),
-          for (final status in JobStatus.values)
-            for (final job in state.withStatus(status))
-              Spot.medium(
-                _JobWidget(
-                  key: ValueKey(job.id),
-                  job: job,
-                  onTap: () => openJob(context, job.id),
-                ),
+        StatsCard([
+          Stat('Sent', '${state.sentThisWeek}', 'this week'),
+          Stat('Waiting', '${state.waiting}', 'for an answer'),
+          Stat('Interviews', '${state.interviews}', _nextInterview(state)),
+        ]),
+        PageColumns([
+          PageColumn([
+            AppCard(
+              title: 'Applications',
+              end: jobs.isEmpty
+                  ? ''
+                  : '${jobs.length} '
+                        '${jobs.length == 1 ? 'company' : 'companies'}',
+              onAdd: () => openAddSheet(
+                context,
+                title: 'Add a company',
+                hint: 'Name of the company',
+                note: 'Then fill in the details.',
+                onAdd: (name) {
+                  final id = viewModel.add(name);
+                  if (id != null) openJob(context, id);
+                },
               ),
-          Spot.large(
-            HomeWidget(
+              addLabel: 'Add a company',
+              child: _Applications(jobs),
+            ),
+          ], width: 2.618),
+          PageColumn([
+            AppCard(
               title: 'Practise out loud',
-              child: GlanceText(
-                [for (final question in practiceQuestions) '• $question']
-                    .join('\n\n'),
-              ),
+              child: RowList([
+                for (final question in practiceQuestions) ListRow(question),
+              ]),
             ),
-          ),
+          ]),
         ]),
       ],
     );
   }
+
+  static String _nextInterview(JobsState state) {
+    final days = state.daysToInterview;
+    return days == null ? 'none planned' : daysAheadText(days);
+  }
 }
 
-class _JobWidget extends StatelessWidget {
-  const _JobWidget({super.key, required this.job, required this.onTap});
+/// A table on a wide screen, and a list on a phone.
+class _Applications extends StatelessWidget {
+  const _Applications(this.jobs);
 
-  final JobApplication job;
-  final VoidCallback onTap;
+  final List<JobApplication> jobs;
+
+  static String _date(JobApplication job) => job.interviewDate.isNotEmpty
+      ? shortDate(job.interviewDate)
+      : job.appliedOn.isNotEmpty
+      ? 'Sent ${shortDate(job.appliedOn)}'
+      : 'Not sent yet';
 
   @override
-  Widget build(BuildContext context) => ItemWidget(
-    onTap: onTap,
-    faded: job.status.isClosed,
-    leading: ProgressRing(
-      percent: percentOf(job.prepDone.length, interviewPrep.length),
-      done: job.prepDone.length == interviewPrep.length,
-      color: AppColors.accent,
-    ),
-    title: job.company,
-    lines: [
-      (job.status.label, toneColor(job.status.tone)),
-      ([if (job.role.isNotEmpty) job.role, job.kind.label].join(' · '), null),
-      if (job.interviewDate.isNotEmpty)
-        ('Interview ${longDate(job.interviewDate)}', null)
-      else if (job.appliedOn.isNotEmpty)
-        ('sent ${shortDate(job.appliedOn)}', null),
-    ],
-  );
+  Widget build(BuildContext context) {
+    if (jobs.isEmpty) {
+      return const EmptyText(
+        'No company yet. Add one you want to work for, and keep its status, '
+        'dates and prep here.',
+      );
+    }
+    if (!AppPage.isWide(context)) {
+      return RowList([
+        for (final job in jobs)
+          ListRow(
+            job.company,
+            sub: [
+              if (job.role.isNotEmpty) job.role else job.kind.label,
+              _date(job),
+            ].join(', '),
+            end: job.status.label,
+            endColor: toneColor(job.status.tone),
+            onTap: () => openJob(context, job.id),
+          ),
+      ]);
+    }
+    return AppTable(
+      columns: const {
+        'Company': 5,
+        'Role': 5,
+        'Kind': 4,
+        'Status': 4,
+        'Date': 4,
+        'Prep done': 3,
+      },
+      rows: [
+        for (final job in jobs)
+          [
+            (job.company, null),
+            (job.role, null),
+            (job.kind.label, null),
+            (job.status.label, toneColor(job.status.tone)),
+            (_date(job), null),
+            ('${job.prepDone.length} of ${interviewPrep.length}', null),
+          ],
+      ],
+      onTap: (i) => openJob(context, jobs[i].id),
+    );
+  }
 }
 
 /// Shows one application.

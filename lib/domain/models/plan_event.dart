@@ -57,4 +57,6 @@ class UpcomingItem {
   final String date;
   final PlanEvent? plan;
   final FixedDate? fixed;
+
+  String get title => fixed?.title ?? plan?.title ?? '';
 }

@@ -23,9 +23,9 @@ class ContentState {
 
   /// Which side needs the next piece.
   String get balanceText => switch (techCount - photoCount) {
-    0 => 'In balance. Pick what you like.',
-    > 0 => 'Next up: photography',
-    _ => 'Next up: tech / IT',
+    0 => 'in balance',
+    > 0 => 'next up: photography',
+    _ => 'next up: tech',
   };
 
   List<ContentItem> get items => data.contentItems;

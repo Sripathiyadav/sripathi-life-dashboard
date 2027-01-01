@@ -2,59 +2,117 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/tone.dart';
 
-/// Every colour of the app: black, burgundy and white. Burgundy is for what you
-/// can tap, what is going on and what needs you soon, white for what is done.
-/// Only what is late or gets deleted has a brighter red.
-abstract final class AppColors {
-  static const background = Color(0xFF000000);
+/// The colours of one look, light or dark.
+class AppPalette {
+  const AppPalette({
+    required this.background,
+    required this.card,
+    required this.line,
+    required this.raised,
+    required this.track,
+    required this.text,
+    required this.textMuted,
+    required this.accent,
+    required this.accentFill,
+    required this.tint,
+    required this.tickBox,
+    required this.edge,
+    required this.red,
+  });
 
-  /// The surface of a card, from its top left to its bottom right corner. The
-  /// picture behind the page shines through a little.
-  static const card = Color(0xBD161616);
-  static const cardEnd = Color(0xBD0E0E0E);
-  static const cardLine = Color(0x1FFFFFFF);
+  final Color background;
+  final Color card;
+  final Color line;
+  final Color raised;
+  final Color track;
+  final Color text;
+  final Color textMuted;
+  final Color accent;
+  final Color accentFill;
+  final Color tint;
+  final Color tickBox;
+  final Color edge;
+  final Color red;
 
-  /// Lighter boxes inside a card.
-  static const raised = Color(0x14FFFFFF);
-  static const raisedLine = Color(0x24FFFFFF);
-  static const field = Color(0x4D000000);
-  static const track = Color(0x29FFFFFF);
+  static const light = AppPalette(
+    background: Color(0xFFF5F5F6),
+    card: Color(0xFFFFFFFF),
+    line: Color(0xFFDEDEE2),
+    raised: Color(0xFFF5F5F6),
+    track: Color(0xFFE8E8EC),
+    text: Color(0xFF17171A),
+    textMuted: Color(0xFF5D5D66),
+    accent: Color(0xFF7A1730),
+    accentFill: Color(0xFF7A1730),
+    tint: Color(0xFFF8EEF1),
+    tickBox: Color(0xFF85858F),
+    edge: Color(0xFFB4B4BC),
+    red: Color(0xFFB3261E),
+  );
 
-  /// Menus and dialogs, which need a solid colour.
-  static const menu = Color(0xFF1E1E1E);
-
-  static const text = Color(0xFFFFFFFF);
-  static const textSoft = Color(0xFFF2F2F2);
-  static const textMuted = Color(0xFFD1D1D1);
-  static const textFaint = Color(0xFFC7C7C7);
-  static const label = Color(0xFFE5E5E5);
-
-  /// The burgundy itself, for areas with white text on them.
-  static const accentFill = Color(0xFF6D001A);
-  static const accentBackground = Color(0x996D001A);
-
-  /// A brighter burgundy: bars, dots and ticks would be too dark on black.
-  static const accent = Color(0xFFCC3355);
-
-  /// Light enough to read as text.
-  static const accentLight = Color(0xFFEBA7B3);
-
-  /// Text and ticks on top of [accent] and [accentFill].
-  static const onAccent = Color(0xFFFFFFFF);
-
-  /// What is done, reached or earned.
-  static const done = Color(0xFFFFFFFF);
-
-  static const red = Color(0xFFFF453A);
-  static const redLight = Color(0xFFFF7A6E);
-  static const redBackground = Color(0x29FF453A);
+  static const dark = AppPalette(
+    background: Color(0xFF0E0E10),
+    card: Color(0xFF17171A),
+    line: Color(0xFF2C2C31),
+    raised: Color(0xFF0E0E10),
+    track: Color(0xFF303036),
+    text: Color(0xFFF2F2F4),
+    textMuted: Color(0xFFA6A6AF),
+    accent: Color(0xFFEBA7B3),
+    accentFill: Color(0xFF98304B),
+    tint: Color(0xFF2B1A20),
+    tickBox: Color(0xFF7E7E88),
+    edge: Color(0xFF55555E),
+    red: Color(0xFFFF8A80),
+  );
 }
 
-/// The text colour of a [Tone]. Null is the normal text colour.
-Color? toneColor(Tone tone) => switch (tone) {
-  Tone.neutral => null,
-  Tone.active => AppColors.text,
-  Tone.good => AppColors.done,
-  Tone.attention => AppColors.accentLight,
-  Tone.bad => AppColors.redLight,
+/// The colours of the app right now: calm greys and one burgundy, which marks
+/// what is selected, ticked off or the main thing to tap. Only what is late or
+/// gets deleted is red.
+///
+/// They change with the look, so they can't be used in a `const` widget.
+abstract final class AppColors {
+  /// Set by `SriOsApp` before anything is drawn.
+  static AppPalette palette = AppPalette.light;
+
+  static Color get background => palette.background;
+  static Color get card => palette.card;
+
+  /// Around cards, and between the rows of a table.
+  static Color get line => palette.line;
+
+  /// Fields and boxes inside a card.
+  static Color get raised => palette.raised;
+
+  /// The empty part of a progress bar.
+  static Color get track => palette.track;
+  static Color get text => palette.text;
+  static Color get textMuted => palette.textMuted;
+
+  /// Burgundy text and icons.
+  static Color get accent => palette.accent;
+
+  /// Burgundy areas: [onAccent] goes on top of them.
+  static Color get accentFill => palette.accentFill;
+  static const onAccent = Color(0xFFFFFFFF);
+
+  /// Behind what is selected.
+  static Color get tint => palette.tint;
+
+  /// The line around an empty tick box.
+  static Color get tickBox => palette.tickBox;
+
+  /// The lines of the graph.
+  static Color get edge => palette.edge;
+  static Color get red => palette.red;
+  static Color get redBackground => palette.red.withValues(alpha: 0.1);
+}
+
+/// The text colour of a [Tone].
+Color toneColor(Tone tone) => switch (tone) {
+  Tone.neutral => AppColors.textMuted,
+  Tone.active || Tone.good => AppColors.text,
+  Tone.attention => AppColors.accent,
+  Tone.bad => AppColors.red,
 };

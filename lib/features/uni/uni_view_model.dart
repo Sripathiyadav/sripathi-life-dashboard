@@ -33,6 +33,28 @@ class UniState {
       uni.deadline.isEmpty || !uni.status.isOpen
       ? null
       : daysBetween(today, uni.deadline);
+
+  /// Days until the next open deadline, or null without one.
+  int? get daysToNext {
+    final days = [
+      for (final uni in data.unis)
+        if (daysLeft(uni) case final days? when days >= 0) days,
+    ]..sort();
+    return days.firstOrNull;
+  }
+
+  /// Also the ones that already have an answer.
+  int get submitted => data.unis
+      .where(
+        (uni) => const {
+          UniStatus.submitted,
+          UniStatus.admitted,
+          UniStatus.rejected,
+        }.contains(uni.status),
+      )
+      .length;
+  int get admitted =>
+      data.unis.where((uni) => uni.status == UniStatus.admitted).length;
 }
 
 final uniViewModelProvider =

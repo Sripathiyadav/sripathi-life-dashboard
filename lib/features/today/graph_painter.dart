@@ -6,8 +6,8 @@ import 'package:flutter/semantics.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/connection.dart';
 
-/// Draws the graph in white: a dot for every item, a larger one for the centre,
-/// thin arrows between linked ones, and as many names as fit.
+/// Draws the graph: a dot for every item, a burgundy one for the centre, thin
+/// lines between linked ones, and as many names as fit.
 class GraphPainter extends CustomPainter {
   GraphPainter({
     required this.graph,
@@ -37,13 +37,18 @@ class GraphPainter extends CustomPainter {
   /// be opened.
   final ValueChanged<LifeNode>? onOpen;
 
-  static const _color = Colors.white;
-  static const _radius = 4.0;
+  /// Another look has to be drawn again.
+  final _palette = AppColors.palette;
+
+  static const _radius = 3.0;
+
+  /// Whether others hang on it.
+  bool _isHub(LifeNode node) => graph.linkCount(node) > 1;
 
   double _radiusOf(LifeNode node) => node.kind == LifeKind.center
       ? names[node.id]!.width / 2 +
             6 // its name is inside
-      : _radius + math.min(3, (graph.linkCount(node) - 1) * 0.6);
+      : _radius + (_isHub(node) ? 2 : 0);
 
   /// Where a node is on the canvas, with room for names around it.
   static Offset spotOf(Offset place, Size size) {
@@ -73,16 +78,16 @@ class GraphPainter extends CustomPainter {
     final nodes = {for (final node in graph.nodes) node.id: node};
     for (final link in graph.links) {
       final isLit = selected != null && link.touches(selected.id);
-      _paintArrow(
+      _paintLine(
         canvas,
         spots[link.from]!,
         spots[link.to]!,
         _radiusOf(nodes[link.to]!),
         Paint()
-          ..strokeWidth = isLit ? 1.6 : 0.7
-          ..color = _color.withValues(
-            alpha: selected == null || isLit ? 1 : 0.2,
-          ),
+          ..strokeWidth = isLit ? 1.6 : 1
+          ..color = isLit
+              ? AppColors.accent
+              : AppColors.edge.withValues(alpha: selected == null ? 1 : 0.4),
       );
     }
 
@@ -118,7 +123,10 @@ class GraphPainter extends CustomPainter {
       if (box == null) continue;
       used.add(box);
       // Lines stop short of a name.
-      canvas.drawRect(box, Paint()..color = const Color(0xCC000000));
+      canvas.drawRect(
+        box,
+        Paint()..color = AppColors.card.withValues(alpha: 0.8),
+      );
       placed.add((text, box.topLeft));
     }
 
@@ -129,13 +137,20 @@ class GraphPainter extends CustomPainter {
         canvas.drawCircle(
           at,
           radius + 5,
-          Paint()..color = _color.withValues(alpha: 0.35),
+          Paint()..color = AppColors.accent.withValues(alpha: 0.35),
         );
       }
       canvas.drawCircle(
         at,
         radius,
-        Paint()..color = isDim(node) ? const Color(0xFF555555) : _color,
+        Paint()
+          ..color = node.kind == LifeKind.center
+              ? AppColors.accentFill
+              : isDim(node)
+              ? AppColors.edge
+              : _isHub(node)
+              ? AppColors.text
+              : AppColors.tickBox,
       );
     }
 
@@ -177,7 +192,7 @@ class GraphPainter extends CustomPainter {
     return boxes.reduce((a, b) => covered(b) < covered(a) ? b : a);
   }
 
-  static void _paintArrow(
+  static void _paintLine(
     Canvas canvas,
     Offset from,
     Offset to,
@@ -186,21 +201,14 @@ class GraphPainter extends CustomPainter {
   ) {
     final way = to - from;
     if (way.distance < _radius + toRadius) return;
-    final step = way / way.distance;
-    final tip = to - step * (toRadius + 2);
-    canvas.drawLine(from, tip, paint);
-    final side = Offset(-step.dy, step.dx) * 2.5;
-    final back = tip - step * 5;
-    canvas.drawPath(
-      Path()..addPolygon([tip, back + side, back - side], true),
-      paint,
-    );
+    canvas.drawLine(from, to - way / way.distance * toRadius, paint);
   }
 
   @override
   bool shouldRepaint(GraphPainter old) =>
       old.selected?.id != selected?.id ||
       old.graph != graph ||
+      old._palette != _palette ||
       old.zoom != zoom ||
       old.names != names;
 
@@ -230,10 +238,10 @@ class GraphPainter extends CustomPainter {
       oldDelegate.graph != graph;
 }
 
-/// The centre has its name in black on its white dot.
+/// The centre has its name in white on its burgundy dot.
 TextStyle graphNameStyle(LifeNode node, double size) => AppText.small.copyWith(
   fontSize: size,
   height: 1.15,
-  color: node.kind == LifeKind.center ? Colors.black : Colors.white,
-  fontWeight: node.kind == LifeKind.center ? FontWeight.w700 : null,
+  color: node.kind == LifeKind.center ? AppColors.onAccent : AppColors.text,
+  fontWeight: node.kind == LifeKind.center ? FontWeight.w600 : null,
 );

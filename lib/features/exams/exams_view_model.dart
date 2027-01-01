@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/page_view_model.dart';
@@ -24,20 +22,22 @@ class ExamsState {
 
   num get hoursStudied => openExams.fold(0, (sum, e) => sum + e.studyHours);
   num get hoursTarget => openExams.fold(0, (sum, e) => sum + e.targetHours);
-  num get hoursLeft => math.max(0, hoursTarget - hoursStudied);
 
   Exam? get next => rules.nextExam(exams, today);
   int? get daysToNext => next == null ? null : daysLeft(next!);
   bool get allDone => openExams.isEmpty;
-
-  /// True when exams are open but none of them has a date.
-  bool get noDates => !allDone && openExams.every((e) => e.date.isEmpty);
 
   /// Null when the exam is done or has no date.
   int? daysLeft(Exam exam) =>
       exam.done || exam.date.isEmpty ? null : daysBetween(today, exam.date);
 
   double? hoursPerDay(Exam exam) => rules.hoursPerDayNeeded(exam, today);
+
+  /// Per day for all open exams together. Null when none has a date.
+  double? get hoursNeeded {
+    final each = [for (final exam in openExams) ?hoursPerDay(exam)];
+    return each.isEmpty ? null : each.reduce((a, b) => a + b);
+  }
 }
 
 final examsViewModelProvider =

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,13 +6,14 @@ import 'package:go_router/go_router.dart';
 
 import '../shared/widgets/app_page.dart';
 import 'app_controller.dart';
+import 'app_header.dart';
 import 'app_router.dart';
-import 'page_background.dart';
 import 'phone_widget_controller.dart';
 import 'sync_controller.dart';
 import 'theme/app_theme.dart';
 
-/// The frame around every page: the page itself and the bar at the bottom.
+/// The frame around every page: the page itself and the menu, which
+/// is at the top of a wide screen and at the bottom of a phone.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.path, required this.child});
 
@@ -85,211 +85,71 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   Widget build(BuildContext context) {
     final isWide = AppPage.isWide(context);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const PageBackground(),
-        Scaffold(
-          backgroundColor: Colors.transparent,
-          extendBody: true,
-          body: isWide
-              ? Row(
-                  children: [
-                    _SideMenu(path: widget.path, onOpen: _open),
-                    Expanded(
-                      // Its own container, or the page would hide the menu
-                      // from screen readers.
-                      child: Semantics(container: true, child: widget.child),
-                    ),
-                  ],
-                )
-              : Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    widget.child,
-                    // A tap next to the open menu closes it.
-                    if (_moreOpen)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() => _moreOpen = false),
-                      ),
-                  ],
-                ),
-          bottomNavigationBar: isWide ? null : _bottomBar(),
-        ),
-      ],
+    return Scaffold(
+      body: Column(
+        children: [
+          if (isWide) LaptopHeader(path: widget.path, onOpen: _open),
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Its own container, or the page would hide the menu from
+                // screen readers.
+                Semantics(container: true, child: widget.child),
+                // A tap next to the open menu closes it.
+                if (_moreOpen && !isWide)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _moreOpen = false),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: isWide ? null : _bottomBar(),
     );
   }
 
   Widget _bottomBar() {
     final inMore = moreDestinations.any((page) => page.path == widget.path);
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      child: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppPage.maxWidth),
-          child: _GlassPanel(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_moreOpen) _MoreMenu(onOpen: _open),
-                Row(
-                  children: [
-                    for (final page in mainDestinations)
-                      _Tab(
-                        icon: page.icon,
-                        label: page.label,
-                        active: page.path == widget.path,
-                        onTap: () => _open(page),
-                      ),
-                    _Tab(
-                      icon: Icons.more_horiz,
-                      label: 'More',
-                      active: _moreOpen || inMore,
-                      onTap: () => setState(() => _moreOpen = !_moreOpen),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Frosted glass that blurs what moves behind it.
-class _GlassPanel extends StatelessWidget {
-  const _GlassPanel({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final corners = BorderRadius.circular(AppRadius.card);
-    return ClipRRect(
-      borderRadius: corners,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Material(
-          color: AppColors.cardEnd.withValues(alpha: 0.75),
-          shape: RoundedRectangleBorder(
-            borderRadius: corners,
-            side: const BorderSide(color: AppColors.cardLine),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-/// All pages in a menu on the left, for wide screens.
-class _SideMenu extends StatelessWidget {
-  const _SideMenu({required this.path, required this.onOpen});
-
-  final String path;
-  final ValueChanged<AppDestination> onOpen;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 8, 20),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: SizedBox(
-          width: 190,
-          child: _GlassPanel(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(10),
+    return Material(
+      color: AppColors.card,
+      shape: Border(top: BorderSide(color: AppColors.line)),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.s,
+                vertical: AppSpace.xs,
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 2,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
-                    child: Row(
-                      spacing: 10,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            color: AppColors.accentFill,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.bolt,
-                            size: 18,
-                            color: AppColors.onAccent,
-                          ),
+                  if (_moreOpen) _MoreMenu(path: widget.path, onOpen: _open),
+                  Row(
+                    children: [
+                      for (final page in mainDestinations)
+                        _Tab(
+                          icon: page.icon,
+                          label: page.label,
+                          active: page.path == widget.path,
+                          onTap: () => _open(page),
                         ),
-                        Expanded(
-                          child: Text(
-                            'Sri OS',
-                            style: AppText.title.copyWith(fontSize: 18),
-                          ),
-                        ),
-                      ],
-                    ),
+                      _Tab(
+                        icon: Icons.more_horiz,
+                        label: 'More',
+                        active: _moreOpen || inMore,
+                        onTap: () => setState(() => _moreOpen = !_moreOpen),
+                      ),
+                    ],
                   ),
-                  for (final page in [...mainDestinations, ...moreDestinations])
-                    _SideMenuItem(
-                      page: page,
-                      active: page.path == path,
-                      onTap: () => onOpen(page),
-                    ),
                 ],
               ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _SideMenuItem extends StatelessWidget {
-  const _SideMenuItem({
-    required this.page,
-    required this.active,
-    required this.onTap,
-  });
-
-  final AppDestination page;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? Colors.white : AppColors.textMuted;
-    return Semantics(
-      button: true,
-      selected: active,
-      label: page.label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: active ? AppColors.track : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.box),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            child: Row(
-              spacing: 12,
-              children: [
-                Icon(page.icon, size: 18, color: color),
-                Expanded(
-                  child: Text(
-                    page.label,
-                    style: AppText.body.copyWith(color: color),
-                  ),
-                ),
-              ],
             ),
           ),
         ),
@@ -312,80 +172,83 @@ class _Tab extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: Semantics(
-      button: true,
-      selected: active,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: InkWell(
+  Widget build(BuildContext context) {
+    final color = active ? AppColors.accent : AppColors.textMuted;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: label,
+        excludeSemantics: true,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Column(
-            spacing: 4,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: active ? AppColors.accentFill : Colors.transparent,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: active ? AppColors.onAccent : AppColors.textSoft,
-                ),
-              ),
-              FittedBox(
-                child: Text(
-                  label,
-                  style: AppText.small.copyWith(
-                    fontWeight: active ? FontWeight.w600 : null,
-                    color: active ? AppColors.accentLight : AppColors.textMuted,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.box),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 55),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpace.xs,
+              children: [
+                Icon(icon, size: 22, color: color),
+                FittedBox(
+                  child: Text(
+                    label,
+                    style: AppText.small.copyWith(
+                      fontSize: 12,
+                      height: 1.25,
+                      fontWeight: active ? FontWeight.w600 : null,
+                      color: color,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The pages behind "More", two per row.
 class _MoreMenu extends StatelessWidget {
-  const _MoreMenu({required this.onOpen});
+  const _MoreMenu({required this.path, required this.onOpen});
 
+  final String path;
   final ValueChanged<AppDestination> onOpen;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+    padding: const EdgeInsets.fromLTRB(
+      AppSpace.m,
+      AppSpace.m,
+      AppSpace.m,
+      AppSpace.xs,
+    ),
     child: LayoutBuilder(
-      builder: (context, constraints) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      builder: (context, box) => Wrap(
+        spacing: AppSpace.s,
+        runSpacing: AppSpace.s,
         children: [
           for (final page in moreDestinations)
             SizedBox(
-              width: (constraints.maxWidth - 8) / 2,
+              width: (box.maxWidth - AppSpace.s) / 2,
               child: OutlinedButton(
                 onPressed: () => onOpen(page),
                 style: OutlinedButton.styleFrom(
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.all(12),
+                  foregroundColor: page.path == path ? AppColors.accent : null,
+                  backgroundColor: page.path == path ? AppColors.tint : null,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.m,
+                    vertical: AppSpace.s,
+                  ),
                 ),
                 child: Row(
-                  spacing: 10,
+                  spacing: AppSpace.s,
                   children: [
-                    Icon(page.icon, size: 18),
+                    Icon(page.icon, size: 21),
                     Expanded(child: Text(page.label)),
                   ],
                 ),

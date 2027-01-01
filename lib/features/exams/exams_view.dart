@@ -5,11 +5,12 @@ import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/notion_links.dart';
 import '../../domain/models/exam.dart';
 import '../../domain/rules/dates.dart';
+import '../../domain/rules/review_rules.dart';
 import '../../domain/rules/xp_rules.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
-import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
-import '../../shared/widgets/progress_widgets.dart';
+import '../../shared/widgets/list_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'exam_details.dart';
 import 'exams_view_model.dart';
@@ -21,153 +22,129 @@ class ExamsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(examsViewModelProvider);
-    final daysToNext = state.daysToNext;
     final next = state.next;
+    final days = state.daysToNext;
+    final doneCount = state.exams.length - state.openExams.length;
 
     return AppPage(
-      title: 'Exam War Room',
-      subtitle:
-          '${state.exams.map((e) => e.name).join(' · ')}'
-          ' — Winter exams 2027',
-      fillsWidth: true,
-      firstColumn: [
-        WidgetGrid([
-          Spot.small(
-            NumberWidget(
-              title: next == null ? 'Next exam' : 'Next: ${next.name}',
-              value: daysToNext?.toString() ?? (state.allDone ? '–' : '?'),
-              caption: state.noDates ? 'set dates' : 'days left',
-              captionColor: state.noDates ? AppColors.redLight : null,
-              color: _urgencyColor(daysToNext),
-              onTap: next == null ? null : () => openExam(context, next.id),
-            ),
+      title: 'Exams',
+      subtitle: 'Days left, hours studied and hours needed',
+      action: const NotionButton(NotionLinks.exams),
+      children: [
+        StatsCard([
+          Stat(
+            'Next exam',
+            days == null ? '–' : '$days',
+            next != null && days != null
+                ? '${days == 1 ? 'day' : 'days'} to ${next.name}'
+                : state.allDone
+                ? 'all done'
+                : 'no date yet',
+            onTap: next == null ? null : () => openExam(context, next.id),
           ),
-          Spot.small(
-            NumberWidget(
-              title: 'Studied',
-              value: '${state.hoursStudied}h',
-              caption:
-                  'of ${state.hoursTarget}h, '
-                  '${percentOf(state.hoursStudied, state.hoursTarget)}%\n'
-                  '${state.hoursLeft}h to go',
-            ),
+          Stat(
+            'Studied',
+            '${numberText(state.hoursStudied)}h',
+            'of ${numberText(state.hoursTarget)}h',
           ),
-          for (final exam in state.exams)
-            Spot.medium(
-              _ExamWidget(
-                exam: exam,
-                daysLeft: state.daysLeft(exam),
-                hoursPerDay: state.hoursPerDay(exam),
-                onTap: () => openExam(context, exam.id),
-              ),
-            ),
-          if (state.noDates)
-            Spot.medium(
-              HomeWidget(
-                title: 'No exam dates set',
-                titleColor: AppColors.redLight,
-                child: const GlanceText(
-                  'Check your university portal TODAY. Tap each subject to add '
-                  "the date. The daily hours calculator won't work without it.",
-                ),
-              ),
-            ),
-          const Spot.large(_RecallRulesWidget()),
-          const Spot.medium(
-            HomeWidget(
-              title: 'Stars',
-              child: GlanceText(
-                'Saturn rewards the early starter. One past paper this week '
-                'beats a full weekend of re-reading later.',
-              ),
-            ),
+          Stat(
+            'Needed',
+            state.hoursNeeded == null
+                ? '–'
+                : '${state.hoursNeeded!.toStringAsFixed(1)}h',
+            'a day in total',
           ),
         ]),
-        const NotionLink(
-          url: NotionLinks.exams,
-          label: 'Open Exam War Room in Notion',
+        PageColumns([
+          PageColumn([
+            AppCard(
+              title: 'Subjects',
+              end: '$doneCount of ${state.exams.length} done',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpace.l,
+                children: [
+                  for (final exam in state.exams)
+                    _ExamLine(
+                      exam: exam,
+                      daysLeft: state.daysLeft(exam),
+                      hoursPerDay: state.hoursPerDay(exam),
+                    ),
+                ],
+              ),
+            ),
+          ], width: 1.618),
+          PageColumn([
+            AppCard(
+              title: 'Active recall rules',
+              child: RowList([for (final rule in _rules) ListRow(rule)]),
+            ),
+          ]),
+        ]),
+        const StarCard(
+          'Saturn rewards the early starter. One past paper this week beats a '
+          'full weekend of re-reading later.',
         ),
       ],
     );
   }
 
-  static Color _urgencyColor(int? days) {
-    if (days == null) return AppColors.textFaint;
-    if (days <= 7) return AppColors.redLight;
-    if (days <= 14) return AppColors.accentLight;
-    return AppColors.text;
-  }
+  static const _rules = [
+    'Write from memory first, then check.',
+    'Past papers before notes.',
+    'Teach it out loud.',
+    'Hardest subject first, while your brain is fresh.',
+    'Avoid re-reading your notes.',
+    'Avoid highlighting.',
+  ];
 }
 
-class _ExamWidget extends StatelessWidget {
-  const _ExamWidget({
+class _ExamLine extends StatelessWidget {
+  const _ExamLine({
     required this.exam,
     required this.daysLeft,
     required this.hoursPerDay,
-    required this.onTap,
   });
 
   final Exam exam;
   final int? daysLeft;
   final double? hoursPerDay;
-  final VoidCallback onTap;
+
+  /// From here on the date is red.
+  static const _soon = 7;
 
   @override
   Widget build(BuildContext context) {
-    final percent = percentOf(exam.studyHours, exam.targetHours);
     final daysLeft = this.daysLeft;
     final hoursPerDay = this.hoursPerDay;
-    return ItemWidget(
-      onTap: onTap,
-      faded: exam.done,
-      leading: ProgressRing(
-        percent: exam.done ? 100 : percent,
-        done: exam.done,
-        color: exam.done ? AppColors.done : AppColors.accent,
-      ),
-      title: exam.name,
-      lines: [
-        ('${exam.studyHours}h / ${exam.targetHours}h', null),
-        if (exam.done)
-          ('Exam done', AppColors.done)
-        else if (daysLeft == null)
-          ('No exam date', AppColors.redLight)
-        else
-          (
-            '${fullDate(exam.date)} · ${deadlineLabel(daysLeft)}',
-            daysLeft <= 7
-                ? AppColors.redLight
-                : daysLeft <= 14
-                ? AppColors.accentLight
-                : null,
-          ),
-        if (hoursPerDay != null)
-          (
-            '${hoursPerDay.toStringAsFixed(1)}h/day needed',
-            hoursPerDayColor(hoursPerDay),
-          ),
-      ],
+    return ProgressLine(
+      name: exam.name,
+      percent: exam.done ? 100 : percentOf(exam.studyHours, exam.targetHours),
+      end: exam.done
+          ? 'Done'
+          : '${numberText(exam.studyHours)} of '
+                '${numberText(exam.targetHours)}h',
+      sub: exam.done
+          ? 'Exam done'
+          : daysLeft == null
+          ? 'No exam date yet'
+          : '${fullDate(exam.date)}, ${deadlineLabel(daysLeft)}',
+      subColor: !exam.done && (daysLeft == null || daysLeft <= _soon)
+          ? AppColors.red
+          : null,
+      subEnd: exam.done
+          ? ''
+          : hoursPerDay != null
+          ? '${hoursPerDay.toStringAsFixed(1)}h a day'
+          : daysLeft == null
+          ? 'Add the date'
+          : '',
+      subEndColor: hoursPerDay != null && hoursPerDay > criticalHours
+          ? AppColors.red
+          : null,
+      onTap: () => openExam(context, exam.id),
     );
   }
-}
-
-class _RecallRulesWidget extends StatelessWidget {
-  const _RecallRulesWidget();
-
-  static const _rules = [
-    'Avoid highlighting: passive, zero retention.',
-    'Avoid re-reading notes: false familiarity.',
-    'Write concepts from memory first, then check.',
-    'Feynman technique — teach it out loud.',
-    'Past papers > notes. Always.',
-    'Hardest subject first when brain is fresh.',
-  ];
-
-  @override
-  Widget build(BuildContext context) => HomeWidget(
-    title: 'Active recall rules',
-    child: GlanceText(_rules.join('\n\n')),
-  );
 }
 
 /// Shows one exam.

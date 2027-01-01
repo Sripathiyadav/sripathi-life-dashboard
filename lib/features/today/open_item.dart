@@ -13,7 +13,7 @@ import '../jobs/jobs_view.dart';
 import '../money/money_view.dart';
 import '../projects/projects_view.dart';
 import '../uni/uni_view.dart';
-import 'what_if_widget.dart';
+import 'what_if_tree.dart';
 
 /// Opens the item behind a point of the graph, on top of Today.
 void openItem(BuildContext context, AppData data, LifeNode node) {

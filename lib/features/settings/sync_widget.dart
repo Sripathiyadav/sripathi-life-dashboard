@@ -4,54 +4,61 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/sync_controller.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/sync_state.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'settings_view_model.dart';
 
 /// Login, and whether this device is up to date.
-class SyncWidget extends ConsumerWidget {
-  const SyncWidget({super.key});
+class SyncCard extends StatelessWidget {
+  const SyncCard({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const AppCard(title: 'Sync', child: SyncDetails());
+}
+
+/// The content of a [SyncCard], which Settings shows together with other things.
+class SyncDetails extends ConsumerWidget {
+  const SyncDetails({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sync = ref.watch(syncControllerProvider);
     final controller = ref.read(syncControllerProvider.notifier);
 
-    return HomeWidget(
-      title: 'Sync',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: GlanceText(_text(sync))),
-          if (sync.status == SyncStatus.signedOut)
-            FilledButton(
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final message = await controller.signIn();
-                if (message != null) {
-                  messenger.showSnackBar(SnackBar(content: Text(message)));
-                }
-              },
-              child: const Text('Sign in with Google'),
-            ),
-          if (sync.isSignedIn)
-            EqualRow(
-              children: [
-                if (sync.here != null)
-                  FilledButton(
-                    onPressed: () => _openChoice(context, ref),
-                    child: const Text('Choose'),
-                  ),
-                OutlinedButton(
-                  onPressed: controller.signOut,
-                  child: const Text('Sign out'),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.m,
+      children: [
+        Text(_text(sync), style: AppText.small),
+        if (sync.status == SyncStatus.signedOut)
+          FilledButton(
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final message = await controller.signIn();
+              if (message != null) {
+                messenger.showSnackBar(SnackBar(content: Text(message)));
+              }
+            },
+            child: const Text('Sign in with Google'),
+          ),
+        if (sync.isSignedIn)
+          EqualRow(
+            children: [
+              if (sync.here != null)
+                FilledButton(
+                  onPressed: () => _openChoice(context, ref),
+                  child: const Text('Choose'),
                 ),
-              ],
-            ),
-        ],
-      ),
+              OutlinedButton(
+                onPressed: controller.signOut,
+                child: const Text('Sign out'),
+              ),
+            ],
+          ),
+      ],
     );
   }
 
@@ -68,7 +75,7 @@ class SyncWidget extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              const Text(
+              Text(
                 'It is used on all your devices. The other one is replaced.',
                 style: AppText.small,
               ),
@@ -94,15 +101,15 @@ class SyncWidget extends ConsumerWidget {
   static String _text(SyncState sync) => switch (sync.status) {
     SyncStatus.notSetUp =>
       'Sync is not set up yet. Everything stays in this browser.',
-    SyncStatus.starting => 'Starting…',
+    SyncStatus.starting => 'Starting...',
     SyncStatus.signedOut =>
       'This device is not syncing. Sign in on each device, and on the iPhone '
           'in the Home Screen app itself.',
     SyncStatus.needsChoice =>
       'This device and your account both have progress. Choose which one to '
           'keep.',
-    SyncStatus.syncing => 'Syncing · ${sync.email}',
-    SyncStatus.synced => 'Up to date · ${sync.email}',
+    SyncStatus.syncing => 'Syncing with ${sync.email}',
+    SyncStatus.synced => 'Up to date, ${sync.email}',
     SyncStatus.offline =>
       'No connection. Your changes are safe on this device and are sent '
           'later.',
@@ -172,12 +179,12 @@ class _Choice extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: AppText.label),
+            Text(title, style: AppText.small),
             Text('${progress.totalXp} XP', style: AppText.strong),
             Text(
               progress.lastActive.isEmpty
                   ? 'Streak ${progress.streak}'
-                  : 'Streak ${progress.streak} · last used ${progress.lastActive}',
+                  : 'Streak ${progress.streak}, last used ${progress.lastActive}',
               style: AppText.small,
             ),
           ],

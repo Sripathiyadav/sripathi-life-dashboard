@@ -7,6 +7,7 @@ import '../features/exams/exams_view.dart';
 import '../features/goals/goals_view.dart';
 import '../features/habits/habits_view.dart';
 import '../features/jobs/jobs_view.dart';
+import '../features/journal/journal_view.dart';
 import '../features/money/money_view.dart';
 import '../features/projects/projects_view.dart';
 import '../features/settings/settings_view.dart';
@@ -17,17 +18,27 @@ import 'app_shell.dart';
 
 /// One page of the app: its web address, its tab and its screen.
 class AppDestination {
-  const AppDestination(this.path, this.icon, this.label, this.view);
+  const AppDestination(
+    this.path,
+    this.icon,
+    this.label,
+    this.view, {
+    this.isInLaptopMenu = false,
+  });
 
   final String path;
   final IconData icon;
   final String label;
   final Widget view;
+
+  /// For a page behind "More": a wide screen has room for it in the menu.
+  final bool isInLaptopMenu;
 }
 
-/// The tabs in the bar at the bottom.
+/// The tabs at the bottom of a phone, and the first ones in the menu of a wide
+/// screen.
 const mainDestinations = [
-  AppDestination('/', Icons.bolt_outlined, 'Today', TodayView()),
+  AppDestination('/', Icons.wb_sunny_outlined, 'Today', TodayView()),
   AppDestination(
     '/calendar',
     Icons.calendar_month_outlined,
@@ -46,14 +57,16 @@ const mainDestinations = [
 
 /// The pages behind "More".
 const moreDestinations = [
-  AppDestination('/jobs', Icons.work_outline, 'Jobs', JobsView()),
-  AppDestination('/uni', Icons.account_balance_outlined, 'Uni', UniView()),
   AppDestination(
     '/money',
     Icons.account_balance_wallet_outlined,
     'Money',
     MoneyView(),
+    isInLaptopMenu: true,
   ),
+  AppDestination('/journal', Icons.edit_outlined, 'Journal', JournalView()),
+  AppDestination('/jobs', Icons.work_outline, 'Jobs', JobsView()),
+  AppDestination('/uni', Icons.account_balance_outlined, 'Uni', UniView()),
   AppDestination(
     '/habits',
     Icons.emoji_events_outlined,

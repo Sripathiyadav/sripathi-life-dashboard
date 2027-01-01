@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/rules/dates.dart';
 import 'app_card.dart';
+import 'app_page.dart';
 
 /// A [SmallLabel] with a field below it.
 class Labelled extends StatelessWidget {
@@ -59,7 +60,7 @@ class AppTextField extends StatelessWidget {
         if (numbersOnly)
           FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d*')),
       ],
-      style: AppText.small.copyWith(color: AppColors.text),
+      style: AppText.body,
       decoration: InputDecoration(hintText: hint, hintMaxLines: 2),
     ),
   );
@@ -169,10 +170,10 @@ class _PickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.field,
+    color: AppColors.raised,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.box),
-      side: const BorderSide(color: AppColors.track),
+      side: BorderSide(color: AppColors.line),
     ),
     clipBehavior: Clip.antiAlias,
     child: Row(
@@ -184,16 +185,16 @@ class _PickerField extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(AppSpace.m),
                 child: Row(
                   spacing: 8,
                   children: [
-                    Icon(icon, size: 14, color: AppColors.textMuted),
+                    Icon(icon, size: 18, color: AppColors.textMuted),
                     Expanded(
                       child: Text(
                         text.isEmpty ? emptyText : text,
-                        style: AppText.small.copyWith(
-                          color: text.isEmpty ? null : AppColors.text,
+                        style: AppText.body.copyWith(
+                          color: text.isEmpty ? AppColors.textMuted : null,
                         ),
                       ),
                     ),
@@ -208,7 +209,7 @@ class _PickerField extends StatelessWidget {
             onPressed: onClear,
             tooltip: 'Clear ${name.toLowerCase()}',
             visualDensity: VisualDensity.compact,
-            iconSize: 14,
+            iconSize: 18,
             icon: const Icon(Icons.close),
           ),
       ],
@@ -235,23 +236,23 @@ class AppDropdown<T> extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: name,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
       decoration: BoxDecoration(
-        color: AppColors.field,
+        color: AppColors.raised,
         borderRadius: BorderRadius.circular(AppRadius.box),
-        border: Border.all(color: AppColors.track),
+        border: Border.all(color: AppColors.line),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
           value: value,
           isExpanded: true,
           isDense: true,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          dropdownColor: AppColors.menu,
-          style: AppText.small.copyWith(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.m),
+          dropdownColor: AppColors.card,
+          style: AppText.body.copyWith(
             fontFamily: AppTheme.font,
             fontFamilyFallback: AppTheme.fallbackFonts,
-            color: AppColors.textSoft,
+            color: AppColors.text,
           ),
           items: [
             for (final option in options.entries)
@@ -287,23 +288,19 @@ class ChoicePill extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected
-          ? AppColors.accentFill
-          : Color.alphaBlend(AppColors.raised, AppColors.card),
+      color: selected ? AppColors.tint : AppColors.card,
       clipBehavior: Clip.antiAlias,
       shape: StadiumBorder(
-        side: BorderSide(
-          color: selected ? AppColors.accentFill : AppColors.raisedLine,
-        ),
+        side: BorderSide(color: selected ? AppColors.accent : AppColors.line),
       ),
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           child: Text(
             text,
-            style: AppText.small.copyWith(
-              color: selected ? AppColors.onAccent : AppColors.textSoft,
+            style: AppText.body.copyWith(
+              color: selected ? AppColors.accent : AppColors.text,
               fontWeight: selected ? FontWeight.w600 : null,
             ),
           ),
@@ -361,7 +358,8 @@ class _QuickAddFieldState extends State<QuickAddField> {
       IconButton.filled(
         onPressed: _add,
         tooltip: 'Add',
-        icon: const Icon(Icons.add, size: 18),
+        style: IconButton.styleFrom(foregroundColor: AppColors.onAccent),
+        icon: const Icon(Icons.add, size: 21),
       ),
     ],
   );
@@ -384,7 +382,7 @@ Future<bool> confirmDelete(
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
+            style: TextButton.styleFrom(foregroundColor: AppColors.red),
             child: Text(action),
           ),
         ],
@@ -392,40 +390,175 @@ Future<bool> confirmDelete(
     ) ??
     false;
 
-/// A month with a button on each side to change it.
-class MonthSwitch extends StatelessWidget {
-  const MonthSwitch({
+/// A round button with a line around it.
+class RoundButton extends StatelessWidget {
+  const RoundButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+
+  /// Null when it has nothing to do right now.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton.outlined(
+    onPressed: onTap,
+    tooltip: label,
+    style: IconButton.styleFrom(
+      foregroundColor: AppColors.text,
+      backgroundColor: AppColors.card,
+      side: BorderSide(color: AppColors.line),
+      padding: EdgeInsets.zero,
+      fixedSize: Size.square(AppTheme.controlHeight(AppPage.isWide(context))),
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    icon: Icon(icon, size: 20),
+  );
+}
+
+/// A month or a day with a button on each side to change it. A tap on the name
+/// goes back to now.
+class StepSwitch extends StatelessWidget {
+  const StepSwitch({
     super.key,
     required this.text,
+    required this.unit,
     required this.onPrevious,
     required this.onNext,
-    this.trailing,
+    this.onNow,
   });
 
   final String text;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
 
-  /// At the end of the line.
-  final Widget? trailing;
+  /// "month" or "day".
+  final String unit;
+  final VoidCallback onPrevious;
+  final VoidCallback? onNext;
+
+  /// Null while it already shows now.
+  final VoidCallback? onNow;
 
   @override
   Widget build(BuildContext context) => Row(
-    spacing: 4,
+    mainAxisSize: MainAxisSize.min,
+    spacing: AppSpace.s,
     children: [
-      IconButton.filledTonal(
-        onPressed: onPrevious,
-        tooltip: 'Previous month',
-        icon: const Icon(Icons.chevron_left),
+      RoundButton(
+        icon: Icons.chevron_left,
+        label: 'Previous $unit',
+        onTap: onPrevious,
       ),
-      IconButton.filledTonal(
-        onPressed: onNext,
-        tooltip: 'Next month',
-        icon: const Icon(Icons.chevron_right),
+      Flexible(
+        child: Tooltip(
+          message: onNow == null ? '' : 'Back to this $unit',
+          child: InkWell(
+            onTap: onNow,
+            borderRadius: BorderRadius.circular(AppSpace.s),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 120),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.xs),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: AppText.strong,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      const SizedBox(width: 6),
-      Expanded(child: Text(text, style: AppText.title.copyWith(fontSize: 19))),
-      ?trailing,
+      RoundButton(
+        icon: Icons.chevron_right,
+        label: 'Next $unit',
+        onTap: onNext,
+      ),
     ],
   );
+}
+
+/// A few choices in one capsule, of which one is selected.
+class PillGroup<T> extends StatelessWidget {
+  const PillGroup({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  /// Value -> what is shown.
+  final Map<T, String> options;
+  final T selected;
+  final ValueChanged<T> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = AppTheme.controlHeight(AppPage.isWide(context));
+    return Align(
+      alignment: Alignment.centerLeft,
+      heightFactor: 1,
+      // Shrinks a little on a narrow phone.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(height / 2 + AppSpace.xs),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.xs),
+            child: Row(
+              spacing: AppSpace.xs,
+              children: [
+                for (final MapEntry(:key, :value) in options.entries)
+                  Semantics(
+                    button: true,
+                    selected: key == selected,
+                    child: Material(
+                      color: key == selected
+                          ? AppColors.tint
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(height / 2),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => onSelect(key),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: height),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppPage.isWide(context) ? 17 : 13,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              child: Text(
+                                value,
+                                style: AppText.body.copyWith(
+                                  color: key == selected
+                                      ? AppColors.accent
+                                      : AppColors.textMuted,
+                                  fontWeight: key == selected
+                                      ? FontWeight.w600
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

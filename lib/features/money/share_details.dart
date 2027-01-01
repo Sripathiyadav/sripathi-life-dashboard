@@ -39,7 +39,7 @@ class ShareDetails extends StatelessWidget {
             Text(
               share.isSettled ? 'paid back' : 'owes ${euros(share.left)}',
               style: AppText.small.copyWith(
-                color: share.isSettled ? AppColors.done : AppColors.textSoft,
+                color: share.isSettled ? AppColors.text : AppColors.text,
               ),
             ),
           ],

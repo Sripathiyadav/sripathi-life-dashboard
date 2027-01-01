@@ -6,52 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/what_if.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/sheet.dart';
 import 'what_if_view_model.dart';
 
-/// A parking place for "what if" thoughts: the open questions and a field for
-/// a new one. A tap opens the whole tree.
-class WhatIfWidget extends ConsumerWidget {
-  const WhatIfWidget({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(whatIfViewModelProvider);
-    final viewModel = ref.read(whatIfViewModelProvider.notifier);
-    final open = [
-      for (final question in state.questions)
-        if (!question.settled) question,
-    ];
-    return HomeWidget(
-      title: open.isEmpty ? 'What if...' : 'What if... · ${open.length}',
-      onTap: () => openWhatIfs(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          Expanded(
-            child: open.isEmpty
-                ? const GlanceText('Park the worry here and go back to work.')
-                : FitRows(
-                    minHeight: 20,
-                    maxHeight: 24,
-                    rows: [
-                      for (final question in open.reversed)
-                        GlanceRow(question.text),
-                    ],
-                  ),
-          ),
-          QuickAddField(hint: 'What if...', onAdd: viewModel.add),
-        ],
-      ),
-    );
-  }
-}
-
+/// Opens all the parked questions.
 void openWhatIfs(BuildContext context) => openSheet(
   context,
-  (_, _) => const SheetContent(title: 'What if...', child: _Tree()),
+  (_, _) => const SheetContent(title: 'What if', child: _Tree()),
 );
 
 /// All questions. Tapping + on one adds another below it, so a thought can
@@ -67,7 +28,7 @@ class _Tree extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 8),
           child: Text(
             'Tap + on a question to let it branch.',
@@ -145,7 +106,7 @@ class _QuestionRow extends StatelessWidget {
                     ? '${question.text} (${row.childCount})'
                     : question.text,
                 style: AppText.body.copyWith(
-                  color: question.settled ? AppColors.textFaint : null,
+                  color: question.settled ? AppColors.textMuted : null,
                   decoration: question.settled
                       ? TextDecoration.lineThrough
                       : null,
@@ -158,14 +119,14 @@ class _QuestionRow extends StatelessWidget {
             tooltip: 'Add a question below',
             visualDensity: VisualDensity.compact,
             iconSize: 20,
-            color: AppColors.accentLight,
+            color: AppColors.accent,
             icon: const Icon(Icons.add),
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: 'More for this question',
             iconSize: 18,
             iconColor: AppColors.textMuted,
-            color: AppColors.menu,
+            color: AppColors.card,
             onSelected: (action) => action(),
             itemBuilder: (_) => [
               PopupMenuItem(

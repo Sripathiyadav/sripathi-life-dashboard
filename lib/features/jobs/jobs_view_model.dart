@@ -27,7 +27,28 @@ class JobsState {
       if (job.status == status) job,
   ];
 
-  bool get isEmpty => _ofKind.isEmpty;
+  /// What needs you first: an interview, then what is still to send.
+  List<JobApplication> get jobs => [
+    for (final status in const [
+      JobStatus.interview,
+      JobStatus.offer,
+      JobStatus.saved,
+      JobStatus.applied,
+      JobStatus.rejected,
+    ])
+      ...withStatus(status),
+  ];
+
+  /// Days until the next interview, or null without one.
+  int? get daysToInterview {
+    final days = [
+      for (final job in _ofKind)
+        if (job.interviewDate.compareTo(today) >= 0)
+          daysBetween(today, job.interviewDate),
+    ]..sort();
+    return days.firstOrNull;
+  }
+
   int get interviews => withStatus(JobStatus.interview).length;
   int get waiting => withStatus(JobStatus.applied).length;
   int get sentThisWeek {

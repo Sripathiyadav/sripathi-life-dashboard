@@ -7,16 +7,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Sri's life dashboard">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Sri OS">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#F5F5F6">
   <title>⚡ Sri OS</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
   <!-- The iPhone takes no SVG for the Home Screen. -->
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
-  <!-- Dark from the first moment, while the app is loading. -->
-  <style>body { background: #000000; }</style>
+  <!-- The right background from the first moment, while the app is loading. -->
+  <style>
+    html { color-scheme: light; background: #F5F5F6; }
+    html.dark { color-scheme: dark; background: #0E0E10; }
+  </style>
+  <script>
+    // The choice in Settings, or what the device uses. See AppPalette.
+    (function () {
+      var system = matchMedia('(prefers-color-scheme: dark)');
+      function show() {
+        var choice = null;
+        try { choice = JSON.parse(localStorage.getItem('sri_appearance')); } catch (_) {}
+        var dark = choice === 'dark' || (choice !== 'light' && system.matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.querySelector('meta[name=theme-color]').content = dark ? '#0E0E10' : '#F5F5F6';
+      }
+      show();
+      system.addEventListener('change', show);
+    })();
+  </script>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

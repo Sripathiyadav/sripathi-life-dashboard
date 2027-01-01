@@ -6,18 +6,19 @@ projects, exams, goals, plans, jobs, money and content in one place.
 
 | Page | What it does |
 |---|---|
-| ⚡ Today | One main task, the to-dos of a work, free or exam day, extra to-dos that stay until you tick them off or delete them, and a black and white graph that connects your items to 2027 in the centre. Late things, what comes up next and "What if" questions are below. |
+| ⚡ Today | The money spent and left this month, the kind of day, and a graph that connects your items to 2027 in the centre. Below it the to-dos: your main task, the habits of a work, free or exam day, and your own, which come back every day. Extra to-dos stay until you tick them off or delete them. What is late and what comes up next, "What if" questions, a line for the journal and the star. |
 | 🗓️ Calendar | A whole month, and next to it one list of every plan, exam, interview and deadline that comes up. Tap a day to add a plan, or to mark it as a work day. Counts your work days of the year against the 140 a student visa allows. |
 | 🎯 Goals | Goals for 2027. One that belongs to a habit counts itself. |
 | 📦 Projects | Progress, status, deadline and next action |
 | 📚 Exams | Study hours, and how many a day are still needed |
 | 💼 Jobs | Companies, status of each application, and interview prep |
 | 🏛️ Uni | Programs with deadline, requirements, link and the uni-assist status |
-| 💶 Money | What you spent, where and when. Bills you paid for a group, and who still owes you. Loan, rent and income. |
+| 💶 Money | What you spent, earned and have left each month, where and when. Bills you paid for a group, and who still owes you. Loan, rent and income. |
 | 🏆 Habits | All habits and the level map |
 | 📱 Content | From idea to posted. Some ideas come with finished carousel slides. |
 | 🌙 Weekly review | One question at a time, with the week's numbers filled in |
-| ⚙️ Settings | Backup, restore, daily reminder and reset |
+| ✏️ Journal | A few lines about each day, with a search through the earlier ones |
+| ⚙️ Settings | Light or dark, sync, the iPhone widget, backup, restore, daily reminder and reset |
 
 ## Run it
 
@@ -52,13 +53,22 @@ lib/
 └── shared/     widgets that several pages use
 ```
 
-### The widgets
+### The look
 
-Every page is a grid of widgets like on an iPhone home screen, in three sizes:
-`Spot.small`, `Spot.medium` and `Spot.large`. `WidgetGrid` in
-`shared/widgets/home_widget.dart` puts each one in the first free place, so they
-arrange themselves on every screen. A widget only shows the essentials; a tap
-opens the rest with `openSheet` from `shared/widgets/sheet.dart`.
+Every page is made of the same few parts, in `shared/widgets/`. Use them for
+anything new, so that everything keeps matching:
+
+- `AppPage` has the title and `PageColumns`, which puts cards side by side on the
+  laptop and below each other on the phone.
+- `AppCard` is a box. With `onAdd` it gets the round plus at the bottom right,
+  the one way to add something.
+- `ListRow`, `ProgressLine` and `AppTable` fill a card, `StatsCard` shows numbers.
+- A tap opens the details with `openSheet`.
+
+Spaces are 5, 8, 13, 21, 34 or 55 (`AppSpace`): each is about 1.618 times the one
+before it, the golden ratio. Text is 13, 16, 21 or 34 (`AppText`).
+Burgundy is only for what is chosen or done, for progress, and for the main
+button. `AppColors` has every colour twice, for light and for dark.
 
 ### How a tap travels (MVVM)
 
@@ -85,7 +95,7 @@ All paths are inside `lib/`.
 | Content ideas and their slides | `domain/catalogue/content_plan.dart` |
 | Kinds of income and spending | `domain/catalogue/money_categories.dart` |
 | What the graph connects | `domain/rules/connection_rules.dart` and `domain/catalogue/connections.dart`, also the name in the centre |
-| Order and sizes of the widgets on Today | `features/today/today_view.dart` |
+| Order of the cards on Today | `features/today/today_view.dart` |
 | Work days: the limit, and the month the year starts | `domain/rules/work_day_rules.dart` |
 | Interview prep | `domain/catalogue/interview_prep.dart` |
 | When the daily reminder comes | `domain/rules/reminder_rules.dart` |
@@ -94,9 +104,9 @@ All paths are inside `lib/`.
 | When a goal counts itself | `domain/rules/goal_rules.dart` |
 | The questions of the Sunday review | `ReviewQuestion` in `features/weekly/weekly_view_model.dart` |
 | Links to Notion | `domain/catalogue/notion_links.dart` |
-| Colours and text sizes | `app/theme/`. Black, burgundy and white; a brighter red only for what is late |
-| Icons of habits and money kinds | `shared/widgets/item_icons.dart` |
-| The pattern behind the pages | `app/page_background.dart` and `tool/pattern.py`, which draws it |
+| Colours and text sizes | `app/theme/`, light and dark next to each other. A brighter red is only for what is late |
+| The questions that help to start in the journal | `features/journal/journal_view.dart` |
+| Icons of money kinds | `shared/widgets/item_icons.dart` |
 
 Never change the `id` of a habit, project or exam: your progress is saved under
 it. To take a project off the board, set `isRetired: true` instead of deleting
@@ -132,8 +142,8 @@ address, import a backup.
 
 ## Sync
 
-- **What is shared:** everything except the daily reminder, which every device
-  has for itself.
+- **What is shared:** everything except the daily reminder and the choice of light
+  or dark, which every device has for itself.
 - **How:** the saved data is cut into small records, such as one plan or one
   day. For each one the app remembers what the device and the account had in
   common last, so it knows who changed what.
@@ -163,7 +173,8 @@ It runs in the free app Scriptable, with the script in `assets/phone_widget/`.
 Set it up under Settings, which copies the script with its secret key.
 
 - **What it shows:** `domain/rules/phone_widget_rules.dart` picks it. The
-  widget lists the open to-dos: the main task, the habits and the extra ones.
+  widget lists the open to-dos: the main task, the habits, your own
+  daily ones and the extra ones.
   The large and the full-page size also show the calendar, with the events of
   the iPhone's own calendar. Money, jobs and universities stay out.
 - **How it gets there:** the app saves that summary in Firebase whenever it has

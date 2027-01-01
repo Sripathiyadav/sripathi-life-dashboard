@@ -1,5 +1,4 @@
 import 'package:sri_os/features/today/graph_layout.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sri_os/domain/catalogue/habits.dart';
 import 'package:sri_os/domain/models/app_data.dart';
@@ -14,6 +13,7 @@ import 'package:sri_os/domain/models/project.dart';
 import 'package:sri_os/domain/models/reminder.dart';
 import 'package:sri_os/domain/models/skip_passes.dart';
 import 'package:sri_os/domain/models/what_if.dart';
+import 'package:sri_os/domain/rules/journal_rules.dart';
 import 'package:sri_os/domain/rules/calendar_rules.dart';
 import 'package:sri_os/domain/rules/connection_rules.dart';
 import 'package:sri_os/domain/rules/dates.dart';
@@ -28,7 +28,6 @@ import 'package:sri_os/domain/rules/streak_rules.dart';
 import 'package:sri_os/domain/rules/what_if_rules.dart';
 import 'package:sri_os/domain/rules/work_day_rules.dart';
 import 'package:sri_os/domain/rules/xp_rules.dart';
-import 'package:sri_os/shared/widgets/home_widget.dart';
 import 'package:sri_os/domain/models/uni_application.dart';
 import 'package:sri_os/domain/rules/uni_rules.dart';
 
@@ -55,19 +54,12 @@ void main() {
     expect(weekDays('2027-01-03').first, '2026-12-28');
     expect(weekDays('2027-01-03').last, '2027-01-03');
     expect(longDate('2026-12-25'), 'Friday, 25 December');
-    expect([4, 5, 12, 17, 22].map(greeting), [
-      'Good night',
-      'Good morning',
-      'Good afternoon',
-      'Good evening',
-      'Good night',
-    ]);
     expect(addMonths('2026-12', 1), '2027-01');
     expect(addMonths('2027-01', -13), '2025-12');
     expect([3, 0, -116].map(deadlineLabel), [
-      '3d left',
+      '3 days left',
       'due today',
-      '116d overdue',
+      '116 days late',
     ]);
   });
 
@@ -538,29 +530,49 @@ void main() {
     expect(mentions('Anything', ' '), isFalse);
   });
 
-  test('widgets fill the first free place on the grid', () {
-    const child = SizedBox();
-    const spots = [
-      Spot.medium(child),
-      Spot.large(child),
-      Spot.large(child, topRight: true),
-      Spot.small(child),
-      Spot.small(child),
+  test('a daily to-do comes back the next day and gives no XP', () {
+    var data = addDaily(
+      const AppData(day: DayLog(date: '2026-12-25')),
+      id: 7,
+      text: ' Read ',
+    );
+    data = addDaily(data, id: 8, text: '  '); // nothing typed
+    expect(data.dailies.single.text, 'Read');
+    data = toggleDaily(data, data.dailies.single);
+    expect(data.day.done, {'daily:7'});
+    expect(data.totalXp, 0);
+    expect(toggleDaily(data, data.dailies.single).day.done, isEmpty);
+    final tomorrow = openDay(
+      data.copyWith(day: const DayLog(date: '2026-12-26')),
+    );
+    expect(tomorrow.dailies.single.text, 'Read');
+    expect(tomorrow.day.done, isEmpty);
+    final without = deleteDaily(data, data.dailies.single);
+    expect(without.dailies, isEmpty);
+    expect(without.day.done, isEmpty);
+  });
+
+  test('the journal has one entry per day', () {
+    var data = const AppData(day: DayLog(date: '2026-12-25'));
+    data = writeJournal(data, '2026-12-24', '\nSnow.\nThen tea.');
+    data = writeJournal(data, '2026-12-25', 'Sun');
+    data = writeJournal(data, '2026-12-25', 'Sun and wind');
+    expect(data.journal, hasLength(2));
+    expect(journalTextOf(data, '2026-12-25'), 'Sun and wind');
+    expect(journalTextOf(data, '2026-12-23'), isEmpty);
+    List<String> earlier(String search) => [
+      for (final entry in earlierEntries(
+        data,
+        date: '2026-12-25',
+        search: search,
+      ))
+        entry.firstLine,
     ];
-    expect(WidgetGrid.placesOf(spots, 6), [
-      (0, 0),
-      (0, 2),
-      (0, 4),
-      (1, 0),
-      (1, 1),
-    ]);
-    expect(WidgetGrid.placesOf(spots, 2), [
-      (0, 0),
-      (1, 0),
-      (3, 0),
-      (5, 0),
-      (5, 1),
-    ]);
+    expect(earlier(''), ['Snow.']); // today has its own place
+    expect(earlier('TEA'), ['Snow.']);
+    expect(earlier('wind'), isEmpty);
+    data = writeJournal(data, '2026-12-25', ' ');
+    expect(data.journal.single.date, '2026-12-24'); // an empty one is no entry
   });
 
   test('deleting a what-if takes its branch along', () {

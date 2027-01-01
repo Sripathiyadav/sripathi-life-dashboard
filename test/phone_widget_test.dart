@@ -141,9 +141,9 @@ void main() {
     await closeSheet(tester);
 
     await openPage(tester, 'Today');
-    await tester.ensureVisible(find.text('Work Day'));
+    await tester.ensureVisible(find.text('Work'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Work Day'));
+    await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Water').first);
     await tester.pumpAndSettle();

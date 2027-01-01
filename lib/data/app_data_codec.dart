@@ -2,13 +2,16 @@ import '../domain/catalogue/exams.dart';
 import '../domain/catalogue/goal_ideas.dart';
 import '../domain/catalogue/habits.dart';
 import '../domain/models/app_data.dart';
+import '../domain/models/appearance.dart';
 import '../domain/models/content_item.dart';
+import '../domain/models/daily_todo.dart';
 import '../domain/models/day_log.dart';
 import '../domain/models/day_mode.dart';
 import '../domain/models/exam.dart';
 import '../domain/models/extra_todo.dart';
 import '../domain/models/goal.dart';
 import '../domain/models/job_application.dart';
+import '../domain/models/journal_entry.dart';
 import '../domain/models/money.dart';
 import '../domain/models/plan_event.dart';
 import '../domain/models/project.dart';
@@ -49,6 +52,7 @@ abstract final class AppDataCodec {
     'events': [for (final event in data.events) _event(event)],
     'workDays': [for (final day in data.workDays) _workDay(day)],
     'extras': [for (final extra in data.extras) _extra(extra)],
+    'dailies': [for (final daily in data.dailies) _daily(daily)],
     'goals': [for (final goal in data.goals) _goal(goal)],
     'whatIfs': [for (final question in data.whatIfs) _whatIf(question)],
     'loan': _loan(data.money.loan),
@@ -57,7 +61,9 @@ abstract final class AppDataCodec {
     'moneyShares': [for (final s in data.money.shares) _share(s)],
     'jobs': [for (final job in data.jobs) _job(job)],
     'unis': [for (final uni in data.unis) _uni(uni)],
+    'journal': [for (final entry in data.journal) _journal(entry)],
     'reminder': _reminder(data.reminder),
+    'appearance': data.appearance.name,
   };
 
   /// Reads the sections found in [json]. A section that is missing or damaged
@@ -144,6 +150,13 @@ abstract final class AppDataCodec {
               ..sort((a, b) => a.id.compareTo(b.id)),
         fallback.extras,
       ),
+      dailies: section(
+        'dailies',
+        (v) =>
+            [for (final daily in _maps(v)) _readDaily(daily)]
+              ..sort((a, b) => a.id.compareTo(b.id)),
+        fallback.dailies,
+      ),
       goals: section(
         'goals',
         (v) => [for (final goal in _maps(v)) _readGoal(goal)],
@@ -177,6 +190,21 @@ abstract final class AppDataCodec {
         'unis',
         (v) => [for (final uni in _maps(v)) _readUni(uni)],
         fallback.unis,
+      ),
+      journal: section(
+        'journal',
+        // By date, so that a day has one entry.
+        (v) =>
+            {for (final entry in _maps(v).map(_readJournal)) entry.date: entry}
+                .values
+                .toList()
+              ..sort((a, b) => a.date.compareTo(b.date)),
+        fallback.journal,
+      ),
+      appearance: section(
+        'appearance',
+        (v) => Appearance.values.asNameMap()[v] ?? fallback.appearance,
+        fallback.appearance,
       ),
       reminder: section(
         'reminder',
@@ -347,6 +375,11 @@ abstract final class AppDataCodec {
     doneOn: _dayOrNull(json['doneOn']) ?? '',
   );
 
+  static Json _daily(DailyTodo daily) => {'id': daily.id, 'text': daily.text};
+
+  static DailyTodo _readDaily(Json json) =>
+      DailyTodo(id: _int(json['id']), text: _text(json['text']));
+
   static Json _goal(Goal goal) => {
     'id': goal.id,
     'title': goal.title,
@@ -488,6 +521,16 @@ abstract final class AppDataCodec {
     requirements: _text(json['requirements']),
     link: _text(json['link']),
     notes: _text(json['notes']),
+  );
+
+  static Json _journal(JournalEntry entry) => {
+    'id': entry.date,
+    'text': entry.text,
+  };
+
+  static JournalEntry _readJournal(Json json) => JournalEntry(
+    date: _filledDayOrNull(json['id'])!,
+    text: _text(json['text']),
   );
 
   static Json _reminder(Reminder reminder) => {

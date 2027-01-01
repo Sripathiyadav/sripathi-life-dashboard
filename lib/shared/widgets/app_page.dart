@@ -1,100 +1,84 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app_header.dart';
 import '../../app/theme/app_theme.dart';
 
-/// The frame of every page: a scrolling column, as wide as a phone. On a wide
-/// screen the page fills the window, and [secondColumn] moves next to
-/// [firstColumn] instead of below it.
+/// The frame of every page: its name, something to do next to it, and the
+/// cards. On a phone it also has the header, which scrolls away with the page.
 class AppPage extends StatelessWidget {
   const AppPage({
     super.key,
     this.title,
-    this.subtitle,
-    required this.firstColumn,
-    this.secondColumn = const [],
-    this.fillsWidth = false,
+    this.subtitle = '',
+    this.action,
+    required this.children,
   });
 
+  /// Null for Today, which starts with its cards.
   final String? title;
-  final String? subtitle;
-  final List<Widget> firstColumn;
-  final List<Widget> secondColumn;
+  final String subtitle;
 
-  /// For a page that uses the whole width by itself, such as the calendar.
-  final bool fillsWidth;
+  /// At the end of the title line, and below it on a phone.
+  final Widget? action;
+  final List<Widget> children;
 
-  static const maxWidth = 512.0;
-  static const _wideMaxWidth = 1560.0;
+  /// A page gets no wider than this, so that lines stay easy to read.
+  static const maxWidth = 1560.0;
+  static const _phoneMaxWidth = 620.0;
 
-  /// A single column gets no wider than this, so lines stay easy to read.
-  static const _wideSingleWidth = 860.0;
-
-  /// From this width on, pages have two columns and the menu is on the left.
+  /// From this width on, pages have columns and the menu is at the top.
   static const wideFrom = 1000.0;
 
   static bool isWide(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= wideFrom;
 
+  /// Left and right of a page and its header.
+  static double sidePadding(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return width >= 1200
+        ? AppSpace.xxl
+        : width >= wideFrom
+        ? AppSpace.xl
+        : width >= 360
+        ? AppSpace.l
+        : AppSpace.m;
+  }
+
+  /// Between two cards.
+  static double gap(BuildContext context) =>
+      isWide(context) ? AppSpace.l : AppSpace.m;
+
   @override
   Widget build(BuildContext context) {
-    final title = this.title;
-    final subtitle = this.subtitle;
     final wide = isWide(context);
-    final twoColumns = secondColumn.isNotEmpty && wide;
+    final side = sidePadding(context);
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: twoColumns || fillsWidth
-                  ? _wideMaxWidth
-                  : wide
-                  ? _wideSingleWidth
-                  : maxWidth,
+              maxWidth: wide ? maxWidth : _phoneMaxWidth,
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                12,
-                20,
-                wide ? 20 : 12,
-                // The bar at the bottom floats over the page.
-                24 + MediaQuery.paddingOf(context).bottom,
+                side,
+                0,
+                side,
+                wide ? AppSpace.xl : AppSpace.l,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
                 children: [
+                  if (!wide) const PhoneHeader(),
                   if (title != null)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(title, style: AppText.title),
-                        ),
-                        if (subtitle != null)
-                          Text(
-                            subtitle,
-                            style: AppText.small.copyWith(
-                              color: AppColors.textSoft,
-                            ),
-                          ),
-                      ],
-                    ),
-                  if (twoColumns)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 16,
-                      children: [
-                        Expanded(child: _Column(firstColumn)),
-                        Expanded(child: _Column(secondColumn)),
-                      ],
-                    )
-                  else ...[
-                    ...firstColumn,
-                    ...secondColumn,
-                  ],
+                    _Head(title: title!, subtitle: subtitle, action: action),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap(context),
+                    children: children,
+                  ),
                 ],
               ),
             ),
@@ -105,15 +89,102 @@ class AppPage extends StatelessWidget {
   }
 }
 
-class _Column extends StatelessWidget {
-  const _Column(this.children);
+class _Head extends StatelessWidget {
+  const _Head({required this.title, required this.subtitle, this.action});
+
+  final String title;
+  final String subtitle;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 3,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: AppText.number.copyWith(fontFeatures: [])),
+        ),
+        Text(
+          subtitle,
+          style: AppText.body.copyWith(color: AppColors.textMuted),
+        ),
+      ],
+    );
+    return AppPage.isWide(context)
+        ? Padding(
+            padding: const EdgeInsets.only(top: AppSpace.m, bottom: AppSpace.l),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: AppSpace.l,
+              children: [
+                Expanded(child: names),
+                ?action,
+              ],
+            ),
+          )
+        : Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s, bottom: AppSpace.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpace.m,
+              children: [names, ?action],
+            ),
+          );
+  }
+}
+
+/// One column of [PageColumns].
+class PageColumn {
+  const PageColumn(this.children, {this.width = 1, this.grow});
 
   final List<Widget> children;
 
+  /// Compared to the other columns.
+  final double width;
+
+  /// Which card gets the room that is left. Null for the last one.
+  final int? grow;
+}
+
+/// Cards in columns of the same height. On a phone they are below each other.
+class PageColumns extends StatelessWidget {
+  const PageColumns(this.columns, {super.key});
+
+  final List<PageColumn> columns;
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
-    children: children,
-  );
+  Widget build(BuildContext context) {
+    final gap = AppPage.gap(context);
+    if (!AppPage.isWide(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [for (final column in columns) ...column.children],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [
+          for (final column in columns)
+            Expanded(
+              flex: (column.width * 1000).round(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: gap,
+                children: [
+                  for (final (i, card) in column.children.indexed)
+                    i == (column.grow ?? column.children.length - 1)
+                        ? Expanded(child: card)
+                        : card,
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

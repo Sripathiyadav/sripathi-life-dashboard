@@ -6,10 +6,12 @@ import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/content_plan.dart';
 import '../../domain/catalogue/notion_links.dart';
 import '../../domain/models/content_item.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/list_widgets.dart';
+import '../../shared/widgets/progress_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'content_form.dart';
 import 'content_strategy.dart';
@@ -25,128 +27,61 @@ class ContentView extends ConsumerWidget {
     final viewModel = ref.read(contentViewModelProvider.notifier);
 
     return AppPage(
-      title: 'Content Pipeline',
-      subtitle: 'IG + YT — tech, photography and life abroad',
-      fillsWidth: true,
-      firstColumn: [
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final (tab, name) in const [
-              (ContentTab.pipeline, 'Pipeline'),
-              (ContentTab.ideas, 'Ideas'),
-              (ContentTab.strategy, 'Strategy'),
-            ])
-              ChoicePill(
-                text: name,
-                selected: state.tab == tab,
-                onTap: () => viewModel.showTab(tab),
-              ),
-          ],
+      title: 'Content',
+      subtitle: 'From idea to posted',
+      action: const NotionButton(NotionLinks.content),
+      children: [
+        PillGroup(
+          options: const {
+            ContentTab.pipeline: 'Pipeline',
+            ContentTab.ideas: 'Ideas',
+            ContentTab.strategy: 'Strategy',
+          },
+          selected: state.tab,
+          onSelect: viewModel.showTab,
         ),
-        switch (state.tab) {
-          ContentTab.pipeline => WidgetGrid(
-            _pipeline(context, state, viewModel),
-          ),
-          ContentTab.ideas => WidgetGrid(_ideas(context, viewModel)),
-          ContentTab.strategy => const ContentStrategy(),
+        ...switch (state.tab) {
+          ContentTab.pipeline => _pipeline(context, state, viewModel),
+          ContentTab.ideas => [_Ideas(onAdd: viewModel.addIdea)],
+          ContentTab.strategy => const [ContentStrategy()],
         },
-        const NotionLink(
-          url: NotionLinks.content,
-          label: 'Open Content Strategy in Notion',
-        ),
       ],
     );
   }
 
-  List<Spot> _pipeline(
+  List<Widget> _pipeline(
     BuildContext context,
     ContentState state,
     ContentViewModel viewModel,
   ) => [
-    Spot.medium(
-      HomeWidget(
-        title: 'Add content',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Expanded(
-              child: GlanceText(
-                'Every week 2 IG posts and 1 YT Short. Batch film on free '
-                'days.',
-              ),
-            ),
-            FilledButton(
-              onPressed: () => _openForm(context, viewModel),
-              child: const Text('+ Add content piece'),
-            ),
-          ],
+    PageColumns([
+      PageColumn([
+        StatsCard([
+          Stat('Posted', '${state.postedThisWeek}', 'this week'),
+          Stat('Ideas', '${state.ideas}', 'waiting'),
+          Stat('Started', '${state.inProgress}', 'in progress'),
+        ]),
+      ], width: 1.618),
+      PageColumn([
+        AppCard(
+          title: 'Balance',
+          end: state.balanceText,
+          child: RowList([
+            ListRow('Tech and IT', end: '${state.techCount}'),
+            ListRow('Photography', end: '${state.photoCount}'),
+          ]),
         ),
+      ]),
+    ]),
+    _Pipeline(state: state, onAdd: () => _openForm(context, viewModel)),
+    AppCard(
+      title: 'Every week',
+      child: Text(
+        'Two Instagram posts and one YouTube Short. Film several on a free '
+        'day.',
+        style: AppText.body.copyWith(color: AppColors.textMuted),
       ),
     ),
-    Spot.small(
-      NumberWidget(
-        title: 'Posted',
-        value: '${state.postedThisWeek}',
-        caption: 'this week',
-      ),
-    ),
-    Spot.small(
-      NumberWidget(
-        title: 'Ideas',
-        value: '${state.ideas}',
-        caption: '${state.inProgress} in progress',
-      ),
-    ),
-    Spot.medium(
-      HomeWidget(
-        title: 'Balance',
-        child: FitRows(
-          rows: [
-            GlanceRow('Tech / IT', end: '${state.techCount}'),
-            GlanceRow('Photography', end: '${state.photoCount}'),
-            GlanceRow(state.balanceText),
-          ],
-        ),
-      ),
-    ),
-    for (final status in ContentStatus.values)
-      for (final item in state.withStatus(status))
-        Spot.medium(
-          ItemWidget(
-            key: ValueKey(item.id),
-            onTap: () => openContent(context, item.id),
-            faded: item.status == ContentStatus.posted,
-            title: item.title,
-            lines: [
-              (item.status.label, null),
-              ('${item.pillar} · ${item.format} · ${item.platform}', null),
-            ],
-          ),
-        ),
-  ];
-
-  /// A carousel idea comes with finished slides.
-  List<Spot> _ideas(BuildContext context, ContentViewModel viewModel) => [
-    for (final idea in contentIdeas)
-      Spot.medium(
-        ItemWidget(
-          title: idea.title,
-          lines: [
-            (idea.pillar, null),
-            (
-              idea.slides.isEmpty
-                  ? idea.format
-                  : '${idea.format} · ${idea.slides.length} slides ready',
-              null,
-            ),
-          ],
-          trailing: TextButton(
-            onPressed: () => viewModel.addIdea(idea),
-            child: const Text('+ Add'),
-          ),
-        ),
-      ),
   ];
 
   void _openForm(BuildContext context, ContentViewModel viewModel) => openSheet(
@@ -158,6 +93,112 @@ class ContentView extends ConsumerWidget {
         onClose: () => Navigator.pop(context),
       ),
     ),
+  );
+}
+
+/// Every piece under how far it is: side by side on a wide screen, below each
+/// other on a phone.
+class _Pipeline extends StatelessWidget {
+  const _Pipeline({required this.state, required this.onAdd});
+
+  final ContentState state;
+  final VoidCallback onAdd;
+
+  static const _addLabel = 'Add a piece';
+
+  Widget _items(BuildContext context, ContentStatus status) => RowList([
+    for (final item in state.withStatus(status))
+      ListRow(
+        item.title,
+        sub: '${pillarName(item.pillar)}, ${item.format}',
+        onTap: () => openContent(context, item.id),
+      ),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    String count(ContentStatus status) => '${state.withStatus(status).length}';
+    if (!AppPage.isWide(context)) {
+      return AppCard(
+        title: 'Pipeline',
+        onAdd: onAdd,
+        addLabel: _addLabel,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpace.m,
+          children: [
+            for (final status in ContentStatus.values)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SpacedText(status.label, count(status)),
+                  _items(context, status),
+                ],
+              ),
+          ],
+        ),
+      );
+    }
+    return AppSurface(
+      child: Stack(
+        children: [
+          Segments([
+            for (final status in ContentStatus.values)
+              Segment(
+                child: Padding(
+                  // Keeps the last one clear of the plus.
+                  padding: EdgeInsets.only(
+                    bottom: status == ContentStatus.values.last
+                        ? PlusButton.size + AppSpace.m
+                        : 0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpace.m,
+                    children: [
+                      CardHeading(status.label, end: count(status)),
+                      _items(context, status),
+                    ],
+                  ),
+                ),
+              ),
+          ]),
+          Positioned(
+            right: AppSpace.l,
+            bottom: AppSpace.l,
+            child: PlusButton(label: _addLabel, onTap: onAdd),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ready-made ideas. A carousel comes with finished slides.
+class _Ideas extends StatelessWidget {
+  const _Ideas({required this.onAdd});
+
+  final ValueChanged<ContentIdea> onAdd;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    title: 'Ready-made ideas',
+    end: '${contentIdeas.length} ideas',
+    child: RowList([
+      for (final idea in contentIdeas)
+        ListRow(
+          idea.title,
+          sub: [
+            pillarName(idea.pillar),
+            idea.format,
+            if (idea.slides.isNotEmpty) '${idea.slides.length} slides ready',
+          ].join(', '),
+          trailing: OutlinedButton(
+            onPressed: () => onAdd(idea),
+            child: const Text('Add'),
+          ),
+        ),
+    ]),
   );
 }
 
@@ -212,7 +253,7 @@ class _ItemDetails extends StatelessWidget {
                 viewModel.delete(item);
               }
             },
-            style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
+            style: TextButton.styleFrom(foregroundColor: AppColors.red),
             child: const Text('Delete'),
           ),
         ],
