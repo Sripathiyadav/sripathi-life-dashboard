@@ -7,7 +7,7 @@ import '../../app/sync_controller.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/sync_state.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/home_widget.dart';
+import '../../shared/widgets/list_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 
 /// The script for the Scriptable app, without the key.
@@ -25,32 +25,20 @@ class PhoneWidget extends ConsumerWidget {
         ref.watch(syncControllerProvider).status == SyncStatus.synced;
     final isOn = ref.watch(phoneWidgetControllerProvider) != null;
 
-    return HomeWidget(
-      title: 'iPhone widget',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: GlanceText(
-              isOn
-                  ? 'On. It shows today\'s to-dos: your main task, extra to-dos and '
-                        'habits.'
-                  : isSynced
-                  ? 'Shows today\'s to-dos on your Home Screen, with the extra '
-                        'ones.'
-                  : 'Sign in under Sync first. The widget gets its data from '
-                        'your account.',
-            ),
-          ),
-          FilledButton(
-            onPressed: isOn
-                ? () => _openSteps(context)
-                : isSynced
-                ? () => _setUp(context, ref)
-                : null,
-            child: Text(isOn ? 'Show the steps' : 'Set up'),
-          ),
-        ],
+    return ListRow(
+      'iPhone widget',
+      sub: isOn
+          ? "On. It shows today's to-dos."
+          : isSynced
+          ? "Shows today's to-dos on your Home Screen."
+          : 'Sign in first. It gets its data from your account.',
+      trailing: OutlinedButton(
+        onPressed: isOn
+            ? () => _openSteps(context)
+            : isSynced
+            ? () => _setUp(context, ref)
+            : null,
+        child: Text(isOn ? 'Show the steps' : 'Set up'),
       ),
     );
   }
@@ -79,7 +67,7 @@ class PhoneWidget extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            const Text(
+            Text(
               '1. Copy the script here. With the same Apple Account, you can '
               'paste it on your iPhone a moment later.\n'
               '2. In Scriptable on the iPhone, tap +, paste it, and name it '
@@ -102,7 +90,7 @@ class PhoneWidget extends ConsumerWidget {
                     },
               child: const Text('Copy the script'),
             ),
-            const Text(
+            Text(
               'The script holds a secret key. Anyone who has it can read what '
               'the widget shows and tick off your to-dos, so keep it to '
               'yourself. Turning the widget off makes the key useless.',

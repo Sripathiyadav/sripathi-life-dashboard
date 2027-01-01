@@ -31,7 +31,7 @@ class DayDetails extends StatelessWidget {
         if (state.canWork(day))
           _WorkChoice(state: state, viewModel: viewModel, day: day),
         if (dates.isEmpty && plans.isEmpty && state.formDay != day)
-          const Text('Nothing planned.', style: AppText.small),
+          Text('Nothing planned.', style: AppText.small),
         for (final date in dates) _FixedDateRow(date),
         for (final plan in plans)
           _PlanRow(
@@ -123,7 +123,7 @@ class _FixedDateRow extends StatelessWidget {
       date.title,
       style: AppText.small.copyWith(
         color: AppColors.text,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
@@ -142,7 +142,7 @@ class _PlanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.accentBackground,
+    color: AppColors.tint,
     borderRadius: BorderRadius.circular(AppRadius.box),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -155,19 +155,19 @@ class _PlanRow extends StatelessWidget {
             if (plan.time.isNotEmpty)
               Text(
                 plan.time,
-                style: AppText.small.copyWith(color: AppColors.accentLight),
+                style: AppText.small.copyWith(color: AppColors.accent),
               ),
             Expanded(
               child: Text(
                 plan.title,
                 style: AppText.small.copyWith(
-                  color: plan.done ? null : AppColors.textSoft,
+                  color: plan.done ? null : AppColors.text,
                   decoration: plan.done ? TextDecoration.lineThrough : null,
                 ),
               ),
             ),
             if (plan.repeat.isNotEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(13),
                 child: Icon(
                   Icons.repeat,
@@ -186,7 +186,7 @@ class _PlanRow extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   plan.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                  color: plan.done ? AppColors.done : AppColors.textMuted,
+                  color: plan.done ? AppColors.text : AppColors.textMuted,
                 ),
               ),
           ],

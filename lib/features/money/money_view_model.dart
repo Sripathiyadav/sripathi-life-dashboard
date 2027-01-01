@@ -97,7 +97,9 @@ class MoneyViewModel extends PageViewModel<MoneyState> {
   void showPreviousMonth() => _show(addMonths(state.month, -1));
   void showNextMonth() => _show(addMonths(state.month, 1));
 
-  void _show(String month) {
+  void showThisMonth() => _show(null);
+
+  void _show(String? month) {
     _month = month;
     refresh();
   }

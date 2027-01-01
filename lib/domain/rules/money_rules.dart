@@ -8,12 +8,8 @@ MoneyCategory categoryOf(MoneyEntry entry) => moneyCategories.firstWhere(
 );
 
 /// The place, or the kind of money when there is none.
-String entryName(MoneyEntry entry) {
-  final label = categoryOf(entry).label;
-  return entry.place.isNotEmpty
-      ? entry.place
-      : label.substring(label.indexOf(' ') + 1);
-}
+String entryName(MoneyEntry entry) =>
+    entry.place.isNotEmpty ? entry.place : categoryOf(entry).label;
 
 /// The shares that belong to [entry].
 List<MoneyShare> sharesOf(Money money, MoneyEntry entry) => [

@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/notion_links.dart';
 import '../../domain/rules/dates.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
-import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/item_icons.dart';
+import '../../shared/widgets/list_widgets.dart';
 import 'question_card.dart';
 import 'review_summary.dart';
 import 'weekly_view_model.dart';
@@ -22,70 +24,54 @@ class WeeklyView extends ConsumerWidget {
     final question = state.question;
 
     return AppPage(
-      title: 'Weekly Review',
-      subtitle: 'Every Sunday · 20 min · Non-negotiable',
-      firstColumn: [
-        if (state.isLoading)
-          const Center(child: CircularProgressIndicator())
-        else if (question == null)
-          ReviewSummary(state: state, onChange: viewModel.startAgain)
-        else
-          QuestionCard(state: state, viewModel: viewModel, question: question),
-        const NotionLink(
-          url: NotionLinks.weekly,
-          label: 'Open Weekly Review in Notion',
-        ),
-      ],
-      secondColumn: [
-        WidgetGrid([
-          Spot.small(
-            NumberWidget(
-              title: 'XP this week',
-              value: '${state.xp}',
-              caption: 'counted from your to-dos, target 400+',
-            ),
-          ),
-          Spot.small(
-            NumberWidget(
-              title: 'Grade',
-              value: state.grade,
-              color: _gradeColors[state.grade] ?? AppColors.textFaint,
-            ),
-          ),
-          const Spot.medium(
-            HomeWidget(
+      title: 'Weekly review',
+      subtitle: 'Every Sunday, 20 minutes',
+      action: const NotionButton(NotionLinks.weekly),
+      children: [
+        PageColumns([
+          PageColumn([
+            if (state.isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (question == null)
+              ReviewSummary(state: state, onChange: viewModel.startAgain)
+            else
+              QuestionCard(
+                state: state,
+                viewModel: viewModel,
+                question: question,
+              ),
+          ], width: 1.618),
+          PageColumn([
+            StatsCard([
+              Stat('XP', '${state.xp}', 'this week, target 400'),
+              Stat('Grade', state.grade, 'so far'),
+            ]),
+            AppCard(
               title: 'Pick one for this week',
-              child: GlanceText(
-                '"Rahu rewards movement. Saturn rewards discipline. Mercury '
-                'rewards visibility."',
+              child: Text(
+                'Rahu rewards movement. Saturn rewards discipline. Mercury '
+                'rewards visibility.',
+                style: AppText.body,
               ),
             ),
-          ),
-          for (final past in state.pastReviews)
-            Spot.medium(
-              ItemWidget(
-                leading: Text(
-                  '${past.xpEarned}\nXP',
-                  textAlign: TextAlign.center,
-                  style: AppText.strong,
-                ),
-                title: 'Week of ${shortDate(past.weekKey)}',
-                lines: [
-                  if (past.badge.isNotEmpty) (past.badge, null),
-                  if (past.nextWeekPriority.isNotEmpty)
-                    ('Next: ${past.nextWeekPriority}', null),
-                ],
-              ),
+            AppCard(
+              title: 'Past reviews',
+              child: RowList(empty: 'Your finished reviews are kept here.', [
+                for (final past in state.pastReviews)
+                  ListRow(
+                    'Week of ${shortDate(past.weekKey)}',
+                    sub: [
+                      if (past.badge.isNotEmpty) plainText(past.badge),
+                      if (past.nextWeekPriority.isNotEmpty)
+                        'Next: ${past.nextWeekPriority}',
+                    ].join(', '),
+                    end: '${past.xpEarned} XP',
+                  ),
+              ]),
             ),
+          ]),
         ]),
       ],
     );
   }
-
-  static const _gradeColors = {
-    'S': AppColors.done,
-    'A': AppColors.done,
-    'B': AppColors.accentLight,
-    'C': AppColors.redLight,
-  };
 }

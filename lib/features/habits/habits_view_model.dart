@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app_controller.dart';
-import '../../domain/catalogue/habits.dart' as catalogue;
 import '../../domain/models/app_data.dart';
 import '../../domain/models/day_mode.dart';
 import '../../domain/models/habit.dart';
@@ -22,31 +21,12 @@ class HabitsState {
   Level? get nextLevel => levelAfter(level);
   DayMode? get mode => data.day.mode;
 
-  /// The kind of day that can give the most XP.
-  DayMode get bestMode =>
-      DayMode.values.reduce((a, b) => maxXpFor(b) > maxXpFor(a) ? b : a);
-
   bool isDone(Habit habit) => data.day.done.contains(habit.id);
 
-  /// Habits that do not count today are shown faded.
-  bool countsToday(Habit habit) => mode == null || habit.modes.contains(mode);
-
-  /// Every habit once, under the first group it fits.
-  Map<String, List<Habit>> get groups {
-    List<Habit> where(bool Function(Habit) test) =>
-        catalogue.habits.where((h) => !h.isEveryDay && test(h)).toList();
-    return {
-      'Every Day': catalogue.habits.where((h) => h.isEveryDay).toList(),
-      'Work Day': where((h) => h.modes.contains(DayMode.work)),
-      'Free Day': where(
-        (h) =>
-            h.modes.contains(DayMode.free) && !h.modes.contains(DayMode.work),
-      ),
-      'Exam Day Only': where(
-        (h) => h.modes.length == 1 && h.modes.contains(DayMode.exam),
-      ),
-    };
-  }
+  int get xpToday => [
+    for (final habit in mode == null ? const <Habit>[] : habitsFor(mode!))
+      if (isDone(habit)) habit.xp,
+  ].fold(0, (sum, xp) => sum + xp);
 }
 
 final habitsViewModelProvider = Provider.autoDispose<HabitsState>(

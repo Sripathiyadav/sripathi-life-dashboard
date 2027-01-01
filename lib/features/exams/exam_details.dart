@@ -7,13 +7,13 @@ import '../../shared/widgets/progress_widgets.dart';
 import 'exams_view_model.dart';
 
 /// More than this many hours per day is critical.
-const _criticalHours = 3;
+const criticalHours = 3;
 
 /// Up to this many hours per day is easy to manage.
 const _manageableHours = 2;
 
 Color hoursPerDayColor(double hours) =>
-    hours > _criticalHours ? AppColors.redLight : AppColors.text;
+    hours > criticalHours ? AppColors.red : AppColors.text;
 
 /// The open part of an exam card. Every change is saved at once.
 class ExamDetails extends StatelessWidget {
@@ -109,10 +109,9 @@ class ExamDetails extends StatelessWidget {
             onChanged: (text) => viewModel.setNotes(exam, text),
           ),
         ),
-        XpBar(
+        AmountBar(
           current: exam.studyHours,
           max: exam.targetHours,
-          color: AppColors.accent,
           unit: 'hours',
         ),
       ],
@@ -127,7 +126,7 @@ class _HoursPerDayBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final critical = hours > _criticalHours;
+    final critical = hours > criticalHours;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -139,22 +138,19 @@ class _HoursPerDayBox extends StatelessWidget {
         children: [
           Text(
             '${hours.toStringAsFixed(1)}h',
-            style: AppText.number.copyWith(
-              fontSize: 30,
-              color: hoursPerDayColor(hours),
-            ),
+            style: AppText.number.copyWith(color: hoursPerDayColor(hours)),
           ),
-          const Text('per day needed to hit target', style: AppText.small),
+          Text('a day needed to reach the target', style: AppText.small),
           if (critical)
             Text(
-              'Critical — start immediately or increase daily sessions',
+              'Critical. Start now, or study longer each day.',
               textAlign: TextAlign.center,
-              style: AppText.small.copyWith(color: AppColors.redLight),
+              style: AppText.small.copyWith(color: AppColors.red),
             ),
           if (hours <= _manageableHours)
             Text(
-              'Manageable — stay consistent',
-              style: AppText.small.copyWith(color: AppColors.done),
+              'Manageable. Stay consistent.',
+              style: AppText.small.copyWith(color: AppColors.text),
             ),
         ],
       ),

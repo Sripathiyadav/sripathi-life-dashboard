@@ -4,8 +4,8 @@
   "description": "Sri's life dashboard",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#F5F5F6",
+  "theme_color": "#F5F5F6",
   "icons": [
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

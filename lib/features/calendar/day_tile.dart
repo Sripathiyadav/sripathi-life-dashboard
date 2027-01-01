@@ -4,15 +4,14 @@ import '../../app/theme/app_theme.dart';
 import '../../domain/models/plan_event.dart';
 import '../../domain/models/work_day.dart';
 import '../../domain/rules/dates.dart';
-import '../../shared/widgets/app_card.dart';
-import '../../shared/widgets/home_widget.dart';
 
-/// One day of the month as a little widget. A wide one names what is on that
-/// day, a narrow one shows a dot for each.
+/// One day of the month. On a wide screen it names what is on that day, on a
+/// phone it shows a dot for each.
 class DayTile extends StatelessWidget {
   const DayTile({
     super.key,
     required this.day,
+    required this.hasText,
     required this.isToday,
     required this.isInMonth,
     required this.work,
@@ -22,6 +21,7 @@ class DayTile extends StatelessWidget {
   });
 
   final String day;
+  final bool hasText;
   final bool isToday;
 
   /// False for the days of the months before and after.
@@ -33,19 +33,14 @@ class DayTile extends StatelessWidget {
   final List<PlanEvent> plans;
   final VoidCallback onTap;
 
-  /// From this width on, there is room for text.
-  static const _textFrom = 84.0;
-  static const _maxDots = 4;
+  static const _maxTexts = 3;
+  static const _maxDots = 3;
 
   @override
   Widget build(BuildContext context) {
     final work = this.work;
     final count = dates.length + plans.length;
-    final colors = [
-      for (final _ in dates) AppColors.textMuted,
-      for (final plan in plans)
-        plan.done ? AppColors.textFaint : AppColors.accent,
-    ];
+    final number = _Number(day: day, isToday: isToday, isInMonth: isInMonth);
     return Semantics(
       button: true,
       label:
@@ -58,89 +53,96 @@ class DayTile extends StatelessWidget {
               : ', work day'}',
       excludeSemantics: true,
       onTap: onTap,
-      child: Opacity(
-        opacity: isInMonth ? 1 : 0.5,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final hasText = box.maxWidth >= _textFrom;
-            return GlassBox(
-              radius: hasText ? 18 : 14,
-              padding: EdgeInsets.all(hasText ? 8 : 4),
-              tint: work == null ? null : AppColors.accentBackground,
-              onTap: onTap,
-              child: hasText
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 4,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpace.s),
+        child: Padding(
+          padding: hasText
+              ? const EdgeInsets.fromLTRB(5, 8, 5, 8)
+              : const EdgeInsets.symmetric(vertical: 5),
+          child: hasText
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 5,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            _Number(day: day, isToday: isToday),
-                            if (work != null)
-                              Expanded(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerRight,
-                                  child: _WorkMark(isHalf: work.isHalf),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Expanded(
-                          child: count == 0
-                              ? const SizedBox()
-                              : FitRows(
-                                  minHeight: 17,
-                                  maxHeight: 19,
-                                  rows: [
-                                    for (final date in dates)
-                                      GlanceRow(
-                                        date.title,
-                                        dot: AppColors.textMuted,
-                                      ),
-                                    for (final plan in plans)
-                                      GlanceRow(
-                                        plan.title, // the time is in the details
-                                        dot: AppColors.accent,
-                                        done: plan.done,
-                                      ),
-                                  ],
-                                ),
-                        ),
+                        number,
+                        const Spacer(),
+                        if (work != null) _WorkMark(isHalf: work.isHalf),
                       ],
-                    )
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        spacing: 4,
-                        children: [
-                          _Number(day: day, isToday: isToday),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: 2,
-                            children: [
-                              // Keeps the numbers of all days on one line.
-                              if (colors.isEmpty) const SizedBox(height: 5),
-                              if (work != null)
-                                _WorkMark(isHalf: work.isHalf, size: 10),
-                              for (final color in colors.take(_maxDots))
-                                CircleAvatar(
-                                  radius: 2.5,
-                                  backgroundColor: color,
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
                     ),
-            );
-          },
+                    for (final date in dates.take(_maxTexts)) _Chip(date.title),
+                    for (final plan in plans.take(_maxTexts - _shownDates))
+                      _Chip(
+                        plan.time.isEmpty
+                            ? plan.title
+                            : '${plan.title}, ${plan.time}',
+                        done: plan.done,
+                      ),
+                    if (count > _maxTexts)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Text(
+                          '${count - _maxTexts} more',
+                          style: AppText.small,
+                        ),
+                      ),
+                  ],
+                )
+              : Column(
+                  spacing: 3,
+                  children: [
+                    number,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 2,
+                      children: [
+                        if (work != null)
+                          _WorkMark(isHalf: work.isHalf, size: 10),
+                        for (var i = 0; i < count && i < _maxDots; i++)
+                          CircleAvatar(
+                            radius: 2.5,
+                            backgroundColor: AppColors.accent,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
         ),
       ),
     );
   }
+
+  int get _shownDates => dates.length.clamp(0, _maxTexts);
 }
 
+class _Chip extends StatelessWidget {
+  const _Chip(this.text, {this.done = false});
+
+  final String text;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: AppColors.tint,
+      borderRadius: BorderRadius.circular(AppSpace.s),
+    ),
+    child: Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: AppText.small.copyWith(
+        color: done ? AppColors.textMuted : AppColors.accent,
+        decoration: done ? TextDecoration.lineThrough : null,
+      ),
+    ),
+  );
+}
+
+/// You worked on that day.
 class _WorkMark extends StatelessWidget {
   const _WorkMark({required this.isHalf, this.size = 15});
 
@@ -151,38 +153,49 @@ class _WorkMark extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(Icons.work, size: size, color: AppColors.accentLight),
+      Icon(Icons.work_outline, size: size, color: AppColors.textMuted),
       if (isHalf)
         Text(
-          ' ½',
-          style: AppText.small.copyWith(
-            fontSize: size,
-            height: 1,
-            color: AppColors.accentLight,
-          ),
+          '½',
+          textScaler: TextScaler.noScaling,
+          style: AppText.small.copyWith(fontSize: size, height: 1),
         ),
     ],
   );
 }
 
 class _Number extends StatelessWidget {
-  const _Number({required this.day, required this.isToday});
+  const _Number({
+    required this.day,
+    required this.isToday,
+    required this.isInMonth,
+  });
 
   final String day;
   final bool isToday;
+  final bool isInMonth;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    width: 27,
+    height: 27,
+    alignment: Alignment.center,
     decoration: BoxDecoration(
       color: isToday ? AppColors.accentFill : null,
-      borderRadius: BorderRadius.circular(99),
+      shape: BoxShape.circle,
     ),
-    child: Text(
-      '${dayOfMonth(day)}',
-      style: AppText.strong.copyWith(
-        height: 1.3,
-        color: isToday ? AppColors.onAccent : null,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        '${dayOfMonth(day)}',
+        style: (isToday ? AppText.strong : AppText.body).copyWith(
+          height: 1.2,
+          color: isToday
+              ? AppColors.onAccent
+              : isInMonth
+              ? null
+              : AppColors.textMuted,
+        ),
       ),
     ),
   );

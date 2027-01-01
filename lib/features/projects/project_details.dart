@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/project.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/info_widgets.dart';
 import 'projects_view_model.dart';
 
 /// The open part of a project card. Every change is saved at once.
@@ -88,7 +88,7 @@ class ProjectDetails extends StatelessWidget {
           label: 'Weekly target',
           child: Text(
             info.weeklyTarget,
-            style: AppText.small.copyWith(color: AppColors.textSoft),
+            style: AppText.small.copyWith(color: AppColors.text),
           ),
         ),
         Labelled(
@@ -110,7 +110,7 @@ class ProjectDetails extends StatelessWidget {
             onChanged: (text) => viewModel.setNotes(project, text),
           ),
         ),
-        AstroNote(info.note),
+        StarCard(info.note),
       ],
     );
   }

@@ -1,10 +1,13 @@
+import 'appearance.dart';
 import 'content_item.dart';
+import 'daily_todo.dart';
 import 'day_log.dart';
 import 'day_mode.dart';
 import 'exam.dart';
 import 'extra_todo.dart';
 import 'goal.dart';
 import 'job_application.dart';
+import 'journal_entry.dart';
 import 'money.dart';
 import 'plan_event.dart';
 import 'project.dart';
@@ -34,12 +37,15 @@ class AppData {
     this.events = const [],
     this.workDays = const [],
     this.extras = const [],
+    this.dailies = const [],
     this.goals = const [],
     this.whatIfs = const [],
     this.money = const Money(),
     this.jobs = const [],
     this.unis = const [],
+    this.journal = const [],
     this.reminder = const Reminder(),
+    this.appearance = Appearance.automatic,
   });
 
   /// Today's mode and ticked habits.
@@ -74,6 +80,9 @@ class AppData {
 
   /// The extra to-dos, the oldest first, also the ones done on earlier days.
   final List<ExtraTodo> extras;
+
+  /// Your own to-dos of every day, the oldest first.
+  final List<DailyTodo> dailies;
   final List<Goal> goals;
 
   /// The parked questions, in the order they were added.
@@ -81,7 +90,11 @@ class AppData {
   final Money money;
   final List<JobApplication> jobs;
   final List<UniApplication> unis;
+
+  /// One entry per day, the oldest first.
+  final List<JournalEntry> journal;
   final Reminder reminder;
+  final Appearance appearance;
 
   /// Today as `YYYY-MM-DD`.
   String get today => day.date;
@@ -102,12 +115,15 @@ class AppData {
     List<PlanEvent>? events,
     List<WorkDay>? workDays,
     List<ExtraTodo>? extras,
+    List<DailyTodo>? dailies,
     List<Goal>? goals,
     List<WhatIf>? whatIfs,
     Money? money,
     List<JobApplication>? jobs,
     List<UniApplication>? unis,
+    List<JournalEntry>? journal,
     Reminder? reminder,
+    Appearance? appearance,
   }) => AppData(
     day: day ?? this.day,
     totalXp: totalXp ?? this.totalXp,
@@ -124,11 +140,14 @@ class AppData {
     events: events ?? this.events,
     workDays: workDays ?? this.workDays,
     extras: extras ?? this.extras,
+    dailies: dailies ?? this.dailies,
     goals: goals ?? this.goals,
     whatIfs: whatIfs ?? this.whatIfs,
     money: money ?? this.money,
     jobs: jobs ?? this.jobs,
     unis: unis ?? this.unis,
+    journal: journal ?? this.journal,
     reminder: reminder ?? this.reminder,
+    appearance: appearance ?? this.appearance,
   );
 }

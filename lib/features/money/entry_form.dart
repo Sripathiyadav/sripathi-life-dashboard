@@ -193,7 +193,7 @@ class _EntryFormState extends State<EntryForm> {
       if (_failed)
         Text(
           'Type an amount above 0 first.',
-          style: AppText.small.copyWith(color: AppColors.redLight),
+          style: AppText.small.copyWith(color: AppColors.red),
         ),
       FilledButton(onPressed: _add, child: const Text('Add')),
     ],

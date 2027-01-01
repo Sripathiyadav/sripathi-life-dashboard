@@ -32,7 +32,7 @@ class OpenCloseHeader extends StatelessWidget {
             Expanded(child: child),
             Icon(
               isOpen ? Icons.expand_less : Icons.expand_more,
-              color: AppColors.textFaint,
+              color: AppColors.textMuted,
             ),
           ],
         ),

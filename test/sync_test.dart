@@ -136,7 +136,7 @@ void main() {
       final account = FakeAccount();
       await _Device.open(account, store: store);
       final phone = await _Device.open(account);
-      final reminder = store.values['sri_reminder'];
+      const onlyHere = {'sri_reminder', 'sri_appearance'};
       for (final MapEntry(:key, :value) in phone.store.values.entries) {
         if (key.startsWith('sri_')) {
           expect(value, isNotEmpty);
@@ -145,10 +145,11 @@ void main() {
       expect(
         phone.store.values.keys.where((k) => k.startsWith('sri_')).toSet(),
         store.values.keys
-            .where((k) => k.startsWith('sri_') && k != 'sri_reminder')
+            .where((k) => k.startsWith('sri_') && !onlyHere.contains(k))
             .toSet(),
       );
-      expect(reminder, isNotNull); // stays on its own device
+      // These stay on their own device.
+      expect(store.values.keys, containsAll(onlyHere));
     });
 
     for (final keep in [true, false]) {
@@ -439,6 +440,8 @@ void main() {
     await openPage(tester, 'Settings');
     await tester.ensureVisible(find.text('Sign in with Google'));
     await tester.tap(find.text('Sign in with Google'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Choose'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Choose'));
     await tester.pumpAndSettle();

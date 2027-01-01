@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/app_header.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/catalogue/levels.dart';
 import '../../domain/models/day_mode.dart';
 import '../../domain/catalogue/habits.dart';
-import '../../domain/models/habit.dart';
-import '../../domain/models/level.dart';
 import '../../domain/rules/xp_rules.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
-import '../../shared/widgets/home_widget.dart';
-import '../../shared/widgets/info_widgets.dart';
 import '../../shared/widgets/item_icons.dart';
+import '../../shared/widgets/list_widgets.dart';
 import '../../shared/widgets/progress_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'habits_view_model.dart';
@@ -23,81 +22,84 @@ class HabitsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(habitsViewModelProvider);
-    final bestMode = state.bestMode;
-
     final mode = state.mode;
     return AppPage(
-      title: 'Habit Tracker',
-      subtitle: 'XP system · streaks · level progression',
-      fillsWidth: true,
-      firstColumn: [
-        WidgetGrid([
-          Spot.medium(_LevelWidget(state)),
-          Spot.small(
-            NumberWidget(
-              title: 'Streak',
-              value: '${state.streak}',
-              caption: state.streak == 1 ? 'day' : 'days',
-            ),
-          ),
-          Spot.small(
-            NumberWidget(
-              title: 'Today',
-              value: mode?.label.split(' ').first ?? '—',
-              caption:
-                  'best: ${bestMode.label.split(' ').first}, '
-                  'max ${maxXpFor(bestMode)} XP',
-            ),
-          ),
-          for (final group in state.groups.entries)
-            if (group.value.isNotEmpty)
-              // Up to three habits fit a medium one.
-              (group.value.length > 3 ? Spot.large : Spot.medium)(
-                _GroupWidget(
-                  name: group.key,
-                  habits: group.value,
-                  state: state,
-                ),
+      title: 'Habits',
+      subtitle: 'XP, streak and levels',
+      children: [
+        PageColumns([
+          PageColumn([_LevelCard(state)]),
+          PageColumn([
+            StatsCard([
+              Stat(
+                'Streak',
+                '${state.streak}',
+                state.streak == 1 ? 'day' : 'days',
+                onTap: () => openStreak(context),
               ),
-          Spot.medium(
-            HomeWidget(
-              title: 'XP by mode',
-              child: FitRows(
-                rows: [
-                  for (final mode in DayMode.values)
-                    GlanceRow(mode.label, end: '${maxXpFor(mode)} XP'),
-                ],
+              Stat(
+                'Today',
+                mode?.shortLabel ?? '–',
+                mode == null
+                    ? 'pick a kind of day on Today'
+                    : '${state.xpToday} of ${maxXpFor(mode)} XP',
               ),
-            ),
-          ),
-          Spot.large(
-            HomeWidget(
-              title: 'Level progression',
-              child: FitRows(
-                rows: [
-                  for (final level in levels)
-                    _LevelRow(
-                      level: level,
-                      reached: state.totalXp >= level.minXp,
-                    ),
-                ],
-              ),
-            ),
-          ),
-          Spot.medium(
-            HomeWidget(
-              title: 'Stars',
-              onTap: () => openSheet(
-                context,
-                (_, _) => const SheetContent(
-                  title: 'Stars',
-                  child: Text(_stars, style: AppText.body),
-                ),
-              ),
-              child: const GlanceText(_stars),
-            ),
-          ),
+            ]),
+          ], width: 1.618),
         ]),
+        PageColumns([
+          PageColumn([
+            AppCard(
+              title: 'All habits',
+              end:
+                  '${habits.where(state.isDone).length} of ${habits.length} '
+                  'done today',
+              child: RowList([
+                for (final habit in habits)
+                  ListRow(
+                    habitName(habit.label),
+                    endIcon: state.isDone(habit) ? Icons.check : null,
+                    end: '+${habit.xp}',
+                    onTap: () => openHabit(context, habit.id),
+                  ),
+              ]),
+            ),
+          ], width: 1.618),
+          PageColumn([
+            AppCard(
+              title: 'Level progression',
+              end: 'XP',
+              child: RowList([
+                for (final level in levels)
+                  ListRow(
+                    '${level.number}  ${level.badge}',
+                    endIcon: state.totalXp >= level.minXp ? Icons.check : null,
+                    end: switch (levelAfter(level)) {
+                      final next? => '${level.minXp}–${next.minXp - 1}',
+                      null => 'from ${level.minXp}',
+                    },
+                  ),
+              ]),
+            ),
+            AppCard(
+              title: 'XP by kind of day',
+              child: RowList([
+                for (final mode in DayMode.values)
+                  ListRow(mode.shortLabel, end: '${maxXpFor(mode)} XP'),
+              ]),
+            ),
+          ]),
+        ]),
+        StarCard(
+          'One habit kept for 30 days beats ten habits kept for three.',
+          onTap: () => openSheet(
+            context,
+            (_, _) => SheetContent(
+              title: 'Star',
+              child: Text(_stars, style: AppText.body),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -109,8 +111,8 @@ class HabitsView extends ConsumerWidget {
       'it.';
 }
 
-class _LevelWidget extends StatelessWidget {
-  const _LevelWidget(this.state);
+class _LevelCard extends StatelessWidget {
+  const _LevelCard(this.state);
 
   final HabitsState state;
 
@@ -118,182 +120,36 @@ class _LevelWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = state.level;
     final next = state.nextLevel;
-    return HomeWidget(
+    return AppCard(
       title: 'Level ${level.number} of ${levels.length}',
-      trailing: Text('${state.totalXp} XP', style: AppText.small),
+      end: '${state.totalXp} XP',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        spacing: AppSpace.s,
         children: [
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(level.badge, style: AppText.number),
-            ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(level.badge, style: AppText.number),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              ProgressBar(
-                percent: next == null
-                    ? 100
-                    : percentOf(
-                        state.totalXp - level.minXp,
-                        next.minXp - level.minXp,
-                      ),
-                color: AppColors.accent,
-              ),
-              Text(
-                next == null
-                    ? 'Maximum level reached.'
-                    : '${next.minXp - state.totalXp} XP to '
-                          '${next.badge}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.small,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One group of habits. A tap shows them with their notes.
-class _GroupWidget extends StatelessWidget {
-  const _GroupWidget({
-    required this.name,
-    required this.habits,
-    required this.state,
-  });
-
-  final String name;
-  final List<Habit> habits;
-  final HabitsState state;
-
-  @override
-  Widget build(BuildContext context) => HomeWidget(
-    title: name,
-    onTap: () => openSheet(
-      context,
-      (_, _) => SheetContent(
-        title: name,
-        child: Column(
-          spacing: 8,
-          children: [
-            for (final habit in habits)
-              _HabitRow(
-                habit: habit,
-                done: state.isDone(habit),
-                countsToday: state.countsToday(habit),
-              ),
-          ],
-        ),
-      ),
-    ),
-    child: FitRows(
-      rows: [
-        for (final habit in habits)
-          GlanceRow(
-            habit.label,
-            done: state.isDone(habit),
-            end: '+${habit.xp}',
-          ),
-      ],
-    ),
-  );
-}
-
-class _LevelRow extends StatelessWidget {
-  const _LevelRow({required this.level, required this.reached});
-
-  final Level level;
-  final bool reached;
-
-  @override
-  Widget build(BuildContext context) {
-    final next = levelAfter(level);
-    return Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Text(
-            'Lv ${level.number} · ${level.badge}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.small.copyWith(
-              fontWeight: FontWeight.w500,
-              color: reached ? AppColors.text : null,
-            ),
-          ),
-        ),
-        Text(
-          '${level.minXp}–${next == null ? '∞' : next.minXp - 1}',
-          style: AppText.small,
-        ),
-        SizedBox(
-          width: 14,
-          child: reached
-              ? const Icon(
-                  Icons.check,
-                  size: 14,
-                  color: AppColors.accentLight,
-                  semanticLabel: 'Reached',
-                )
-              : null,
-        ),
-      ],
-    );
-  }
-}
-
-class _HabitRow extends StatelessWidget {
-  const _HabitRow({
-    required this.habit,
-    required this.done,
-    required this.countsToday,
-  });
-
-  final Habit habit;
-  final bool done;
-  final bool countsToday;
-
-  @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: countsToday ? 1 : 0.65,
-    child: Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: done ? AppColors.accentBackground : AppColors.raised,
-        borderRadius: BorderRadius.circular(AppRadius.box),
-      ),
-      child: Row(
-        spacing: 12,
-        children: [
-          ItemIcon(habitIcon(habit.id)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  done ? '${habit.label} · done' : habit.label,
-                  style: AppText.small.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSoft,
+          ProgressBar(
+            percent: next == null
+                ? 100
+                : percentOf(
+                    state.totalXp - level.minXp,
+                    next.minXp - level.minXp,
                   ),
-                ),
-                Text(habit.note, style: AppText.small),
-              ],
-            ),
           ),
-          Pill('+${habit.xp}'),
+          Text(
+            next == null
+                ? 'Highest level reached'
+                : '${next.minXp - state.totalXp} XP to ${next.badge}',
+            style: AppText.small,
+          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Shows one habit with its note.
@@ -301,11 +157,24 @@ void openHabit(BuildContext context, String id) => openSheet(context, (_, ref) {
   final state = ref.watch(habitsViewModelProvider);
   final habit = habits.firstWhere((habit) => habit.id == id);
   return SheetContent(
-    title: habit.label,
-    child: _HabitRow(
-      habit: habit,
-      done: state.isDone(habit),
-      countsToday: state.countsToday(habit),
+    title: habitName(habit.label),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.m,
+      children: [
+        Text(habit.note, style: AppText.body),
+        Text(
+          [
+            '+${habit.xp} XP',
+            habit.isEveryDay
+                ? 'every day'
+                : 'on a day for '
+                      '${habit.modes.map((mode) => mode.shortLabel).join(' or ')}',
+            if (state.isDone(habit)) 'done today',
+          ].join(', '),
+          style: AppText.small,
+        ),
+      ],
     ),
   );
 });

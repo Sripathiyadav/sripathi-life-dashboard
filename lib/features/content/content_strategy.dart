@@ -11,59 +11,43 @@ class ContentStrategy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppText.small.copyWith(color: AppColors.textMuted);
-    final cards = [
-      AppCard(
-        label: 'Account setup checklist',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            for (final step in accountChecklist) Text('• $step', style: muted),
-          ],
-        ),
+    final muted = AppText.body.copyWith(color: AppColors.textMuted);
+    Widget card(String title, List<Widget> lines) => AppCard(
+      title: title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpace.s,
+        children: lines,
       ),
-      AppCard(
-        label: '${contentPillars.length} content pillars — rotate weekly',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            for (final pillar in contentPillars) ...[
-              Text(pillar.label, style: AppText.strong),
-              for (final example in pillar.examples)
-                Text('• $example', style: muted),
-              const SizedBox(height: 8),
-            ],
+    );
+    return PageColumns([
+      PageColumn([
+        card('Account setup', [
+          for (final step in accountChecklist) Text(step, style: AppText.body),
+        ]),
+      ]),
+      PageColumn([
+        card('${contentPillars.length} topics, a new one each week', [
+          for (final pillar in contentPillars) ...[
+            Text(pillar.label, style: AppText.strong),
+            for (final example in pillar.examples) Text(example, style: muted),
+            const SizedBox(height: AppSpace.xs),
           ],
-        ),
-      ),
-      AppCard(
-        label: 'Hashtag strategy',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            for (final group in hashtags.entries)
-              Text('${group.key}: ${group.value}', style: muted),
-            const Text(
-              "Mix 5–6 niche + 2–3 broad. Don't use 30 — it looks like spam.",
-              style: AppText.small,
-            ),
+        ]),
+      ]),
+      PageColumn([
+        card('Hashtags', [
+          for (final group in hashtags.entries) ...[
+            Text(group.key, style: AppText.strong),
+            Text(group.value, style: muted),
           ],
-        ),
-      ),
-    ];
-    return AppPage.isWide(context)
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [for (final card in cards) Expanded(child: card)],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: cards,
-          );
+          Text(
+            "Mix 5 to 6 niche ones and 2 to 3 broad ones. Don't use 30, it "
+            'looks like spam.',
+            style: AppText.small,
+          ),
+        ]),
+      ]),
+    ]);
   }
 }

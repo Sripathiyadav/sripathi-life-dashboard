@@ -42,12 +42,11 @@ void main() {
     TodayState state() => container.read(todayViewModelProvider);
     final viewModel = container.read(todayViewModelProvider.notifier);
 
-    expect(state().greetingText, 'Good morning, Sri 👋');
     expect(state().habits, isEmpty);
 
     viewModel.chooseMode(DayMode.work);
     expect(state().habits, hasLength(7));
-    expect(state().streak, 1);
+    expect(state().data.streak, 1);
 
     viewModel.toggleHabit(habit('german'));
     expect(state().xpToday, 15);
@@ -57,14 +56,14 @@ void main() {
     for (final habit in state().habits) {
       if (!state().isDone(habit)) viewModel.toggleHabit(habit);
     }
-    expect(state().allDone, isTrue);
+    expect(state().todosDone, state().todoCount);
     expect(state().xpToday, state().maxXp);
 
     // Another mode keeps the ticks it shares. The code question is not part of
     // an exam day, so its XP goes back.
     viewModel.chooseMode(DayMode.exam);
     expect(state().xpToday, 70);
-    expect(state().totalXp, 95 + 70);
+    expect(state().data.totalXp, 95 + 70);
     expect(store.values['sri_week_xp'], '{"2026-12-21":70}');
     viewModel.chooseMode(DayMode.work);
     expect(state().isDone(habit('code')), isFalse);
@@ -87,11 +86,11 @@ void main() {
     await container.read(appControllerProvider.notifier).refreshDay();
     final state = container.read(todayViewModelProvider);
     expect(state.mode, DayMode.free); // remembered
-    expect(state.doneCount, 0);
+    expect(state.todosDone, 0);
     // The open one comes back, the one that is done does not.
     expect(state.extras.single.text, 'Going out');
-    expect(state.streak, 1);
-    expect(state.totalXp, 15);
+    expect(state.data.streak, 1);
+    expect(state.data.totalXp, 15);
     // Yesterday stays as it was.
     expect(store.values['sri_day_2026-12-25'], contains('german'));
   });
@@ -187,7 +186,7 @@ void main() {
     viewModel.setTargetHours(itsm, '');
     expect(state().exams.first.targetHours, 25);
     viewModel.setDate(itsm, '');
-    expect(state().noDates, isTrue);
+    expect(state().hoursNeeded, isNull);
     viewModel.toggleDone(state().exams[1]);
     expect(state().openExams, hasLength(3));
   });
@@ -469,7 +468,7 @@ void main() {
     final jobsModel = container.read(jobsViewModelProvider.notifier);
 
     jobsModel.add('  ');
-    expect(jobs().isEmpty, isTrue);
+    expect(jobs().jobs, isEmpty);
     jobsModel.showKind(JobKind.fullTime);
     jobsModel.add('Example GmbH');
     final job = jobs().withStatus(JobStatus.saved).single;

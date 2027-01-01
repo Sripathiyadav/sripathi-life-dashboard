@@ -4,38 +4,60 @@ import 'app_colors.dart';
 
 export 'app_colors.dart';
 
-/// Text sizes. Change the colour with `.copyWith(color: ...)`.
+/// Text sizes: each is about 1.618 times the second next smaller one. Change
+/// the colour with `.copyWith(color: ...)`.
 abstract final class AppText {
-  static const small = TextStyle(fontSize: 13, color: AppColors.textFaint);
-  static const body = TextStyle(fontSize: 15, color: AppColors.text);
-  static const strong = TextStyle(
-    fontSize: 15,
-    color: Colors.white,
-    fontWeight: FontWeight.w600,
+  static TextStyle get small => TextStyle(
+    fontSize: 13,
+    height: 18 / 13,
+    letterSpacing: 0,
+    color: AppColors.textMuted,
   );
-  static const title = TextStyle(
-    fontSize: 24,
-    color: Colors.white,
-    fontWeight: FontWeight.w500,
-    letterSpacing: -0.3,
-  );
-  static const number = TextStyle(
-    fontSize: 26,
+  static TextStyle get body => TextStyle(
+    fontSize: 16,
+    height: 21 / 16,
+    letterSpacing: 0,
     color: AppColors.text,
-    fontWeight: FontWeight.w400,
-    letterSpacing: -0.5,
   );
-  static const label = TextStyle(
-    fontSize: 14,
-    color: AppColors.label,
+
+  /// Headings of cards.
+  static TextStyle get strong => body.copyWith(fontWeight: FontWeight.w600);
+
+  /// The name of the app, the date, and the title of a sheet.
+  static TextStyle get title => TextStyle(
+    fontSize: 21,
+    height: 26 / 21,
+    color: AppColors.text,
     fontWeight: FontWeight.w600,
+    letterSpacing: -0.21,
   );
+
+  /// The name of a page, and big numbers.
+  static TextStyle get number => TextStyle(
+    fontSize: 34,
+    height: 42 / 34,
+    color: AppColors.text,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.68,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+}
+
+/// The steps between things. Two neighbours add up to the next one.
+abstract final class AppSpace {
+  static const xs = 5.0;
+  static const s = 8.0;
+  static const m = 13.0;
+  static const l = 21.0;
+  static const xl = 34.0;
+  static const xxl = 55.0;
 }
 
 /// How round the corners are.
 abstract final class AppRadius {
   static const card = 26.0;
-  static const box = 14.0;
+  static const box = 13.0;
+  static const tick = 6.0;
 }
 
 abstract final class AppTheme {
@@ -46,88 +68,122 @@ abstract final class AppTheme {
   /// Draws the emoji, which Inter does not have. See tool/emoji_font.sh.
   static const fallbackFonts = ['AppEmoji'];
 
-  /// The app is always dark.
-  static ThemeData get dark {
+  /// How high buttons are. A finger needs more room than a mouse.
+  static double controlHeight(bool isWide) => isWide ? 34 : 44;
+
+  /// The look of buttons, fields, menus... in the colours of
+  /// [AppColors.palette].
+  static ThemeData of(Brightness brightness, {required bool isWide}) {
     const shape = StadiumBorder();
     const buttonText = TextStyle(
       fontFamily: font,
       fontFamilyFallback: fallbackFonts,
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
+      fontSize: 16,
+      fontWeight: FontWeight.w400,
     );
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+    final size = Size.square(controlHeight(isWide));
+    final padding = EdgeInsets.symmetric(horizontal: isWide ? 17 : 21);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.box),
       borderSide: BorderSide(color: color),
     );
 
     return ThemeData(
-      brightness: Brightness.dark,
+      brightness: brightness,
       fontFamily: font,
       fontFamilyFallback: fallbackFonts,
+      visualDensity: VisualDensity.standard,
       scaffoldBackgroundColor: AppColors.background,
+      dividerColor: AppColors.line,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.accent,
-        brightness: Brightness.dark,
+        seedColor: AppPalette.light.accentFill,
+        brightness: brightness,
         primary: AppColors.accentFill,
         onPrimary: AppColors.onAccent,
-        secondaryContainer: AppColors.menu,
-        onSecondaryContainer: AppColors.text,
-        surface: AppColors.menu,
+        surface: AppColors.card,
+        onSurface: AppColors.text,
+        onSurfaceVariant: AppColors.textMuted,
+        surfaceContainerHigh: AppColors.card,
+        surfaceContainerHighest: AppColors.raised,
+        outline: AppColors.tickBox,
         error: AppColors.red,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.card,
+        contentTextStyle: AppText.body.copyWith(
+          fontFamily: font,
+          fontFamilyFallback: fallbackFonts,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: AppColors.accentFill,
+          foregroundColor: AppColors.onAccent,
           shape: shape,
-          textStyle: buttonText,
-          padding: buttonPadding,
-          minimumSize: const Size(40, 40),
+          textStyle: buttonText.copyWith(fontWeight: FontWeight.w600),
+          padding: padding,
+          minimumSize: size,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textSoft,
-          backgroundColor: AppColors.raised,
-          side: const BorderSide(color: AppColors.raisedLine),
+          foregroundColor: AppColors.text,
+          backgroundColor: AppColors.card,
+          side: BorderSide(color: AppColors.line),
           shape: shape,
           textStyle: buttonText,
-          padding: buttonPadding,
-          minimumSize: const Size(40, 40),
+          padding: padding,
+          minimumSize: size,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: AppColors.textSoft),
+        style: IconButton.styleFrom(foregroundColor: AppColors.textMuted),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.accentLight,
+          foregroundColor: AppColors.accent,
           textStyle: buttonText,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          minimumSize: const Size(40, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          minimumSize: size,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         isDense: true,
         filled: true,
-        fillColor: AppColors.field,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-        hintStyle: AppText.small,
-        enabledBorder: border(AppColors.track),
+        fillColor: AppColors.raised,
+        contentPadding: const EdgeInsets.all(AppSpace.m),
+        hintStyle: AppText.body.copyWith(color: AppColors.textMuted),
+        enabledBorder: border(AppColors.line),
         focusedBorder: border(AppColors.accent),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.menu,
-        contentTextStyle: AppText.small.copyWith(color: AppColors.text),
-        shape: shape,
+        backgroundColor: AppColors.text,
+        contentTextStyle: AppText.body.copyWith(
+          fontFamily: font,
+          fontFamilyFallback: fallbackFonts,
+          color: AppColors.card,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.box),
+        ),
       ),
-      sliderTheme: const SliderThemeData(
-        trackHeight: 4,
-        activeTrackColor: AppColors.accent,
-        thumbColor: Colors.white,
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(AppColors.onAccent),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.accentFill
+              : AppColors.tickBox,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+      sliderTheme: SliderThemeData(
+        trackHeight: 5,
+        activeTrackColor: AppColors.accentFill,
+        inactiveTrackColor: AppColors.track,
+        thumbColor: AppColors.accentFill,
       ),
     );
   }

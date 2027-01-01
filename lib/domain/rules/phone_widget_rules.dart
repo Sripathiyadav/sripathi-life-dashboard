@@ -13,6 +13,7 @@ const _maxPlans = 20;
 /// The widget sends these ids back when a to-do is ticked off.
 const _mainTaskId = 'main';
 const _habitPrefix = 'habit:';
+const _dailyPrefix = 'daily:';
 const _extraPrefix = 'extra:';
 
 /// All that the widget on the iPhone gets to see. Money, jobs, universities and
@@ -32,6 +33,13 @@ Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
             'label': habit.label.split(' — ').first,
             'done': data.day.done.contains(habit.id),
           },
+      // Your own daily to-dos are habits to the widget: they come back too.
+      for (final daily in data.dailies)
+        {
+          'id': '$_dailyPrefix${daily.id}',
+          'label': daily.text,
+          'done': data.day.done.contains(daily.tickId),
+        },
     ],
     'mainTask': {'text': data.day.mainTask, 'done': data.day.mainTaskDone},
     'extras': [
@@ -79,6 +87,13 @@ AppData _tick(AppData data, String todo) {
   for (final habit in habits) {
     if (todo == '$_habitPrefix${habit.id}') {
       return data.day.done.contains(habit.id) ? data : toggleHabit(data, habit);
+    }
+  }
+  for (final daily in data.dailies) {
+    if (todo == '$_dailyPrefix${daily.id}') {
+      return data.day.done.contains(daily.tickId)
+          ? data
+          : toggleDaily(data, daily);
     }
   }
   for (final extra in data.extras) {

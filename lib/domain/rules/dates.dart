@@ -95,23 +95,16 @@ int dayOfMonth(String key) => _utc(key).day;
 
 int yearOf(String key) => _utc(key).year;
 
-String greeting(int hour) {
-  if (hour >= 5 && hour < 12) return 'Good morning';
-  if (hour >= 12 && hour < 17) return 'Good afternoon';
-  if (hour >= 17 && hour < 22) return 'Good evening';
-  return 'Good night';
-}
-
-/// "Today", "Tomorrow", or "in 12 days".
+/// "today", "tomorrow", or "in 12 days".
 String daysAheadText(int days) => switch (days) {
-  0 => 'Today',
-  1 => 'Tomorrow',
+  0 => 'today',
+  1 => 'tomorrow',
   _ => 'in $days days',
 };
 
-/// 5 -> "5d left", 0 -> "due today", -116 -> "116d overdue".
+/// 5 -> "5 days left", 0 -> "due today", -116 -> "116 days late".
 String deadlineLabel(int days) {
-  if (days < 0) return '${-days}d overdue';
   if (days == 0) return 'due today';
-  return '${days}d left';
+  final count = '${days.abs()} ${days.abs() == 1 ? 'day' : 'days'}';
+  return days < 0 ? '$count late' : '$count left';
 }

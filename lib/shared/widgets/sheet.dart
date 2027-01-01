@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
 import 'app_page.dart';
+import 'form_widgets.dart';
 
 /// What a sheet shows: its title and everything below it.
 class SheetContent {
@@ -24,9 +25,10 @@ Future<void> openSheet(
       ? showDialog(
           context: context,
           builder: (_) => Dialog(
-            backgroundColor: AppColors.menu,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+            backgroundColor: AppColors.card,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              side: BorderSide(color: AppColors.line),
             ),
             constraints: const BoxConstraints(maxWidth: 580),
             child: sheet,
@@ -34,7 +36,7 @@ Future<void> openSheet(
         )
       : showModalBottomSheet(
           context: context,
-          backgroundColor: AppColors.menu,
+          backgroundColor: AppColors.card,
           useRootNavigator: true,
           isScrollControlled: true,
           useSafeArea: true,
@@ -115,16 +117,13 @@ class _SheetState extends ConsumerState<_Sheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 10, 6),
+            padding: const EdgeInsets.fromLTRB(21, 13, 13, 5),
             child: Row(
               children: [
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: Text(
-                      shown.title,
-                      style: AppText.title.copyWith(fontSize: 20),
-                    ),
+                    child: Text(shown.title, style: AppText.title),
                   ),
                 ),
                 IconButton(
@@ -137,7 +136,7 @@ class _SheetState extends ConsumerState<_Sheet> {
           ),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+              padding: const EdgeInsets.fromLTRB(21, 8, 21, 21),
               child: shown.child,
             ),
           ),
@@ -146,3 +145,34 @@ class _SheetState extends ConsumerState<_Sheet> {
     );
   }
 }
+
+/// A sheet with one field, to add something by its name. It closes once it is
+/// added. [note] says what happens with it.
+Future<void> openAddSheet(
+  BuildContext context, {
+  required String title,
+  required String hint,
+  String note = '',
+  required ValueChanged<String> onAdd,
+}) => openSheet(
+  context,
+  (sheet, _) => SheetContent(
+    title: title,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.m,
+      children: [
+        QuickAddField(
+          hint: hint,
+          autofocus: true,
+          onAdd: (text) {
+            if (text.trim().isEmpty) return;
+            Navigator.pop(sheet);
+            onAdd(text);
+          },
+        ),
+        if (note.isNotEmpty) Text(note, style: AppText.small),
+      ],
+    ),
+  ),
+);

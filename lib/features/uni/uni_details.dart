@@ -111,7 +111,7 @@ class UniDetails extends StatelessWidget {
               viewModel.delete(uni);
             }
           },
-          style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
+          style: TextButton.styleFrom(foregroundColor: AppColors.red),
           child: const Text('Delete'),
         ),
       ),

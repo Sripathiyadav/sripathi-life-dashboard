@@ -6,9 +6,11 @@ import '../../domain/catalogue/notion_links.dart';
 import '../../domain/models/project.dart';
 import '../../domain/rules/dates.dart';
 import '../../domain/rules/project_rules.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
-import '../../shared/widgets/home_widget.dart';
+import '../../shared/widgets/form_widgets.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/list_widgets.dart';
 import '../../shared/widgets/progress_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'project_details.dart';
@@ -21,112 +23,141 @@ class ProjectsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(projectsViewModelProvider);
+    final active = [
+      for (final project in state.projects)
+        if (!project.status.isParked) project,
+    ];
+    final parked = [
+      for (final project in state.projects)
+        if (project.status.isParked) project,
+    ];
+    final count = active.length;
     return AppPage(
-      title: 'Project Board',
-      subtitle: 'All ${state.projects.length} streams — no hiding from reality',
-      fillsWidth: true,
-      firstColumn: [
-        WidgetGrid([
-          for (final project in state.projects)
-            Spot.medium(
-              _ProjectWidget(
-                project: project,
-                stale: state.isStale(project),
-                urgent: state.isUrgent(project),
-                daysLeft: state.daysLeft(project),
-                onTap: () => openProject(context, project.info.id),
-              ),
+      title: 'Projects',
+      subtitle: 'Progress, next step and deadline',
+      action: const NotionButton(NotionLinks.projects),
+      children: [
+        PageColumns([
+          PageColumn([
+            AppCard(
+              title: 'Active',
+              end: '$count ${count == 1 ? 'project' : 'projects'}',
+              child: active.isEmpty
+                  ? const EmptyText('Nothing active. Open one to start again.')
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpace.l,
+                      children: [
+                        for (final project in active)
+                          _ProjectLine(
+                            project: project,
+                            stale: state.isStale(project),
+                            urgent: state.isUrgent(project),
+                            daysLeft: state.daysLeft(project),
+                          ),
+                      ],
+                    ),
             ),
-          if (state.earlier.isNotEmpty)
-            Spot.medium(_EarlierWidget(state.earlier)),
+          ], width: 1.618),
+          if (parked.isNotEmpty || state.earlier.isNotEmpty)
+            PageColumn([
+              if (parked.isNotEmpty)
+                AppCard(
+                  title: 'Paused and done',
+                  child: RowList([
+                    for (final project in parked)
+                      ListRow(
+                        project.name,
+                        sub: project.status.label,
+                        end: '${project.percent}%',
+                        onTap: () => openProject(context, project.info.id),
+                      ),
+                  ]),
+                ),
+              if (state.earlier.isNotEmpty) _EarlierCard(state.earlier),
+            ]),
         ]),
-        const NotionLink(
-          url: NotionLinks.projects,
-          label: 'Open Project Board in Notion',
-        ),
       ],
     );
   }
 }
 
-class _ProjectWidget extends StatelessWidget {
-  const _ProjectWidget({
+class _ProjectLine extends StatelessWidget {
+  const _ProjectLine({
     required this.project,
     required this.stale,
     required this.urgent,
     required this.daysLeft,
-    required this.onTap,
   });
 
   final Project project;
   final bool stale;
   final bool urgent;
   final int? daysLeft;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final daysLeft = this.daysLeft;
     final next = project.progress.nextAction;
-    return ItemWidget(
-      onTap: onTap,
-      faded: project.status.isParked,
-      leading: ProgressRing(percent: project.percent, color: AppColors.accent),
-      title: project.name,
-      lines: [
-        (project.status.label, toneColor(project.status.tone)),
-        if (daysLeft != null)
-          (deadlineLabel(daysLeft), urgent ? AppColors.redLight : null),
-        if (stale)
-          ("No update in $staleAfterDays+ days", AppColors.redLight)
-        else
-          (next.isEmpty ? project.info.weeklyTarget : 'Next: $next', null),
-      ],
+    return ProgressLine(
+      name: project.name,
+      percent: project.percent,
+      end: daysLeft == null ? 'No deadline' : deadlineLabel(daysLeft),
+      endColor: urgent ? AppColors.red : null,
+      sub: next.isEmpty ? project.info.weeklyTarget : 'Next: $next',
+      subEnd: stale
+          ? 'No update in $staleAfterDays days'
+          : project.status.label,
+      subEndColor: stale ? AppColors.red : toneColor(project.status.tone),
+      onTap: () => openProject(context, project.info.id),
     );
   }
 }
 
 /// What you wrote about projects that left the board. Only to read.
-class _EarlierWidget extends StatelessWidget {
-  const _EarlierWidget(this.projects);
+class _EarlierCard extends StatelessWidget {
+  const _EarlierCard(this.projects);
 
   final List<Project> projects;
 
   @override
-  Widget build(BuildContext context) => HomeWidget(
+  Widget build(BuildContext context) => AppCard(
     title: 'Earlier projects',
-    onTap: () => openSheet(
-      context,
-      (_, _) => SheetContent(title: 'Earlier projects', child: _all()),
-    ),
-    child: FitRows(
-      rows: [
-        for (final project in projects)
-          GlanceRow(project.name, end: '${project.percent}%'),
-      ],
-    ),
+    child: RowList([
+      for (final project in projects)
+        ListRow(
+          project.name,
+          end: '${project.percent}%',
+          onTap: () => openSheet(
+            context,
+            (_, _) =>
+                SheetContent(title: project.name, child: _details(project)),
+          ),
+        ),
+    ]),
   );
 
-  Widget _all() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
-    children: [
-      for (final project in projects)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${project.name} · ${project.percent}%', style: AppText.body),
-            if (project.progress.nextAction.isNotEmpty)
-              Text(
-                'Next: ${project.progress.nextAction}',
-                style: AppText.small,
-              ),
-            if (project.progress.notes.isNotEmpty)
-              Text(project.progress.notes, style: AppText.small),
-          ],
-        ),
-    ],
-  );
+  Widget _details(Project project) {
+    final ProjectProgress(:nextAction, :notes) = project.progress;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.m,
+      children: [
+        ProgressBar(percent: project.percent),
+        Text('${project.percent}% done', style: AppText.small),
+        if (nextAction.isNotEmpty)
+          Labelled(
+            label: 'Next action',
+            child: Text(nextAction, style: AppText.body),
+          ),
+        if (notes.isNotEmpty)
+          Labelled(
+            label: 'Notes',
+            child: Text(notes, style: AppText.body),
+          ),
+      ],
+    );
+  }
 }
 
 /// Shows one project, by the id of its info.

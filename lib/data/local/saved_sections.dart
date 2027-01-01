@@ -15,6 +15,7 @@ const savedSections = {
   'events': 'sri_events',
   'workDays': 'sri_work_days',
   'extras': 'sri_extras',
+  'dailies': 'sri_dailies',
   'goals': 'sri_goals',
   'skipPasses': 'sri_skip_passes',
   'lastMode': 'sri_last_mode',
@@ -25,7 +26,9 @@ const savedSections = {
   'moneyShares': 'sri_money_shares',
   'jobs': 'sri_jobs',
   'unis': 'sri_unis',
+  'journal': 'sri_journal',
   'reminder': 'sri_reminder',
+  'appearance': 'sri_appearance',
 };
 
 /// The mode, ticks and main task of a day are saved under this and the date.

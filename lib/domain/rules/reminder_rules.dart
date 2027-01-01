@@ -21,6 +21,10 @@ String? dueReminder(AppData data, DateTime now) {
           for (final habit in habitsFor(mode))
             if (!day.done.contains(habit.id)) habit.label,
         ];
+  final dailies = [
+    for (final daily in data.dailies)
+      if (!day.done.contains(daily.tickId)) daily.text,
+  ];
   final extras = [
     for (final extra in data.extras)
       if (!extra.isDone) extra.text,
@@ -30,7 +34,8 @@ String? dueReminder(AppData data, DateTime now) {
     if (day.mainTask.isNotEmpty && !day.mainTaskDone)
       'Main task: ${day.mainTask}',
     if (extras.isNotEmpty) 'Extra: ${extras.join(', ')}',
-    if (open.isNotEmpty) 'Still open: ${open.join(', ')}',
+    if (open.isNotEmpty || dailies.isNotEmpty)
+      'Still open: ${[...open, ...dailies].join(', ')}',
   ];
   return lines.isEmpty ? null : lines.join('\n');
 }

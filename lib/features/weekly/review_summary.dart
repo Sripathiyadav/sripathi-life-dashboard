@@ -24,22 +24,19 @@ class ReviewSummary extends StatelessWidget {
       'Badge': review.badge,
     };
     return AppCard(
+      title: 'This week',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          const Text('Review done. Good work.', style: AppText.title),
+          Text('Review done. Good work.', style: AppText.title),
           for (final target in weeklyTargets)
             Row(
               children: [
                 Expanded(child: Text(target.label, style: AppText.small)),
                 Text(
-                  '${state.actualText(target)} / ${target.target}',
-                  style: AppText.small.copyWith(
-                    color: state.percentFor(target) >= 100
-                        ? AppColors.done
-                        : AppColors.textSoft,
-                  ),
+                  '${state.actualText(target)} of ${target.target}',
+                  style: AppText.small,
                 ),
               ],
             ),

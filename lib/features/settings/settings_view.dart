@@ -3,16 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/sync_controller.dart';
 import '../../app/theme/app_theme.dart';
+import '../../domain/models/appearance.dart';
+import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/form_widgets.dart';
-import '../../shared/widgets/home_widget.dart';
 import '../../shared/widgets/info_widgets.dart';
+import '../../shared/widgets/list_widgets.dart';
 import '../../shared/widgets/sheet.dart';
 import 'phone_widget.dart';
 import 'settings_view_model.dart';
 import 'sync_widget.dart';
 
-/// Backup, restore, reminder and reset.
+/// The look, sync, the widget, the reminder, backup and reset.
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
 
@@ -24,104 +26,155 @@ class SettingsView extends ConsumerWidget {
 
     return AppPage(
       title: 'Settings',
-      subtitle: 'Backup · restore · reminder · data',
-      fillsWidth: true,
-      firstColumn: [
-        WidgetGrid([
-          const Spot.medium(SyncWidget()),
-          const Spot.medium(PhoneWidget()),
-          Spot.medium(
-            _ActionWidget(
-              title: 'Backup data',
-              text:
-                  'Everything in one file, also money, jobs and uni. Keep it '
-                  'somewhere private.',
-              button: FilledButton(
-                onPressed: () => _run(context, viewModel.exportBackup),
-                child: const Text('Export backup JSON'),
-              ),
-            ),
-          ),
-          Spot.medium(
-            _ActionWidget(
-              title: 'Restore from backup',
-              text:
-                  'A backup replaces what is here now. A file with new items '
-                  'only adds them.',
-              button: OutlinedButton(
-                onPressed: () => _run(context, viewModel.importBackup),
-                child: const Text('Import backup JSON'),
-              ),
-            ),
-          ),
-          Spot.small(
-            NumberWidget(
-              title: 'Reminder',
-              value: state.reminder.isOn ? state.reminder.time : 'Off',
-              caption: 'tap to change',
-              onTap: () => openSheet(
-                context,
-                (_, ref) => SheetContent(
-                  title: 'Daily reminder',
-                  child: _ReminderDetails(
-                    state: ref.watch(settingsViewModelProvider),
-                    onToggle: () => _run(context, viewModel.toggleReminder),
-                    onTime: viewModel.setReminderTime,
-                    onTest: () =>
-                        _run(context, () async => viewModel.testReminder()),
+      subtitle: 'Look, sync, reminder and backup',
+      children: [
+        PageColumns([
+          PageColumn([
+            AppCard(
+              title: 'Appearance',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpace.m,
+                children: [
+                  PillGroup(
+                    options: {
+                      for (final look in Appearance.values) look: look.label,
+                    },
+                    selected: state.appearance,
+                    onSelect: viewModel.setAppearance,
                   ),
-                ),
+                  Text(
+                    'Automatic follows your Mac or iPhone. Each device keeps '
+                    'its own.',
+                    style: AppText.small,
+                  ),
+                ],
               ),
             ),
-          ),
-          Spot.small(
-            NumberWidget(
+            AppCard(
+              title: 'This device',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpace.m,
+                children: [
+                  Text('Sync', style: AppText.body),
+                  const SyncDetails(),
+                  const PhoneWidget(),
+                  ListRow(
+                    'Daily reminder',
+                    sub: state.reminder.isOn
+                        ? 'Every day at ${state.reminder.time}'
+                        : 'Off',
+                    onTap: () => _openReminder(context, viewModel),
+                    trailing: Switch(
+                      value: state.reminder.isOn,
+                      onChanged: state.canNotify
+                          ? (_) => _run(context, viewModel.toggleReminder)
+                          : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+          PageColumn([
+            AppCard(
+              title: 'Backup',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpace.m,
+                children: [
+                  Text(
+                    isSynced
+                        ? 'Your data is on this device and in your account. A '
+                              'backup still helps when something is deleted '
+                              'by mistake. It holds everything, also money, '
+                              'jobs and journal, so keep it private.'
+                        : 'All your data lives in this browser. When its data '
+                              'is cleared, everything is gone, so export a '
+                              'backup every week. It holds everything, so '
+                              'keep it private.',
+                    style: AppText.small,
+                  ),
+                  EqualRow(
+                    children: [
+                      FilledButton(
+                        onPressed: () => _run(context, viewModel.exportBackup),
+                        child: const Text('Export'),
+                      ),
+                      OutlinedButton(
+                        onPressed: () => _run(context, viewModel.importBackup),
+                        child: const Text('Import'),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    'Importing a backup replaces what is here now. A file '
+                    'with new items only adds them.',
+                    style: AppText.small,
+                  ),
+                ],
+              ),
+            ),
+            AppCard(
               title: 'Saved here',
-              value: '${state.totalXp}',
-              caption: 'XP · ${state.streak} day streak',
-            ),
-          ),
-          Spot.medium(
-            HomeWidget(
-              title: 'Why backup matters',
-              child: GlanceText(
-                isSynced
-                    ? 'Your data is on this device and in your account. A '
-                          'backup still helps when something is deleted by '
-                          'mistake.'
-                    : 'All your data lives in this browser. Clear the browser '
-                          "data and it's gone. Export weekly as insurance.",
-              ),
-            ),
-          ),
-          Spot.medium(
-            _ActionWidget(
-              title: 'Danger zone',
-              text: isSynced
-                  ? 'Wipes all data, also on your other devices. To clear only '
-                        'this one, sign out first.'
-                  : 'Wipes all data. Export a backup first.',
-              button: OutlinedButton(
-                onPressed: () async {
-                  final confirmed = await confirmDelete(
-                    context,
-                    'This will delete ALL your data — XP, streaks, exams, '
-                    'everything. Are you sure?',
-                  );
-                  if (confirmed) await viewModel.resetEverything();
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.redLight,
-                  side: BorderSide(color: AppColors.red.withValues(alpha: 0.5)),
+              child: RowList([
+                ListRow('XP', end: '${state.totalXp}'),
+                ListRow(
+                  'Streak',
+                  end: '${state.streak} ${state.streak == 1 ? 'day' : 'days'}',
                 ),
-                child: const Text('Reset all data'),
+              ]),
+            ),
+            AppCard(
+              title: 'Delete everything',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpace.m,
+                children: [
+                  Text(
+                    isSynced
+                        ? 'Deletes all data, also on your other devices. To '
+                              'clear only this one, sign out first.'
+                        : 'Deletes all data. Export a backup first.',
+                    style: AppText.small,
+                  ),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final confirmed = await confirmDelete(
+                        context,
+                        'This deletes all your data: XP, streak, exams, '
+                        'journal, everything. Are you sure?',
+                      );
+                      if (confirmed) await viewModel.resetEverything();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.red,
+                    ),
+                    child: const Text('Reset all data'),
+                  ),
+                ],
               ),
             ),
-          ),
+          ]),
         ]),
       ],
     );
   }
+
+  void _openReminder(BuildContext context, SettingsViewModel viewModel) =>
+      openSheet(
+        context,
+        (_, ref) => SheetContent(
+          title: 'Daily reminder',
+          child: _ReminderDetails(
+            state: ref.watch(settingsViewModelProvider),
+            onToggle: () => _run(context, viewModel.toggleReminder),
+            onTime: viewModel.setReminderTime,
+            onTest: () => _run(context, () async => viewModel.testReminder()),
+          ),
+        ),
+      );
 
   /// Runs [action] and shows the message it returns.
   Future<void> _run(
@@ -159,7 +212,7 @@ class _ReminderDetails extends StatelessWidget {
       children: [
         Text(
           state.canNotify
-              ? 'Tells you once a day which habits are still open. It only '
+              ? 'Tells you once a day which to-dos are still open. It only '
                     'works while Sri OS is open in a tab.'
               : 'This browser has no notifications for web pages. On the '
                     'iPhone that needs a real app.',
@@ -190,28 +243,4 @@ class _ReminderDetails extends StatelessWidget {
       ],
     );
   }
-}
-
-class _ActionWidget extends StatelessWidget {
-  const _ActionWidget({
-    required this.title,
-    required this.text,
-    required this.button,
-  });
-
-  final String title;
-  final String text;
-  final Widget button;
-
-  @override
-  Widget build(BuildContext context) => HomeWidget(
-    title: title,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: GlanceText(text)),
-        button,
-      ],
-    ),
-  );
 }

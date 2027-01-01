@@ -24,7 +24,7 @@ class PeopleList extends StatelessWidget {
     spacing: 14,
     children: [
       if (state.people.isEmpty)
-        const Text(
+        Text(
           'When you pay for others, choose "I paid for a group" while adding '
           'the money. Then you see here who still owes you what.',
           style: AppText.small,
@@ -50,9 +50,7 @@ class PeopleList extends StatelessWidget {
                     ? 'paid everything back'
                     : 'owes ${euros(person.left)} from ${person.openCount} '
                           '${person.openCount == 1 ? 'bill' : 'bills'}',
-                style: AppText.small.copyWith(
-                  color: person.isSettled ? AppColors.done : AppColors.textSoft,
-                ),
+                style: AppText.small,
               ),
             ],
           ),
@@ -61,7 +59,7 @@ class PeopleList extends StatelessWidget {
           for (final (entry, share) in person.shares)
             ShareDetails(
               key: ValueKey(share.id),
-              title: '${entryName(entry)} · ${shortDate(entry.date)}',
+              title: '${entryName(entry)}, ${shortDate(entry.date)}',
               share: share,
               viewModel: viewModel,
             ),
@@ -89,7 +87,7 @@ class EntryList extends StatelessWidget {
     spacing: 12,
     children: [
       if (state.summary.entries.isEmpty)
-        const Text('Nothing in this month yet.', style: AppText.small),
+        Text('Nothing in this month yet.', style: AppText.small),
       for (final entry in state.summary.entries) ...[
         _EntryHeader(
           state: state,
@@ -113,7 +111,7 @@ class EntryList extends StatelessWidget {
                   viewModel.deleteEntry(entry);
                 }
               },
-              style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
+              style: TextButton.styleFrom(foregroundColor: AppColors.red),
               child: const Text('Delete'),
             ),
           ),
@@ -157,18 +155,13 @@ class _EntryHeader extends StatelessWidget {
                     if (shares.isNotEmpty)
                       'your part ${euros(ownPartOf(state.money, entry))}, '
                           'with ${shares.map((s) => s.person).join(', ')}',
-                  ].join(' · '),
+                  ].join(', '),
                   style: AppText.small,
                 ),
               ],
             ),
           ),
-          Text(
-            signedAmount(entry),
-            style: AppText.body.copyWith(
-              color: category.isIncome ? AppColors.done : null,
-            ),
-          ),
+          Text(signedAmount(entry), style: AppText.body),
         ],
       ),
     );

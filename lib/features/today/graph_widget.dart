@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/models/connection.dart';
-import '../../shared/widgets/home_widget.dart';
+import '../../shared/widgets/app_card.dart';
 import 'graph_layout.dart';
 import 'graph_painter.dart';
 
 /// A graph of everything you entered and how it is connected, with the names
 /// that fit. A tap opens it large.
-class GraphWidget extends StatelessWidget {
-  const GraphWidget({super.key, required this.graph, required this.onTap});
+class GraphCard extends StatelessWidget {
+  const GraphCard({super.key, required this.graph, required this.onTap});
 
   final LifeGraph graph;
 
@@ -19,11 +19,30 @@ class GraphWidget extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => HomeWidget(
-    title: 'How it all connects',
-    tint: Colors.black,
-    onTap: onTap,
-    child: _Graph(graph: graph, fontSize: 11),
+  Widget build(BuildContext context) => AppSurface(
+    child: MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpace.xs,
+              children: [
+                CardHeading(
+                  'Graph',
+                  // Without the centre.
+                  end: '${graph.nodes.length - 1} items',
+                ),
+                Expanded(child: _Graph(graph: graph, fontSize: 12)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 
@@ -37,22 +56,17 @@ class LargeGraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog.fullscreen(
-    backgroundColor: Colors.black,
+    backgroundColor: AppColors.card,
     child: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        padding: const EdgeInsets.fromLTRB(21, 13, 21, 21),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    'How it all connects',
-                    style: AppText.title.copyWith(fontSize: 20),
-                  ),
-                ),
+                Expanded(child: Text('Graph', style: AppText.title)),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   tooltip: 'Close',
@@ -70,7 +84,7 @@ class LargeGraph extends StatelessWidget {
   );
 }
 
-/// The points and, below them, one line about the selected one.
+/// The points and, when large, one line about the selected one below them.
 class _Graph extends StatefulWidget {
   const _Graph({required this.graph, required this.fontSize, this.onOpen});
 
@@ -210,41 +224,35 @@ class _GraphState extends State<_Graph> {
         ),
       ),
     );
+    if (onOpen == null) return canvas;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: AppSpace.s,
       children: [
         Expanded(
-          child: onOpen == null
-              ? canvas
-              : InteractiveViewer(
-                  transformationController: _view,
-                  maxScale: 5,
-                  child: canvas,
-                ),
+          child: InteractiveViewer(
+            transformationController: _view,
+            maxScale: 5,
+            child: canvas,
+          ),
         ),
         // Always one line, so that the graph keeps its size.
         Text(
-          selected == null
-              ? _hint(graph, isLarge: onOpen != null)
-              : _about(graph, selected),
+          selected == null ? _hint(graph) : _about(graph, selected),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppText.small.copyWith(color: Colors.white),
+          style: AppText.small,
         ),
       ],
     );
   }
 
-  static String _hint(LifeGraph graph, {required bool isLarge}) =>
-      graph.isJustStarted
+  static String _hint(LifeGraph graph) => graph.isJustStarted
       ? 'Add a goal or a plan to see it here'
-      // Without the centre.
-      : '${graph.nodes.length - 1} items · '
-            '${isLarge ? 'tap a point, zoom in for more names' : 'tap to enlarge'}';
+      : 'Tap a point to open it, zoom in for more names';
 
   static String _about(LifeGraph graph, LifeNode node) {
     final linked = graph.linkedTo(node).map((other) => other.label);
-    return '${node.kind.label}: ${node.label} · linked to ${linked.join(', ')}';
+    return '${node.kind.label}: ${node.label}, linked to ${linked.join(', ')}';
   }
 }

@@ -5,11 +5,14 @@ import 'package:sri_os/data/app_data_codec.dart';
 import 'package:sri_os/data/backup/file_backup_repository.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
+import 'package:sri_os/domain/models/appearance.dart';
 import 'package:sri_os/domain/models/content_item.dart';
+import 'package:sri_os/domain/models/daily_todo.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
 import 'package:sri_os/domain/models/extra_todo.dart';
 import 'package:sri_os/domain/models/job_application.dart';
+import 'package:sri_os/domain/models/journal_entry.dart';
 import 'package:sri_os/domain/models/money.dart';
 import 'package:sri_os/domain/models/project.dart';
 import 'package:sri_os/domain/models/reminder.dart';
@@ -87,6 +90,12 @@ AppData withNewSections(AppData data) => data.copyWith(
     ExtraTodo(id: 2, text: 'Going out'),
     ExtraTodo(id: 3, text: 'A long extra to-do that needs more than a line'),
   ],
+  dailies: const [DailyTodo(id: 1, text: 'Read ten pages')],
+  journal: const [
+    JournalEntry(date: '2026-12-24', text: 'Snow.\nA quiet evening.'),
+    JournalEntry(date: '2026-12-25', text: 'A walk in the morning.'),
+  ],
+  appearance: Appearance.dark,
   lastMode: DayMode.exam,
   workDays: const [
     WorkDay(date: '2026-12-01'),

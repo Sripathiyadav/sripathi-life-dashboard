@@ -32,12 +32,9 @@ class LoanDetails extends StatelessWidget {
             '${rupees(loan.paid)} of ${rupees(loan.total)} paid back',
             '${percentOf(loan.paid, loan.total)}%',
           ),
-          ProgressBar(
-            percent: percentOf(loan.paid, loan.total),
-            color: AppColors.accent,
-          ),
+          ProgressBar(percent: percentOf(loan.paid, loan.total)),
         ] else
-          const Text(
+          Text(
             'Type the amount once. It is saved with your data and in your '
             'backups.',
             style: AppText.small,

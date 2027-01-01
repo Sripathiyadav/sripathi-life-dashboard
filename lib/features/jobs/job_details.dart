@@ -111,14 +111,15 @@ class JobDetails extends StatelessWidget {
       ),
       Labelled(
         label:
-            'Interview prep · ${job.prepDone.length}/${interviewPrep.length}',
+            'Interview prep, ${job.prepDone.length} of '
+            '${interviewPrep.length} done',
         child: Column(
           children: [
             for (final step in interviewPrep)
               CheckboxListTile(
                 value: job.prepDone.contains(step.id),
                 onChanged: (_) => viewModel.togglePrep(job, step),
-                title: Text(step.text, style: AppText.small),
+                title: Text(step.text, style: AppText.body),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 dense: true,
@@ -135,7 +136,7 @@ class JobDetails extends StatelessWidget {
               viewModel.delete(job);
             }
           },
-          style: TextButton.styleFrom(foregroundColor: AppColors.redLight),
+          style: TextButton.styleFrom(foregroundColor: AppColors.red),
           child: const Text('Delete'),
         ),
       ),
