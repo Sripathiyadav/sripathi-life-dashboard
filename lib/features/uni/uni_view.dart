@@ -30,9 +30,7 @@ class UniView extends ConsumerWidget {
           Stat(
             'Deadline',
             days == null ? '–' : '$days',
-            days == null
-                ? 'none open'
-                : '${days == 1 ? 'day' : 'days'} left',
+            days == null ? 'none open' : '${days == 1 ? 'day' : 'days'} left',
           ),
           Stat('Submitted', '${state.submitted}', 'of ${unis.length}'),
           Stat('Admitted', '${state.admitted}', 'so far'),

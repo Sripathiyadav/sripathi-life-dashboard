@@ -69,6 +69,7 @@ Spaces are 5, 8, 13, 21, 34 or 55 (`AppSpace`): each is about 1.618 times the on
 before it, the golden ratio. Text is 13, 16, 21 or 34 (`AppText`).
 Burgundy is only for what is chosen or done, for progress, and for the main
 button. `AppColors` has every colour twice, for light and for dark.
+Cards, the plus and sheets have a soft shadow each (`AppShadow`).
 
 ### How a tap travels (MVVM)
 

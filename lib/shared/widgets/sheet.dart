@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
+import 'app_card.dart';
 import 'app_page.dart';
 import 'form_widgets.dart';
 
@@ -25,13 +26,10 @@ Future<void> openSheet(
       ? showDialog(
           context: context,
           builder: (_) => Dialog(
-            backgroundColor: AppColors.card,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              side: BorderSide(color: AppColors.line),
-            ),
+            backgroundColor: Colors.transparent,
+            elevation: 0,
             constraints: const BoxConstraints(maxWidth: 580),
-            child: sheet,
+            child: AppSurface(shadow: AppShadow.sheet, child: sheet),
           ),
         )
       : showModalBottomSheet(

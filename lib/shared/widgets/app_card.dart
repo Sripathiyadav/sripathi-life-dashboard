@@ -80,26 +80,37 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// The surface of a card: one colour, a thin line and round corners.
+/// The surface of a card: one colour, a thin line, round corners and a soft
+/// shadow.
 class AppSurface extends StatelessWidget {
   const AppSurface({
     super.key,
     this.radius = AppRadius.card,
+    this.shadow,
     required this.child,
   });
 
   final double radius;
+
+  /// [AppShadow.card] when null.
+  final List<BoxShadow>? shadow;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.card,
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: AppColors.line),
+      boxShadow: shadow ?? AppShadow.card,
     ),
-    child: child,
+    child: Material(
+      color: AppColors.card,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: AppColors.line),
+      ),
+      child: child,
+    ),
   );
 }
 
@@ -174,13 +185,7 @@ class PlusButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.21),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          boxShadow: AppShadow.plus,
         ),
         child: Material(
           color: AppColors.accentFill,
