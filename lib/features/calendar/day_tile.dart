@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../domain/models/phone_event.dart';
 import '../../domain/models/plan_event.dart';
 import '../../domain/models/work_day.dart';
 import '../../domain/rules/dates.dart';
@@ -17,6 +18,7 @@ class DayTile extends StatelessWidget {
     required this.work,
     required this.dates,
     required this.plans,
+    required this.phoneEvents,
     required this.onTap,
   });
 
@@ -31,6 +33,7 @@ class DayTile extends StatelessWidget {
   final WorkDay? work;
   final List<FixedDate> dates;
   final List<PlanEvent> plans;
+  final List<PhoneEvent> phoneEvents;
   final VoidCallback onTap;
 
   static const _maxTexts = 3;
@@ -39,7 +42,7 @@ class DayTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final work = this.work;
-    final count = dates.length + plans.length;
+    final count = dates.length + plans.length + phoneEvents.length;
     final number = _Number(day: day, isToday: isToday, isInMonth: isInMonth);
     return Semantics(
       button: true,
@@ -72,14 +75,13 @@ class DayTile extends StatelessWidget {
                         if (work != null) _WorkMark(isHalf: work.isHalf),
                       ],
                     ),
-                    for (final date in dates.take(_maxTexts)) _Chip(date.title),
-                    for (final plan in plans.take(_maxTexts - _shownDates))
-                      _Chip(
-                        plan.time.isEmpty
-                            ? plan.title
-                            : '${plan.title}, ${plan.time}',
-                        done: plan.done,
-                      ),
+                    ...[
+                      for (final date in dates) _Chip(date.title),
+                      for (final plan in plans)
+                        _Chip(_named(plan.title, plan.time), done: plan.done),
+                      for (final event in phoneEvents)
+                        _Chip(_named(event.title, event.time)),
+                    ].take(_maxTexts),
                     if (count > _maxTexts)
                       Padding(
                         padding: const EdgeInsets.only(left: 8),
@@ -114,7 +116,8 @@ class DayTile extends StatelessWidget {
     );
   }
 
-  int get _shownDates => dates.length.clamp(0, _maxTexts);
+  static String _named(String title, String time) =>
+      time.isEmpty ? title : '$title, $time';
 }
 
 class _Chip extends StatelessWidget {

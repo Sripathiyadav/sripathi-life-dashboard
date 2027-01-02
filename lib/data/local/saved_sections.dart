@@ -13,6 +13,7 @@ const savedSections = {
   'weeklyReviews': 'sri_reviews',
   'weekXPLog': 'sri_week_xp',
   'events': 'sri_events',
+  'phoneEvents': 'sri_phone_events',
   'workDays': 'sri_work_days',
   'extras': 'sri_extras',
   'dailies': 'sri_dailies',

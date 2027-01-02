@@ -44,8 +44,9 @@ class UpcomingList extends StatelessWidget {
       item.title,
       sub: [
         shortDate(item.date),
-        if (plan != null && plan.time.isNotEmpty) plan.time,
+        if (item.time.isNotEmpty) item.time,
         if (repeat.isNotEmpty) repeat,
+        if (item.phone != null) 'iPhone',
       ].join(', '),
       end: daysAheadText(daysBetween(today, item.date)),
       endColor: item.fixed == null ? null : AppColors.accent,

@@ -26,11 +26,12 @@ class PhoneWidget extends ConsumerWidget {
     final isOn = ref.watch(phoneWidgetControllerProvider) != null;
 
     return ListRow(
-      'iPhone widget',
+      'iPhone widget and calendar',
       sub: isOn
-          ? "On. It shows today's to-dos."
+          ? "On. It shows today's to-dos and keeps your calendars the same."
           : isSynced
-          ? "Shows today's to-dos on your Home Screen."
+          ? "Today's to-dos on your Home Screen, and your plans in Apple "
+                'Calendar.'
           : 'Sign in first. It gets its data from your account.',
       trailing: OutlinedButton(
         onPressed: isOn
@@ -62,7 +63,7 @@ class PhoneWidget extends ConsumerWidget {
       if (key == null) return null;
       final script = ref.watch(_scriptProvider).valueOrNull;
       return SheetContent(
-        title: 'iPhone widget',
+        title: 'iPhone widget and calendar',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
@@ -73,7 +74,18 @@ class PhoneWidget extends ConsumerWidget {
               '2. In Scriptable on the iPhone, tap +, paste it, and name it '
               'Sri OS.\n'
               '3. Add a Scriptable widget to the Home Screen, hold it, tap '
-              'Edit Widget, and choose Sri OS as the script.',
+              'Edit Widget, and choose Sri OS as the script.\n'
+              '4. For your plans in Apple Calendar, open the Calendar app, '
+              'tap Calendars, then Add Calendar, and name it Sri OS. Then run '
+              'the script once in Scriptable and allow full access.',
+              style: AppText.small,
+            ),
+            Text(
+              'Your plans and exams then appear in the calendar Sri OS. '
+              'What you change or delete there also changes here, except '
+              'repeating plans. Events from your other calendars show up in '
+              'Calendar here, and you change them on the iPhone. The iPhone '
+              'decides how often this runs, usually a few times an hour.',
               style: AppText.small,
             ),
             FilledButton(
@@ -92,8 +104,9 @@ class PhoneWidget extends ConsumerWidget {
             ),
             Text(
               'The script holds a secret key. Anyone who has it can read what '
-              'the widget shows and tick off your to-dos, so keep it to '
-              'yourself. Turning the widget off makes the key useless.',
+              'the widget shows and your plans, tick off to-dos, and change '
+              'plans, so keep it to yourself. Only you can read the events '
+              'from your iPhone. Turning this off makes the key useless.',
               style: AppText.small,
             ),
             OutlinedButton(
@@ -101,7 +114,8 @@ class PhoneWidget extends ConsumerWidget {
                 final confirmed = await confirmDelete(
                   sheetContext,
                   'The widget stops working on all your devices. To use it '
-                  'again, you need a new script.',
+                  'again, you need a new script. The plans already in Apple '
+                  'Calendar stay there.',
                   action: 'Turn off',
                 );
                 if (!confirmed) return;

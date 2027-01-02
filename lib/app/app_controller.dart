@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/backup/file_backup_repository.dart';
 import '../data/notifications/browser_notifier.dart';
 import '../domain/models/app_data.dart';
+import '../domain/models/phone_event.dart';
 import '../domain/models/widget_tick.dart';
 import '../domain/repositories/app_data_repository.dart';
 import '../domain/repositories/backup_repository.dart';
 import '../domain/repositories/notifier.dart' as domain;
 import '../domain/rules/dates.dart';
 import '../domain/rules/day_rules.dart';
+import '../domain/rules/phone_calendar_rules.dart';
 import '../domain/rules/phone_widget_rules.dart';
 import '../domain/rules/reminder_rules.dart';
 import '../domain/rules/streak_rules.dart';
@@ -85,6 +87,18 @@ class AppController extends Notifier<AppData> {
       await _repository.save(tickTodo(day, tick.todo));
       state = openDay(await _repository.load(state.today));
     }
+  }
+
+  /// Changes the plans that were changed in the calendar of the iPhone.
+  Future<void> changePlansFromPhone(List<PhonePlanChange> changes) async {
+    for (final change in changes) {
+      update((data) => changePlanFromPhone(data, change));
+    }
+  }
+
+  Future<void> showPhoneEvents(List<PhoneEvent> events) async {
+    if (events.isEmpty && state.phoneEvents.isEmpty) return;
+    update((data) => data.copyWith(phoneEvents: events));
   }
 
   /// Shows the daily reminder once its time has come.

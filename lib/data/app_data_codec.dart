@@ -13,6 +13,7 @@ import '../domain/models/goal.dart';
 import '../domain/models/job_application.dart';
 import '../domain/models/journal_entry.dart';
 import '../domain/models/money.dart';
+import '../domain/models/phone_event.dart';
 import '../domain/models/plan_event.dart';
 import '../domain/models/project.dart';
 import '../domain/models/reminder.dart';
@@ -52,6 +53,7 @@ abstract final class AppDataCodec {
     'events': [for (final event in data.events) _event(event)],
     'workDays': [for (final day in data.workDays) _workDay(day)],
     'extras': [for (final extra in data.extras) _extra(extra)],
+    'phoneEvents': [for (final e in data.phoneEvents) phoneEventJson(e)],
     'dailies': [for (final daily in data.dailies) _daily(daily)],
     'goals': [for (final goal in data.goals) _goal(goal)],
     'whatIfs': [for (final question in data.whatIfs) _whatIf(question)],
@@ -132,6 +134,11 @@ abstract final class AppDataCodec {
         'events',
         (v) => [for (final event in _maps(v)) _readEvent(event)],
         fallback.events,
+      ),
+      phoneEvents: section(
+        'phoneEvents',
+        (v) => [for (final event in v as List) readPhoneEvent(event)],
+        fallback.phoneEvents,
       ),
       workDays: section(
         'workDays',
@@ -373,6 +380,20 @@ abstract final class AppDataCodec {
     id: _int(json['id']),
     text: _text(json['text']),
     doneOn: _dayOrNull(json['doneOn']) ?? '',
+  );
+
+  static Json phoneEventJson(PhoneEvent event) => {
+    'title': event.title,
+    'date': event.date,
+    'until': event.until,
+    'time': event.time,
+  };
+
+  static PhoneEvent readPhoneEvent(Json json) => PhoneEvent(
+    title: _text(json['title']),
+    date: _day(json['date']),
+    until: _text(json['until']),
+    time: _text(json['time']),
   );
 
   static Json _daily(DailyTodo daily) => {'id': daily.id, 'text': daily.text};
