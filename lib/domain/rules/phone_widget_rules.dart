@@ -4,6 +4,7 @@ import 'calendar_rules.dart';
 import 'dates.dart';
 import 'day_rules.dart';
 import 'exam_rules.dart';
+import 'phone_calendar_rules.dart';
 
 /// The app may stay closed for a while, so the widget knows the plans of the
 /// next days too.
@@ -61,6 +62,7 @@ Map<String, dynamic> phoneWidgetSummaryOf(AppData data) {
               'title': plan.title,
             },
     ].take(_maxPlans).toList(),
+    'calendar': phoneCalendarOf(data),
   };
 }
 

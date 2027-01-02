@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../domain/models/phone_event.dart';
 import '../../domain/models/plan_event.dart';
 import '../../shared/widgets/form_widgets.dart';
 import 'calendar_view_model.dart';
@@ -23,6 +24,7 @@ class DayDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final dates = state.fixedDatesOn(day);
     final plans = state.plansOn(day);
+    final phoneEvents = state.phoneEventsOn(day);
     final editing = state.editing;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -30,7 +32,10 @@ class DayDetails extends StatelessWidget {
       children: [
         if (state.canWork(day))
           _WorkChoice(state: state, viewModel: viewModel, day: day),
-        if (dates.isEmpty && plans.isEmpty && state.formDay != day)
+        if (dates.isEmpty &&
+            plans.isEmpty &&
+            phoneEvents.isEmpty &&
+            state.formDay != day)
           Text('Nothing planned.', style: AppText.small),
         for (final date in dates) _FixedDateRow(date),
         for (final plan in plans)
@@ -39,6 +44,7 @@ class DayDetails extends StatelessWidget {
             onTap: () => viewModel.openForm(day, plan),
             onToggleDone: () => viewModel.toggleDone(plan),
           ),
+        for (final event in phoneEvents) _PhoneEventRow(event),
         if (state.formDay == day)
           PlanForm(
             // A new key gives every plan its own fresh form.
@@ -125,6 +131,39 @@ class _FixedDateRow extends StatelessWidget {
         color: AppColors.text,
         fontWeight: FontWeight.w600,
       ),
+    ),
+  );
+}
+
+/// An event of the iPhone. It can only be changed there.
+class _PhoneEventRow extends StatelessWidget {
+  const _PhoneEventRow(this.event);
+
+  final PhoneEvent event;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(
+      color: AppColors.tint,
+      borderRadius: BorderRadius.circular(AppRadius.box),
+    ),
+    child: Row(
+      spacing: 8,
+      children: [
+        if (event.time.isNotEmpty)
+          Text(
+            event.time,
+            style: AppText.small.copyWith(color: AppColors.accent),
+          ),
+        Expanded(
+          child: Text(
+            event.title,
+            style: AppText.small.copyWith(color: AppColors.text),
+          ),
+        ),
+        Text('iPhone', style: AppText.small),
+      ],
     ),
   );
 }

@@ -1,3 +1,5 @@
+import 'phone_event.dart';
+
 /// A plan in the calendar.
 class PlanEvent {
   const PlanEvent({
@@ -49,14 +51,19 @@ class FixedDate {
   final String page;
 }
 
-/// One line of the list of what comes next: a [plan] or a [fixed] date.
+/// One line of the list of what comes next: a [plan], a [fixed] date or an
+/// event of the iPhone.
 class UpcomingItem {
-  const UpcomingItem({required this.date, this.plan, this.fixed});
+  const UpcomingItem({required this.date, this.plan, this.fixed, this.phone});
 
   /// The next day it happens.
   final String date;
   final PlanEvent? plan;
   final FixedDate? fixed;
+  final PhoneEvent? phone;
 
-  String get title => fixed?.title ?? plan?.title ?? '';
+  String get title => fixed?.title ?? plan?.title ?? phone?.title ?? '';
+
+  /// `HH:MM`, or empty.
+  String get time => plan?.time ?? phone?.time ?? '';
 }

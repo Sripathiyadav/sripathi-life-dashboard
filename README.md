@@ -145,7 +145,8 @@ address, import a backup.
 ## Sync
 
 - **What is shared:** everything except the daily reminder and the choice of light
-  or dark, which every device has for itself.
+  or dark, which every device has for itself, and the events of the iPhone,
+  which every device gets separately.
 - **How:** the saved data is cut into small records, such as one plan or one
   day. For each one the app remembers what the device and the account had in
   common last, so it knows who changed what.
@@ -169,7 +170,7 @@ Java) with the rules open to `demo@example.com`, and run the app with
 firebase emulators:start --project life-os-d30c0 --only auth,firestore
 ```
 
-## The iPhone widget
+## The iPhone widget and calendar
 
 It runs in the free app Scriptable, with the script in `assets/phone_widget/`.
 Set it up under Settings, which copies the script with its secret key.
@@ -181,10 +182,19 @@ Set it up under Settings, which copies the script with its secret key.
   the iPhone's own calendar. Money, jobs and universities stay out.
 - **How it gets there:** the app saves that summary in Firebase whenever it has
   synced. The widget can't sign in, so it reads the summary by its key. It can
-  read nothing else.
+  read nothing else of yours.
 - **A tap on a to-do** ticks it off. The widget leaves a note next to the
   summary, and the app takes it from there the next time it is open on any
   device. That needs iOS 17 and a current Scriptable.
+- **Apple Calendar:** the script copies your plans and open exams into a
+  calendar called Sri OS, which you make once in the Calendar app. Each copy has
+  its plan's id in the notes. What you change or delete there goes back to the
+  app, except one day of a repeating plan, which then only differs on the
+  iPhone. A plan counts as deleted once it is gone for 10 minutes, and an
+  emptied or missing calendar never deletes anything.
+- **Your other iPhone events** go the other way: the script leaves those from
+  7 days ago to 90 days ahead next to the summary, where only your account can
+  read them. They show up in Calendar and are changed on the iPhone.
 - **How fresh it is:** iOS decides when a widget reloads, usually every 15
   minutes or later.
 - **On the Mac:** turn on iPhone Widgets in System Settings, then add it to the

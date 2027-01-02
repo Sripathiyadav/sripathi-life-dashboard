@@ -61,8 +61,14 @@ List<UpcomingItem> upcomingOf(AppData data) {
     for (final plan in data.events)
       if (nextDateOf(plan, today) case final date? when !plan.done)
         UpcomingItem(date: date, plan: plan),
+    for (final event in data.phoneEvents)
+      if (event.lastDay.compareTo(today) >= 0)
+        UpcomingItem(
+          date: event.date.compareTo(today) < 0 ? today : event.date,
+          phone: event,
+        ),
   ];
-  String order(UpcomingItem item) => '${item.date} ${item.plan?.time ?? ''}';
+  String order(UpcomingItem item) => '${item.date} ${item.time}';
   return items..sort((a, b) => order(a).compareTo(order(b)));
 }
 

@@ -7,7 +7,8 @@ import '../local/saved_sections.dart';
 /// things at the same time. Every plan, goal, job... and every day is its own
 /// record. Its id is the section, and the id of the item after a colon.
 ///
-/// The daily reminder and the look are left out: every device has its own.
+/// The daily reminder and the look are left out: every device has its own. The
+/// events of the iPhone are too, because every device gets them by itself.
 class DeviceRecords {
   DeviceRecords(this._store);
 
@@ -22,7 +23,7 @@ class DeviceRecords {
   /// Sections saved by id.
   static const _maps = {'projects', 'examSubjects'};
 
-  static const _onlyHere = {'reminder', 'appearance'};
+  static const _onlyHere = {'reminder', 'appearance', 'phoneEvents'};
 
   /// All other sections are lists of items.
   static final _lists = savedSections.keys.toSet().difference({

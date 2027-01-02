@@ -6,8 +6,10 @@ import 'package:sri_os/domain/models/app_data.dart';
 import 'package:sri_os/domain/models/day_log.dart';
 import 'package:sri_os/domain/models/day_mode.dart';
 import 'package:sri_os/domain/models/extra_todo.dart';
+import 'package:sri_os/domain/models/phone_event.dart';
 import 'package:sri_os/domain/models/plan_event.dart';
 import 'package:sri_os/domain/models/widget_tick.dart';
+import 'package:sri_os/domain/rules/phone_calendar_rules.dart';
 import 'package:sri_os/domain/rules/phone_widget_rules.dart';
 
 import 'saved_data_test.dart' show withNewSections;
@@ -103,6 +105,51 @@ void main() {
     expect((next.streak, next.lastActive, next.totalXp), (9, '2026-12-25', 5));
   });
 
+  test('the calendar on the iPhone gets every day of a plan', () {
+    const data = AppData(
+      day: DayLog(date: '2026-12-25'),
+      events: [
+        PlanEvent(id: 1, title: 'Class', date: '2026-12-21', repeat: {0}),
+        PlanEvent(id: 2, title: 'Party', date: '2026-12-31', time: '20:00'),
+        PlanEvent(id: 3, title: 'Over', date: '2026-12-24'),
+      ],
+    );
+    final entries = phoneCalendarOf(data);
+    expect(
+      [for (final e in entries.take(3)) '${e['id']} ${e['date']} ${e['time']}'],
+      [
+        '1@2026-12-28 2026-12-28 ',
+        '2 2026-12-31 20:00',
+        '1@2027-01-04 2027-01-04 ',
+      ],
+    );
+    expect(entries.where((e) => '${e['id']}'.startsWith('exam:')), isNotEmpty);
+    expect(entries.where((e) => e['title'] == 'Class'), hasLength(9));
+    expect(entries.where((e) => e['title'] == 'Over'), isEmpty);
+  });
+
+  test('a plan changed on the iPhone changes here, a repeating one not', () {
+    const data = AppData(
+      day: DayLog(date: '2026-12-25'),
+      events: [
+        PlanEvent(id: 1, title: 'Class', date: '2026-12-21', repeat: {0}),
+        PlanEvent(id: 2, title: 'Party', date: '2026-12-31', done: true),
+      ],
+    );
+    AppData change(int id, [String title = '']) => changePlanFromPhone(
+      data,
+      PhonePlanChange(planId: id, title: title, date: '2027-01-02'),
+    );
+    expect(change(1).events, hasLength(2));
+    expect(change(2).events.single.id, 1);
+    final moved = change(2, 'Big party').events.last;
+    expect(
+      (moved.title, moved.date, moved.done),
+      ('Big party', '2027-01-02', false),
+    );
+    expect(change(9, 'Gone').events, hasLength(2));
+  });
+
   testWidgets('set it up, tick a habit, and turn it off', (tester) async {
     final store = MemoryStore();
     final widget = FakePhoneWidget();
@@ -165,6 +212,17 @@ void main() {
       ['Water', 'Skin routine'],
     );
 
+    // The calendar of the iPhone: one day, and one over two days.
+    widget.calendar.add(const [
+      PhoneEvent(title: 'Dentist', date: '2026-12-25', time: '09:00'),
+      PhoneEvent(title: 'Trip', date: '2026-12-27', until: '2026-12-28'),
+    ]);
+    await tester.pumpAndSettle();
+    expect(store.values['sri_phone_events'], contains('Dentist'));
+    await openPage(tester, 'Calendar');
+    expect(find.textContaining('Dentist'), findsWidgets);
+    expect(widget.summaries.toString(), isNot(contains('Dentist')));
+
     await openPage(tester, 'Settings');
     await tester.ensureVisible(find.text('Show the steps'));
     await tester.pumpAndSettle();
@@ -176,6 +234,7 @@ void main() {
     await tester.tap(find.text('Turn off').last);
     await tester.pumpAndSettle();
     expect(widget.summaries, isEmpty);
+    expect(store.values['sri_phone_events'], '[]');
     expect(find.text('Set up'), findsOneWidget);
   });
 }

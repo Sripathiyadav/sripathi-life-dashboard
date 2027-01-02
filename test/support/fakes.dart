@@ -11,6 +11,7 @@ import 'package:sri_os/data/local/key_value_store.dart';
 import 'package:sri_os/data/local/local_app_data_repository.dart';
 import 'package:sri_os/data/sync/cloud_sync_repository.dart';
 import 'package:sri_os/domain/models/app_data.dart';
+import 'package:sri_os/domain/models/phone_event.dart';
 import 'package:sri_os/domain/models/widget_tick.dart';
 import 'package:sri_os/domain/repositories/backup_repository.dart';
 import 'package:sri_os/domain/repositories/notifier.dart' as domain;
@@ -72,6 +73,21 @@ class FakePhoneWidget implements PhoneWidgetRepository {
   Stream<List<WidgetTick>> ticks(String key) async* {
     yield waiting;
     yield* taps.stream;
+  }
+
+  final changedPlans = StreamController<List<PhonePlanChange>>.broadcast();
+  final calendar = StreamController<List<PhoneEvent>>.broadcast();
+
+  @override
+  Stream<List<PhonePlanChange>> planChanges(String key) async* {
+    yield const [];
+    yield* changedPlans.stream;
+  }
+
+  @override
+  Stream<List<PhoneEvent>> phoneEvents(String key) async* {
+    yield const [];
+    yield* calendar.stream;
   }
 
   @override

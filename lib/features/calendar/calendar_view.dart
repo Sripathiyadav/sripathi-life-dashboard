@@ -71,9 +71,9 @@ class CalendarView extends ConsumerWidget {
                 [
                   for (final item in upcoming.take(_most))
                     ListRow(
-                      item.plan == null || item.plan!.time.isEmpty
+                      item.time.isEmpty
                           ? item.title
-                          : '${item.title}, ${item.plan!.time}',
+                          : '${item.title}, ${item.time}',
                       end: daysAheadText(daysBetween(state.today, item.date)),
                       endColor: item.fixed == null ? null : AppColors.accent,
                       onTap: () => _openItem(context, item),
@@ -87,11 +87,11 @@ class CalendarView extends ConsumerWidget {
     );
   }
 
-  void _openItem(BuildContext context, UpcomingItem item) =>
-      switch (item.fixed) {
-        final fixed? => context.go(fixed.page),
-        null => openPlan(context, item.plan!, item.date),
-      };
+  void _openItem(BuildContext context, UpcomingItem item) => switch (item) {
+    UpcomingItem(:final fixed?) => context.go(fixed.page),
+    UpcomingItem(:final plan?) => openPlan(context, plan, item.date),
+    _ => _openDay(context, (viewModel) => viewModel.openDay(item.date)),
+  };
 
   void _openUpcoming(BuildContext context) => openSheet(context, (sheet, ref) {
     final state = ref.watch(calendarViewModelProvider);
@@ -173,6 +173,7 @@ class _Month extends StatelessWidget {
                         work: state.workDay(day),
                         dates: state.fixedDatesOn(day),
                         plans: state.plansOn(day),
+                        phoneEvents: state.phoneEventsOn(day),
                         onTap: () => onDay(day),
                       ),
                     ),

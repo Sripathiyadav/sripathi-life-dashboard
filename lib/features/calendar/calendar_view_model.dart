@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app_controller.dart';
 import '../../app/page_view_model.dart';
 import '../../domain/models/app_data.dart';
+import '../../domain/models/phone_event.dart';
 import '../../domain/models/plan_event.dart';
 import '../../domain/models/work_day.dart';
 import '../../domain/rules/calendar_rules.dart';
 import '../../domain/rules/dates.dart';
+import '../../domain/rules/phone_calendar_rules.dart' as phone;
 import '../../domain/rules/work_day_rules.dart';
 import '../../domain/rules/work_day_rules.dart' as rules;
 
@@ -51,6 +53,8 @@ class CalendarState {
   WorkYear get workYear => WorkYear(workYearOf(month), data.workDays);
 
   List<PlanEvent> plansOn(String day) => eventsOn(data.events, day);
+  List<PhoneEvent> phoneEventsOn(String day) =>
+      phone.phoneEventsOn(data.phoneEvents, day);
   List<FixedDate> fixedDatesOn(String day) => [
     for (final d in fixedDatesOf(data))
       if (d.date == day) d,

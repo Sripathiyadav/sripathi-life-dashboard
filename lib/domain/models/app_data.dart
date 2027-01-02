@@ -9,6 +9,7 @@ import 'goal.dart';
 import 'job_application.dart';
 import 'journal_entry.dart';
 import 'money.dart';
+import 'phone_event.dart';
 import 'plan_event.dart';
 import 'project.dart';
 import 'reminder.dart';
@@ -35,6 +36,7 @@ class AppData {
     this.contentItems = const [],
     this.weeklyReviews = const [],
     this.events = const [],
+    this.phoneEvents = const [],
     this.workDays = const [],
     this.extras = const [],
     this.dailies = const [],
@@ -75,6 +77,9 @@ class AppData {
   final List<WeeklyReview> weeklyReviews;
   final List<PlanEvent> events;
 
+  /// What the calendar of the iPhone had last.
+  final List<PhoneEvent> phoneEvents;
+
   /// The days you worked, the oldest first.
   final List<WorkDay> workDays;
 
@@ -113,6 +118,7 @@ class AppData {
     List<ContentItem>? contentItems,
     List<WeeklyReview>? weeklyReviews,
     List<PlanEvent>? events,
+    List<PhoneEvent>? phoneEvents,
     List<WorkDay>? workDays,
     List<ExtraTodo>? extras,
     List<DailyTodo>? dailies,
@@ -138,6 +144,7 @@ class AppData {
     contentItems: contentItems ?? this.contentItems,
     weeklyReviews: weeklyReviews ?? this.weeklyReviews,
     events: events ?? this.events,
+    phoneEvents: phoneEvents ?? this.phoneEvents,
     workDays: workDays ?? this.workDays,
     extras: extras ?? this.extras,
     dailies: dailies ?? this.dailies,
