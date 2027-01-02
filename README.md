@@ -70,6 +70,7 @@ before it, the golden ratio. Text is 13, 16, 21 or 34 (`AppText`).
 Burgundy is only for what is chosen or done, for progress, and for the main
 button. `AppColors` has every colour twice, for light and for dark.
 Cards, the plus and sheets have a soft shadow each (`AppShadow`).
+In dark mode the background is a dark grey, not black, so that the shadows show.
 
 ### How a tap travels (MVVM)
 

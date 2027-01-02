@@ -18,7 +18,7 @@
   <!-- The right background from the first moment, while the app is loading. -->
   <style>
     html { color-scheme: light; background: #F5F5F6; }
-    html.dark { color-scheme: dark; background: #0E0E10; }
+    html.dark { color-scheme: dark; background: #1A1A1D; }
   </style>
   <script>
     // The choice in Settings, or what the device uses. See AppPalette.
@@ -29,7 +29,7 @@
         try { choice = JSON.parse(localStorage.getItem('sri_appearance')); } catch (_) {}
         var dark = choice === 'dark' || (choice !== 'light' && system.matches);
         document.documentElement.classList.toggle('dark', dark);
-        document.querySelector('meta[name=theme-color]').content = dark ? '#0E0E10' : '#F5F5F6';
+        document.querySelector('meta[name=theme-color]').content = dark ? '#1A1A1D' : '#F5F5F6';
       }
       show();
       system.addEventListener('change', show);

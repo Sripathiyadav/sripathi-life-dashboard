@@ -75,9 +75,9 @@ abstract final class AppShadow {
     required double y,
     required double blur,
   }) {
-    final strength = AppColors.palette == AppPalette.dark ? 3.0 : 1.0;
+    final strength = AppColors.palette == AppPalette.dark ? 7.0 : 1.0;
     Color black(double alpha) =>
-        Colors.black.withValues(alpha: (alpha * strength).clamp(0, 0.55));
+        Colors.black.withValues(alpha: (alpha * strength).clamp(0, 0.6));
     return [
       BoxShadow(color: black(near), offset: const Offset(0, 1), blurRadius: 3),
       BoxShadow(color: black(far), offset: Offset(0, y), blurRadius: blur),
