@@ -50,19 +50,21 @@ class AppPalette {
     red: Color(0xFFB3261E),
   );
 
+  /// The background is not quite black and cards are clearly lighter, so that
+  /// their shadow has something to fall on.
   static const dark = AppPalette(
-    background: Color(0xFF0E0E10),
-    card: Color(0xFF17171A),
-    line: Color(0xFF2C2C31),
-    raised: Color(0xFF0E0E10),
-    track: Color(0xFF303036),
+    background: Color(0xFF1A1A1D),
+    card: Color(0xFF29292E),
+    line: Color(0xFF3E3E46),
+    raised: Color(0xFF1F1F23),
+    track: Color(0xFF3A3A42),
     text: Color(0xFFF2F2F4),
     textMuted: Color(0xFFA6A6AF),
     accent: Color(0xFFEBA7B3),
-    accentFill: Color(0xFF98304B),
-    tint: Color(0xFF2B1A20),
-    tickBox: Color(0xFF7E7E88),
-    edge: Color(0xFF55555E),
+    accentFill: Color(0xFFB03A59),
+    tint: Color(0xFF442A33),
+    tickBox: Color(0xFF94949E),
+    edge: Color(0xFF6C6C76),
     red: Color(0xFFFF8A80),
   );
 }

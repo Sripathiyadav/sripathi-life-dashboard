@@ -31,7 +31,7 @@ class SettingsView extends ConsumerWidget {
         PageColumns([
           PageColumn([
             AppCard(
-              title: 'Appearance',
+              title: 'Light or dark mode',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpace.m,
